@@ -1,0 +1,197 @@
+import {
+  dummyPaymentHandler,
+  DefaultJobQueuePlugin,
+  DefaultSearchPlugin,
+  VendureConfig,
+  LanguageCode,
+  DefaultAssetNamingStrategy,
+  NativeAuthenticationStrategy,
+  configureDefaultOrderProcess,
+  DefaultGuestCheckoutStrategy,
+  DefaultSchedulerPlugin,
+} from '@vendure/core';
+import { defaultEmailHandlers, EmailPlugin } from '@vendure/email-plugin';
+import {
+  AssetServerPlugin,
+  configureS3AssetStorage,
+} from '@vendure/asset-server-plugin';
+import { AdminUiPlugin } from '@vendure/admin-ui-plugin';
+import 'dotenv/config';
+import { customAdminUi } from './custom-admin-ui/compile-admin-ui';
+import { OrderExportPlugin } from '@pinelab/vendure-plugin-order-export';
+import { PopularityScoresPlugin } from '@pinelab/vendure-plugin-popularity-scores';
+
+import path from 'path';
+import { InvoicePlugin, LocalFileStrategy } from './plugins/invoices';
+import { NcmPlugin } from './plugins/ncm/plugin';
+import { KhaltiPaymentPlugin } from './plugins/khalti/khalti-plugin';
+import { PagesPlugin } from './plugins/pages/pages-plugin';
+import { BlogsPlugin } from './plugins/blogs/blogs-plugin';
+import { FulfillmentScanPlugin } from './plugins/fulfillment-scan/fulfillment-scan.plugin';
+import { AddressExtensionsPlugin } from './plugins/address-extensions/address-extensions.plugin';
+import { CustomerBankDetailsPlugin } from './plugins/customer-bank-details/customer-bank-details.plugin';
+import { emailHandlerExtensions } from './plugins/email-handler-extensions';
+
+const IS_DEV = process.env.APP_ENV === 'dev';
+const UI_DEV = process.env.UI_ENV === 'dev';
+const IS_EMAIL_DEV = process.env.EMAIL_ENV === 'dev';
+
+const serverPort = +process.env.PORT! || 3000;
+const serverUrl = process.env.SERVER_URL;
+
+export const config: VendureConfig = {
+  assetOptions: {
+    uploadMaxFileSize: 104857600,
+  },
+  apiOptions: {
+    port: 3000,
+    adminApiPath: 'admin-api',
+    shopApiPath: 'shop-api',
+    adminListQueryLimit: Number.MAX_SAFE_INTEGER,
+
+    // The following options are useful in development mode,
+    // but are best turned off for production for security   reasons.
+
+    adminApiPlayground: { settings: { 'request.credentials': 'include' } },
+    adminApiDebug: true,
+    shopApiPlayground: {
+      settings: { 'request.credentials': 'include' },
+    },
+    shopApiDebug: true,
+  },
+  authOptions: {
+    requireVerification: true,
+    shopAuthenticationStrategy: [new NativeAuthenticationStrategy()],
+    tokenMethod: ['bearer', 'cookie'],
+    superadminCredentials: {
+      identifier: String(process.env.SUPERADMIN_USERNAME),
+      password: String(process.env.SUPERADMIN_PASSWORD),
+    },
+    cookieOptions: {
+      secret: process.env.COOKIE_SECRET,
+    },
+  },
+  dbConnectionOptions: {
+    type: 'postgres',
+    // See the README.md "Migrations" section for an explanation of
+    // the `synchronize` and `migrations` options.
+    synchronize: true,
+    migrations: [path.join(__dirname, './migrations/*.+(js|ts)')],
+    logging: false,
+    database: process.env.DB_NAME,
+    schema: process.env.DB_SCHEMA,
+    host: process.env.DB_HOST,
+    port: +Number(process.env.DB_PORT) || 5432,
+    username: process.env.DB_USERNAME,
+    password: process.env.DB_PASSWORD,
+  },
+  paymentOptions: {
+    paymentMethodHandlers: [dummyPaymentHandler],
+  },
+  orderOptions: {
+    guestCheckoutStrategy: new DefaultGuestCheckoutStrategy({
+      allowGuestCheckouts: false,
+      allowGuestCheckoutForRegisteredCustomers: false,
+    }),
+    process: [
+      configureDefaultOrderProcess({
+        checkModificationPayments: false,
+        arrangingPaymentRequiresCustomer: false,
+        arrangingPaymentRequiresShipping: false,
+        arrangingPaymentRequiresContents: false,
+        checkPaymentsCoverTotal: false,
+        checkAllItemsBeforeCancel: false,
+      }),
+    ],
+  },
+  // When adding or altering custom field definitions, the database will
+  // need to be updated. See the "Migrations" section in README.md.
+  customFields: {},
+  plugins: [
+    AssetServerPlugin.init({
+      route: 'assets',
+      assetUploadDir: path.join(__dirname, '../static/assets'),
+      namingStrategy: new DefaultAssetNamingStrategy(),
+      storageStrategyFactory: !IS_DEV
+        ? configureS3AssetStorage({
+            bucket: String(process.env.AWS_BUCKET),
+            credentials: {
+              accessKeyId: String(process.env.AWS_ACCESS_KEY_ID),
+              secretAccessKey: String(process.env.AWS_SECRET_ACCESS_KEY),
+            },
+            nativeS3Configuration: {
+              endpoint: String(process.env.AWS_ENDPOINT),
+              s3ForcePathStyle: true,
+              region: String(process.env.AWS_REGION),
+            },
+          })
+        : undefined,
+      assetUrlPrefix: !IS_DEV ? `${process.env.SERVER_URL}/assets/` : undefined,
+    }),
+    DefaultSchedulerPlugin,
+
+    DefaultJobQueuePlugin.init({ useDatabaseForBuffer: true }),
+    DefaultSearchPlugin.init({ bufferUpdates: false, indexStockStatus: true }),
+
+    EmailPlugin.init({
+      ...(IS_EMAIL_DEV
+        ? {
+            devMode: true,
+            outputPath: path.join(__dirname, '../static/email/test-emails'),
+            route: 'mailbox',
+          }
+        : {
+            transport: {
+              type: 'smtp',
+              host: process.env.SMTP_HOST,
+              port: Number(process.env.SMTP_PORT),
+              secure: false,
+              // tls: true,
+              auth: {
+                user: process.env.SMTP_USER,
+                pass: process.env.SMTP_PASS,
+              },
+            },
+          }),
+      handlers: [...defaultEmailHandlers, ...emailHandlerExtensions],
+      templatePath: path.join(__dirname, '../static/email/templates'),
+      globalTemplateVars: {
+        // The following variables will change depending on your storefront implementation.
+        // Here we are assuming a storefront running at http://localhost:8080.
+        fromAddress: process.env.SMTP_FROM_EMAIL,
+        verifyEmailAddressUrl: process.env.VERIFY_EMAIL_URL,
+        passwordResetUrl: process.env.PASSWORD_RESET_URL,
+        changeEmailAddressUrl: process.env.CHANGE_EMAIL_URL,
+      },
+    }),
+    AddressExtensionsPlugin,
+    CustomerBankDetailsPlugin,
+    PopularityScoresPlugin.init({
+      endpointSecret: 'test',
+      productFieldUiTab: 'Scores',
+      collectionFieldUiTab: 'Scores',
+    }),
+    AdminUiPlugin.init({
+      adminUiConfig: {
+        brand: 'Solutions Demo',
+        hideVersion: true,
+        hideVendureBranding: true,
+      },
+      route: 'admin',
+      port: 3002,
+      app: customAdminUi({ devMode: UI_DEV, recompile: UI_DEV }),
+    }),
+    OrderExportPlugin.init({
+      exportStrategies: [],
+    }),
+    InvoicePlugin.init({
+      vendureHost: serverUrl || `http://localhost:${serverPort}`,
+      storageStrategy: new LocalFileStrategy(),
+    }),
+    NcmPlugin,
+    KhaltiPaymentPlugin,
+    PagesPlugin,
+    BlogsPlugin,
+    FulfillmentScanPlugin,
+  ],
+};
