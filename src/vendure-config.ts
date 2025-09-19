@@ -25,12 +25,13 @@ import path from 'path';
 import { InvoicePlugin, LocalFileStrategy } from './plugins/invoices';
 import { NcmPlugin } from './plugins/ncm/plugin';
 import { KhaltiPaymentPlugin } from './plugins/khalti/khalti-plugin';
-import { PagesPlugin } from './plugins/pages/pages-plugin';
 import { BlogsPlugin } from './plugins/blogs/blogs-plugin';
 import { FulfillmentScanPlugin } from './plugins/fulfillment-scan/fulfillment-scan.plugin';
 import { AddressExtensionsPlugin } from './plugins/address-extensions/address-extensions.plugin';
 import { CustomerBankDetailsPlugin } from './plugins/customer-bank-details/customer-bank-details.plugin';
 import { emailHandlerExtensions } from './plugins/email-handler-extensions';
+import { PagePlugin } from './plugins/pages/pages.plugin';
+import { ProductExtensionsPlugin } from './plugins/product-extensions/product-extensions.plugin';
 
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
@@ -173,7 +174,7 @@ export const config: VendureConfig = {
     }),
     AdminUiPlugin.init({
       adminUiConfig: {
-        brand: 'Solutions Demo',
+        brand: 'Techmandu',
         hideVersion: true,
         hideVendureBranding: true,
       },
@@ -190,8 +191,9 @@ export const config: VendureConfig = {
     }),
     NcmPlugin,
     KhaltiPaymentPlugin,
-    PagesPlugin,
+    PagePlugin,
     BlogsPlugin,
     FulfillmentScanPlugin,
+    ProductExtensionsPlugin.init({}),
   ],
 };

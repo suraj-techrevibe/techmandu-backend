@@ -4,9 +4,9 @@ import * as path from 'path';
 import { OrderExportPlugin } from '@pinelab/vendure-plugin-order-export';
 import { InvoicePlugin } from '../plugins/invoices/invoice.plugin';
 import { BlogsPlugin } from '../plugins/blogs/blogs-plugin';
-import { PagesPlugin } from '../plugins/pages/pages-plugin';
 import { FulfillmentScanPlugin } from '../plugins/fulfillment-scan/fulfillment-scan.plugin';
 import { NcmPlugin } from '../plugins/ncm/plugin';
+import { PagePlugin } from '../plugins/pages/pages.plugin';
 
 const ROOT_DIR =
   process.env.APP_ENV === 'dev'
@@ -31,6 +31,7 @@ export function customAdminUi(options: {
       outputPath: path.join(ROOT_DIR, './admin-ui'),
       extensions: [
         {
+          translations: { en: path.join(__dirname, 'translations/en.json') },
           globalStyles: path.join(ROOT_DIR, 'styles.scss'),
         },
 
@@ -38,11 +39,10 @@ export function customAdminUi(options: {
 
         OrderExportPlugin.ui,
         BlogsPlugin.ui,
-        PagesPlugin.ui,
+        PagePlugin.ui,
 
         InvoicePlugin.ui,
         FulfillmentScanPlugin.ui,
-        { translations: { en: path.join(__dirname, 'translations.json') } },
         setBranding({
           // The small logo appears in the top left of the screen
           //smallLogoPath: path.join(__dirname, "images/maipic-ai.png"),

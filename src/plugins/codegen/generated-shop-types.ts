@@ -2502,13 +2502,16 @@ export type Page = Node & {
   __typename?: 'Page';
   content: Scalars['String']['output'];
   createdAt: Scalars['DateTime']['output'];
+  enabled: Scalars['Boolean']['output'];
+  group?: Maybe<PageGroup>;
   id: Scalars['ID']['output'];
-  isPublished: Scalars['Boolean']['output'];
+  languageCode?: Maybe<LanguageCode>;
   metaDescription?: Maybe<Scalars['String']['output']>;
-  metaTags?: Maybe<Array<Scalars['String']['output']>>;
+  metaKeywords?: Maybe<Scalars['String']['output']>;
   metaTitle?: Maybe<Scalars['String']['output']>;
-  name: Scalars['String']['output'];
   slug: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+  translations: Array<PageTranslation>;
   updatedAt: Scalars['DateTime']['output'];
 };
 
@@ -2517,13 +2520,82 @@ export type PageFilterParameter = {
   _or?: InputMaybe<Array<PageFilterParameter>>;
   content?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
+  enabled?: InputMaybe<BooleanOperators>;
   id?: InputMaybe<IdOperators>;
-  isPublished?: InputMaybe<BooleanOperators>;
+  languageCode?: InputMaybe<StringOperators>;
   metaDescription?: InputMaybe<StringOperators>;
+  metaKeywords?: InputMaybe<StringOperators>;
   metaTitle?: InputMaybe<StringOperators>;
+  slug?: InputMaybe<StringOperators>;
+  title?: InputMaybe<StringOperators>;
+  updatedAt?: InputMaybe<DateOperators>;
+};
+
+export type PageGroup = Node & {
+  __typename?: 'PageGroup';
+  createdAt: Scalars['DateTime']['output'];
+  enabled: Scalars['Boolean']['output'];
+  id: Scalars['ID']['output'];
+  languageCode?: Maybe<LanguageCode>;
+  name: Scalars['String']['output'];
+  pages: PageList;
+  slug: Scalars['String']['output'];
+  translations: Array<PageGroupTranslation>;
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+
+export type PageGroupPagesArgs = {
+  options?: InputMaybe<PageListOptions>;
+};
+
+export type PageGroupFilterParameter = {
+  _and?: InputMaybe<Array<PageGroupFilterParameter>>;
+  _or?: InputMaybe<Array<PageGroupFilterParameter>>;
+  createdAt?: InputMaybe<DateOperators>;
+  enabled?: InputMaybe<BooleanOperators>;
+  id?: InputMaybe<IdOperators>;
+  languageCode?: InputMaybe<StringOperators>;
   name?: InputMaybe<StringOperators>;
   slug?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
+};
+
+export type PageGroupList = PaginatedList & {
+  __typename?: 'PageGroupList';
+  items: Array<PageGroup>;
+  totalItems: Scalars['Int']['output'];
+};
+
+export type PageGroupListOptions = {
+  /** Allows the results to be filtered */
+  filter?: InputMaybe<PageGroupFilterParameter>;
+  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  filterOperator?: InputMaybe<LogicalOperator>;
+  /** Skips the first n results, for use in pagination */
+  skip?: InputMaybe<Scalars['Int']['input']>;
+  /** Specifies which properties to sort the results by */
+  sort?: InputMaybe<PageGroupSortParameter>;
+  /** Takes n results, for use in pagination */
+  take?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type PageGroupSortParameter = {
+  createdAt?: InputMaybe<SortOrder>;
+  id?: InputMaybe<SortOrder>;
+  name?: InputMaybe<SortOrder>;
+  slug?: InputMaybe<SortOrder>;
+  updatedAt?: InputMaybe<SortOrder>;
+};
+
+export type PageGroupTranslation = Node & {
+  __typename?: 'PageGroupTranslation';
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  languageCode: LanguageCode;
+  name: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
 };
 
 export type PageList = PaginatedList & {
@@ -2533,11 +2605,15 @@ export type PageList = PaginatedList & {
 };
 
 export type PageListOptions = {
+  /** Allows the results to be filtered */
   filter?: InputMaybe<PageFilterParameter>;
   /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
+  /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
+  /** Specifies which properties to sort the results by */
   sort?: InputMaybe<PageSortParameter>;
+  /** Takes n results, for use in pagination */
   take?: InputMaybe<Scalars['Int']['input']>;
 };
 
@@ -2546,10 +2622,25 @@ export type PageSortParameter = {
   createdAt?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
   metaDescription?: InputMaybe<SortOrder>;
+  metaKeywords?: InputMaybe<SortOrder>;
   metaTitle?: InputMaybe<SortOrder>;
-  name?: InputMaybe<SortOrder>;
   slug?: InputMaybe<SortOrder>;
+  title?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
+};
+
+export type PageTranslation = Node & {
+  __typename?: 'PageTranslation';
+  content: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  languageCode: LanguageCode;
+  metaDescription?: Maybe<Scalars['String']['output']>;
+  metaKeywords?: Maybe<Scalars['String']['output']>;
+  metaTitle?: Maybe<Scalars['String']['output']>;
+  slug: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
 };
 
 export type PaginatedList = {
@@ -2730,8 +2821,8 @@ export enum Permission {
   CreateFacet = 'CreateFacet',
   /** Grants permission to create Order */
   CreateOrder = 'CreateOrder',
-  /** Grants permission to create Pages */
-  CreatePages = 'CreatePages',
+  /** Grants permission to create Page */
+  CreatePage = 'CreatePage',
   /** Grants permission to create PaymentMethod */
   CreatePaymentMethod = 'CreatePaymentMethod',
   /** Grants permission to create Product */
@@ -2778,8 +2869,8 @@ export enum Permission {
   DeleteFacet = 'DeleteFacet',
   /** Grants permission to delete Order */
   DeleteOrder = 'DeleteOrder',
-  /** Grants permission to delete Pages */
-  DeletePages = 'DeletePages',
+  /** Grants permission to delete Page */
+  DeletePage = 'DeletePage',
   /** Grants permission to delete PaymentMethod */
   DeletePaymentMethod = 'DeletePaymentMethod',
   /** Grants permission to delete Product */
@@ -2832,8 +2923,8 @@ export enum Permission {
   ReadFacet = 'ReadFacet',
   /** Grants permission to read Order */
   ReadOrder = 'ReadOrder',
-  /** Grants permission to read Pages */
-  ReadPages = 'ReadPages',
+  /** Grants permission to read Page */
+  ReadPage = 'ReadPage',
   /** Grants permission to read PaymentMethod */
   ReadPaymentMethod = 'ReadPaymentMethod',
   /** Grants permission to read Product */
@@ -2884,8 +2975,8 @@ export enum Permission {
   UpdateGlobalSettings = 'UpdateGlobalSettings',
   /** Grants permission to update Order */
   UpdateOrder = 'UpdateOrder',
-  /** Grants permission to update Pages */
-  UpdatePages = 'UpdatePages',
+  /** Grants permission to update Page */
+  UpdatePage = 'UpdatePage',
   /** Grants permission to update PaymentMethod */
   UpdatePaymentMethod = 'UpdatePaymentMethod',
   /** Grants permission to update Product */
@@ -2949,6 +3040,7 @@ export type ProductVariantListArgs = {
 
 export type ProductCustomFields = {
   __typename?: 'ProductCustomFields';
+  additionalInfo?: Maybe<Scalars['String']['output']>;
   height?: Maybe<Scalars['String']['output']>;
   length?: Maybe<Scalars['String']['output']>;
   popularityScore?: Maybe<Scalars['Int']['output']>;
@@ -2959,6 +3051,7 @@ export type ProductCustomFields = {
 export type ProductFilterParameter = {
   _and?: InputMaybe<Array<ProductFilterParameter>>;
   _or?: InputMaybe<Array<ProductFilterParameter>>;
+  additionalInfo?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   description?: InputMaybe<StringOperators>;
   enabled?: InputMaybe<BooleanOperators>;
@@ -3039,6 +3132,7 @@ export type ProductOptionTranslation = {
 };
 
 export type ProductSortParameter = {
+  additionalInfo?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
   description?: InputMaybe<SortOrder>;
   height?: InputMaybe<SortOrder>;
@@ -3267,7 +3361,10 @@ export type Query = {
    * general anonymous access to Order data.
    */
   orderByCode?: Maybe<Order>;
-  pageBySlug: Page;
+  /** Get a Page either by id or slug. If neither id nor slug is specified, an error will result. */
+  page?: Maybe<Page>;
+  pageGroup?: Maybe<PageGroup>;
+  pageGroups: PageGroupList;
   pages: PageList;
   /** Get a Product either by id or slug. If neither 'id' nor 'slug' is specified, an error will result. */
   product?: Maybe<Product>;
@@ -3324,8 +3421,20 @@ export type QueryOrderByCodeArgs = {
 };
 
 
-export type QueryPageBySlugArgs = {
-  slug: Scalars['String']['input'];
+export type QueryPageArgs = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryPageGroupArgs = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryPageGroupsArgs = {
+  options?: InputMaybe<PageGroupListOptions>;
 };
 
 
