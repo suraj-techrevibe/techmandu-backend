@@ -3040,6 +3040,7 @@ export type ProductVariantListArgs = {
 
 export type ProductCustomFields = {
   __typename?: 'ProductCustomFields';
+  additionalInfo?: Maybe<Scalars['String']['output']>;
   height?: Maybe<Scalars['String']['output']>;
   length?: Maybe<Scalars['String']['output']>;
   popularityScore?: Maybe<Scalars['Int']['output']>;
@@ -3050,6 +3051,7 @@ export type ProductCustomFields = {
 export type ProductFilterParameter = {
   _and?: InputMaybe<Array<ProductFilterParameter>>;
   _or?: InputMaybe<Array<ProductFilterParameter>>;
+  additionalInfo?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   description?: InputMaybe<StringOperators>;
   enabled?: InputMaybe<BooleanOperators>;
@@ -3130,6 +3132,7 @@ export type ProductOptionTranslation = {
 };
 
 export type ProductSortParameter = {
+  additionalInfo?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
   description?: InputMaybe<SortOrder>;
   height?: InputMaybe<SortOrder>;

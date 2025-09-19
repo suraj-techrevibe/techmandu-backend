@@ -1,0 +1,53 @@
+import {
+  LanguageCode,
+  PluginCommonModule,
+  Type,
+  VendurePlugin,
+} from '@vendure/core';
+import { CustomProductFields } from '@vendure/core/dist/entity/custom-entity-fields';
+
+import { PRODUCT_EXTENSIONS_PLUGIN_OPTIONS } from './constants';
+import { PluginInitOptions } from './types';
+
+declare module '@vendure/core/dist/entity/custom-entity-fields' {
+  interface CustomProductFields {
+    additionalInfo?: string;
+  }
+}
+
+@VendurePlugin({
+  imports: [PluginCommonModule],
+  providers: [
+    {
+      provide: PRODUCT_EXTENSIONS_PLUGIN_OPTIONS,
+      useFactory: () => ProductExtensionsPlugin.options,
+    },
+  ],
+  configuration: (config) => {
+    config.customFields.Product.push({
+      name: 'additionalInfo',
+      type: 'string',
+      nullable: true,
+      label: [
+        { languageCode: LanguageCode.en, value: 'Additional Information' },
+      ],
+      description: [
+        {
+          languageCode: LanguageCode.en,
+          value: 'Additional information about the product',
+        },
+      ],
+      ui: { component: 'rich-text-form-input' },
+    });
+    return config;
+  },
+  compatibility: '^3.0.0',
+})
+export class ProductExtensionsPlugin {
+  static options: PluginInitOptions;
+
+  static init(options: PluginInitOptions): Type<ProductExtensionsPlugin> {
+    this.options = options;
+    return ProductExtensionsPlugin;
+  }
+}
