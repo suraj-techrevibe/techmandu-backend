@@ -46,6 +46,7 @@
     },
     "src/plugins/pages/ui/generated/graphql.ts": {
       "schema": "http://localhost:3000/admin-api",
+      "documents": "src/plugins/pages/ui/**/*.graphql.ts",
       "plugins": ["typescript", "typescript-operations", "typed-document-node"]
     }
   }
