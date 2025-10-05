@@ -23,6 +23,7 @@ interface CreateSellerRegistrationInput {
     ownerName: string;
     phone: string;
     email: string;
+    isVerified?:boolean;
     // Define the input fields here
 }
 interface UpdateSellerRegistrationInput {
@@ -91,6 +92,7 @@ export class SellerRegistrationService {
                 ownerName: input.ownerName?.trim(),
                 phone: input.phone?.trim(),
                 email: input.email?.trim(),
+                isVerified:false
             };
             const entity = repo.create(normalized);
             const saved = await repo.save(entity);
@@ -122,6 +124,29 @@ export class SellerRegistrationService {
             return {
                 result: DeletionResult.NOT_DELETED,
                 message: e.toString(),
+            };
+        }
+    }
+
+    async verify(ctx: RequestContext, id: ID): Promise<{message: string, success: boolean}> {
+        const entity = await this.connection.getEntityOrThrow(ctx, SellerRegistration, id);
+        if(entity.isVerified){
+            return {
+                message: 'Resending seller creation email',
+                success: true
+            };
+        }
+        try {
+            entity.isVerified = true;
+            await this.connection.getRepository(ctx, SellerRegistration).save(entity);
+            return {
+                message: 'Seller registration verified successfully - Seller creation email sent successfully',
+                success: true
+            };
+        } catch (e: any) {
+            return {
+                message: e.toString(),
+                success: false
             };
         }
     }

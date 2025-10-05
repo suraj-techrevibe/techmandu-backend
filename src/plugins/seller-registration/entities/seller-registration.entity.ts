@@ -33,4 +33,7 @@ export class SellerRegistration extends VendureEntity {
 
     @Column({ type: 'varchar', nullable: true })
     email: string;
+
+    @Column({ type: 'boolean', nullable: true,default:false })
+    isVerified: boolean;
 }

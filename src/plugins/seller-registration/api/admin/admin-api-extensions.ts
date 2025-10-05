@@ -12,6 +12,7 @@ const sellerRegistrationAdminApiExtensions = gql`
     ownerName: String!
     phone: String!
     email: String!
+    isVerified: Boolean!
   }
 
   input SellerRegistrationListOptions
@@ -28,9 +29,14 @@ const sellerRegistrationAdminApiExtensions = gql`
 
 
  
-
+type verifySellerRegistrationResponse {
+  message: String!
+  success: Boolean!
+}
+  
   extend type Mutation {
     deleteSellerRegistration(id: ID!): DeletionResponse!
+    verifySellerRegistration(id: ID!): verifySellerRegistrationResponse!
   }
 `;
 

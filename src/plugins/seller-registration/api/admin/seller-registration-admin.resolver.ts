@@ -87,4 +87,12 @@ export class SellerRegistrationAdminResolver {
     async deleteSellerRegistration(@Ctx() ctx: RequestContext, @Args() args: { id: ID }): Promise<DeletionResponse> {
         return this.sellerRegistrationService.delete(ctx, args.id);
     }
+
+    @Mutation()
+    @Transaction()
+    @Allow(Permission.SuperAdmin)
+    async verifySellerRegistration(@Ctx() ctx: RequestContext, @Args() args: { id: ID }): Promise<{message: string, success: boolean}> {
+        return this.sellerRegistrationService.verify(ctx, args.id);
+    }
+    
 }
