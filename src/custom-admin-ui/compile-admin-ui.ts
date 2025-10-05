@@ -7,6 +7,7 @@ import { BlogsPlugin } from '../plugins/blogs/blogs-plugin';
 import { FulfillmentScanPlugin } from '../plugins/fulfillment-scan/fulfillment-scan.plugin';
 import { NcmPlugin } from '../plugins/ncm/plugin';
 import { PagePlugin } from '../plugins/pages/pages.plugin';
+import { SellerRegistrationPlugin } from '../plugins/seller-registration/seller-registration.plugin';
 
 const ROOT_DIR =
   process.env.APP_ENV === 'dev'
@@ -43,6 +44,7 @@ export function customAdminUi(options: {
 
         InvoicePlugin.ui,
         FulfillmentScanPlugin.ui,
+        SellerRegistrationPlugin.ui,
         setBranding({
           // The small logo appears in the top left of the screen
           //smallLogoPath: path.join(__dirname, "images/maipic-ai.png"),
