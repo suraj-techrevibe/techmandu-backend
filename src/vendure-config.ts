@@ -34,6 +34,8 @@ import { emailHandlerExtensions } from './plugins/email-handler-extensions';
 import { PagePlugin } from './plugins/pages/pages.plugin';
 import { ProductExtensionsPlugin } from './plugins/product-extensions/product-extensions.plugin';
 import { SellerRegistrationPlugin } from './plugins/seller-registration/seller-registration.plugin';
+import { sellerRegistrationVerifiedEmailHandler } from './plugins/seller-registration/email/seller-registration-verified.handler';
+
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
 const IS_EMAIL_DEV = process.env.EMAIL_ENV === 'dev';
@@ -155,7 +157,7 @@ export const config: VendureConfig = {
               },
             },
           }),
-      handlers: [...defaultEmailHandlers, ...emailHandlerExtensions],
+      handlers: [...defaultEmailHandlers, ...emailHandlerExtensions,sellerRegistrationVerifiedEmailHandler],
       templatePath: path.join(__dirname, '../static/email/templates'),
       globalTemplateVars: {
         // The following variables will change depending on your storefront implementation.
