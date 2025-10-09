@@ -116,11 +116,13 @@ export const config: VendureConfig = {
             {
                 name: 'additionalInformation',
                 type: 'text',
+                public: true,
                 ui: { component: 'rich-text-form-input' },
             },
             {
                 name: 'youtubeVideoLink',
                 type: 'string',
+                public: true,
                 ui: { component: 'text-form-input' },
             },
         ],
