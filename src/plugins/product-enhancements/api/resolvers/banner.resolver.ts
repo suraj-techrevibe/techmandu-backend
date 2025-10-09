@@ -1,0 +1,90 @@
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Ctx, RequestContext, TransactionalConnection, ID, UserInputError, Product, ProductService  } from '@vendure/core';
+import { Banner } from '../../entities/banner.entity';
+
+@Resolver()
+export class BannerResolver {
+    constructor(private connection: TransactionalConnection,
+                private productService: ProductService
+
+    ) {}
+
+    @Query()
+    async heroSectionBanners(@Ctx() ctx: RequestContext): Promise<Banner[]> {
+        const banners = await this.connection.getRepository(ctx, Banner).find({
+            relations: ['image'],
+            order: {
+                createdAt: 'DESC',
+            },
+        });
+        
+        return banners;
+    }
+
+     @Query()
+    async relatedProducts(
+        @Ctx() ctx: RequestContext,
+        @Args() args: { productSlug: string }
+    ): Promise<Product[]> {
+      
+        const product = await this.connection.getRepository(ctx, Product).findOne({
+            where: { translations: {
+                    slug: args.productSlug,
+                }, },
+            relations: ['facetValues', 'facetValues.facet', 'translations'],
+        });
+
+        if (!product) {
+            return [];
+        }
+
+        
+        const facetValueIds = product.facetValues.map(fv => fv.id);
+        
+        if (facetValueIds.length === 0) {
+            return [];
+        }
+
+        
+        const relatedProducts = await this.connection
+            .getRepository(ctx, Product)
+            .createQueryBuilder('product')
+            .leftJoin('product.facetValues', 'facetValue')
+            .where('facetValue.id IN (:...facetValueIds)', { facetValueIds })
+            .andWhere('product.id != :productId', { productId: product.id })
+            .andWhere('product.enabled = :enabled', { enabled: true })
+            .groupBy('product.id')
+            .addGroupBy('translations.id')
+            .take(6) 
+            .getMany();
+
+        return relatedProducts;
+    }
+    @Mutation()
+    async createTestBanner(
+        @Ctx() ctx: RequestContext,
+        @Args() args: {
+            title: string;
+            description: string;
+            ctaText: string;
+            ctaLink: string;
+            imageId: ID;
+        }
+    ): Promise<Banner> {
+        
+        if (!args.ctaLink.startsWith('https://') && !args.ctaLink.startsWith('http://')) {
+            throw new UserInputError('CTA Link must be a complete URL starting with https:// or http://');
+        }
+        
+        const banner = new Banner({
+            title: args.title,
+            description: args.description,
+            ctaText: args.ctaText,
+            ctaLink: args.ctaLink,
+            image: { id: args.imageId } as any,
+
+        });
+        
+        return this.connection.getRepository(ctx, Banner).save(banner);
+    }
+}
