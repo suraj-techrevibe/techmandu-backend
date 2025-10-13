@@ -9,6 +9,8 @@ import {
     PluginCommonModule,
     LanguageCode,
 } from '@vendure/core';
+import { gql } from 'graphql-tag';
+import { ProductVariantPricesResolver } from './api/resolver/shop-prices.resolver';
 
 declare module '@vendure/core/dist/entity/custom-entity-fields' {
     interface CustomProductVariantPriceFields {
@@ -16,6 +18,15 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
         discountPercentage: number;
     }
 }
+
+declare module '@vendure/core/dist/entity/custom-entity-fields' {
+    interface CustomChannelFields {
+        loyaltyCodeName: string;
+        loyaltyCurrencyCode: string;
+        loyaltyCurrencyRate: number;
+    }
+}
+
 
 @Injectable()
 export class CustomOrderItemPriceCalculationStrategy implements OrderItemPriceCalculationStrategy {
@@ -54,7 +65,36 @@ export class CustomOrderItemPriceCalculationStrategy implements OrderItemPriceCa
 
 @VendurePlugin({
     imports: [PluginCommonModule],
+    
     configuration: config => {
+        config.customFields.Channel.push(
+            {
+                name: 'loyaltyCodeName',
+                type: 'string',
+                label: [{ languageCode: LanguageCode.en, value: 'Loyalty Code Name' }],
+                nullable: true,
+                ui: { tab: 'Loyalty Details' },
+            },
+            {
+                name: 'loyaltyCurrencyCode',
+                type: 'string',
+                label: [{ languageCode: LanguageCode.en, value: 'Loyalty Currency Code' }],
+                nullable: true,
+                ui: { tab: 'Loyalty Details' },
+            },
+            {
+                name: 'loyaltyCurrencyRate',
+                type: 'float',
+                label: [
+                    {
+                        languageCode: LanguageCode.en,
+                        value: 'Loyalty Currency Conversion Rate Relative to Default Store Currency',
+                    },
+                ],
+                nullable: true,
+                ui: { component: 'number-form-input', tab: 'Loyalty Details' },
+            },
+        )
         config.orderOptions.orderItemPriceCalculationStrategy = new CustomOrderItemPriceCalculationStrategy();
         config.customFields.ProductVariantPrice = [
             {
@@ -88,6 +128,22 @@ export class CustomOrderItemPriceCalculationStrategy implements OrderItemPriceCa
             }
         ]
         return config;
+    },
+    shopApiExtensions: {
+        resolvers: [ProductVariantPricesResolver],
+        schema: gql`
+            type ProductVariantPrice {
+                currencyCode: String!
+                currencyCodeName: String!
+                price: Money!
+                discountPrice: Money!
+                isDefault: Boolean!
+            }
+
+            extend type ProductVariant {
+                prices: [ProductVariantPrice!]!
+            }
+        `,
     },
 })
 export class DiscountPlugin { }
