@@ -1,4 +1,3 @@
-import { compileUiExtensions } from '@vendure/ui-devkit/compiler';
 import {
   dummyPaymentHandler,
   DefaultJobQueuePlugin,
@@ -33,6 +32,9 @@ import { CustomerBankDetailsPlugin } from './plugins/customer-bank-details/custo
 import { emailHandlerExtensions } from './plugins/email-handler-extensions';
 import { PagePlugin } from './plugins/pages/pages.plugin';
 import { ProductExtensionsPlugin } from './plugins/product-extensions/product-extensions.plugin';
+import { ProductEnhancementsPlugin } from './plugins/product-enhancements/product-enhancements.plugin';
+import { compileUiExtensions } from '@vendure/ui-devkit/compiler';
+
 import { SellerRegistrationPlugin } from './plugins/seller-registration/seller-registration.plugin';
 import { DiscountPlugin } from './plugins/discount/discount.plugin';
 const IS_DEV = process.env.APP_ENV === 'dev';
@@ -88,6 +90,7 @@ export const config: VendureConfig = {
     username: process.env.DB_USERNAME,
     password: process.env.DB_PASSWORD,
   },
+  
   paymentOptions: {
     paymentMethodHandlers: [dummyPaymentHandler],
   },
@@ -109,7 +112,22 @@ export const config: VendureConfig = {
   },
   // When adding or altering custom field definitions, the database will
   // need to be updated. See the "Migrations" section in README.md.
-  customFields: {},
+  customFields: {
+        Product: [
+            {
+                name: 'additionalInformation',
+                type: 'text',
+                public: true,
+                ui: { component: 'rich-text-form-input' },
+            },
+            {
+                name: 'youtubeVideoLink',
+                type: 'string',
+                public: true,
+                ui: { component: 'text-form-input' },
+            },
+        ],
+    },
   plugins: [
     AssetServerPlugin.init({
       route: 'assets',
@@ -182,7 +200,27 @@ export const config: VendureConfig = {
       },
       route: 'admin',
       port: 3002,
-      app: customAdminUi({ devMode: UI_DEV, recompile: UI_DEV }),
+      
+      app: compileUiExtensions({
+                outputPath: path.join(__dirname, '../admin-ui'),
+                extensions: [
+                    {
+                        extensionPath: path.join(__dirname, 'plugins/product-enhancements/ui'),
+                        providers: ['providers.ts'],
+                        ngModules: [
+                    {
+                        type: 'lazy',
+                        route: 'banners',
+                        ngModuleFileName: 'banner.module.ts',
+                        ngModuleName: 'BannerModule',
+                    },
+                ],
+                    },
+                ],
+                devMode: true, // Set to false in production
+            }),
+      
+      
     }),
     OrderExportPlugin.init({
       exportStrategies: [],
@@ -197,6 +235,7 @@ export const config: VendureConfig = {
     BlogsPlugin,
     FulfillmentScanPlugin,
     ProductExtensionsPlugin.init({}),
+    ProductEnhancementsPlugin,
     SellerRegistrationPlugin.init({}),
     DiscountPlugin
 ],
