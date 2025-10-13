@@ -201,24 +201,24 @@ export const config: VendureConfig = {
       route: 'admin',
       port: 3002,
       
-      app: compileUiExtensions({
-                outputPath: path.join(__dirname, '../admin-ui'),
-                extensions: [
-                    {
-                        extensionPath: path.join(__dirname, 'plugins/product-enhancements/ui'),
-                        providers: ['providers.ts'],
-                        ngModules: [
-                    {
-                        type: 'lazy',
-                        route: 'banners',
-                        ngModuleFileName: 'banner.module.ts',
-                        ngModuleName: 'BannerModule',
-                    },
-                ],
-                    },
-                ],
-                devMode: true, // Set to false in production
-            }),
+      // app: compileUiExtensions({
+      //           outputPath: path.join(__dirname, '../admin-ui'),
+      //           extensions: [
+      //               {
+      //                   extensionPath: path.join(__dirname, 'plugins/product-enhancements/ui'),
+      //                   providers: ['providers.ts'],
+      //                   ngModules: [
+      //               {
+      //                   type: 'lazy',
+      //                   route: 'banners',
+      //                   ngModuleFileName: 'banner.module.ts',
+      //                   ngModuleName: 'BannerModule',
+      //               },
+      //           ],
+      //               },
+      //           ],
+      //           devMode: true, // Set to false in production
+      //       }),
       
       
     }),
