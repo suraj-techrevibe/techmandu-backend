@@ -35,7 +35,8 @@ import { ProductExtensionsPlugin } from './plugins/product-extensions/product-ex
 import { ProductEnhancementsPlugin } from './plugins/product-enhancements/product-enhancements.plugin';
 import { compileUiExtensions } from '@vendure/ui-devkit/compiler';
 
-
+import { SellerRegistrationPlugin } from './plugins/seller-registration/seller-registration.plugin';
+import { DiscountPlugin } from './plugins/discount/discount.plugin';
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
 const IS_EMAIL_DEV = process.env.EMAIL_ENV === 'dev';
@@ -228,12 +229,14 @@ export const config: VendureConfig = {
       vendureHost: serverUrl || `http://localhost:${serverPort}`,
       storageStrategy: new LocalFileStrategy(),
     }),
-    NcmPlugin,
+    // NcmPlugin,
     KhaltiPaymentPlugin,
     PagePlugin,
     BlogsPlugin,
     FulfillmentScanPlugin,
     ProductExtensionsPlugin.init({}),
     ProductEnhancementsPlugin,
+    SellerRegistrationPlugin.init({}),
+    DiscountPlugin
 ],
 };
