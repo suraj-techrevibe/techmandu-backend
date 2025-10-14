@@ -3,6 +3,7 @@ import { Banner } from './entities/banner.entity';
 import { shopApiExtensions } from './api/schemas/shop.schema';
 import { BannerResolver } from './api/resolvers/banner.resolver';
 import path from 'path'; 
+import { AdminUiExtension } from '@vendure/ui-devkit/compiler';
 
 @VendurePlugin({
     imports: [PluginCommonModule],
@@ -18,4 +19,18 @@ import path from 'path';
    
     
 })
-export class ProductEnhancementsPlugin {}
+export class ProductEnhancementsPlugin {
+        static ui: AdminUiExtension = {
+        extensionPath: path.join(__dirname, './ui'),
+        id: 'banners',
+        providers: ['providers.ts'],
+        ngModules:[
+                    {
+                        type: 'lazy',
+                        route: 'banners',
+                        ngModuleFileName: 'banner.module.ts',
+                        ngModuleName: 'BannerModule',
+                    },
+                ],
+    };
+}
