@@ -41,6 +41,6 @@ export class ShopResolver {
     const byId = new Map(products.map(p => [p.id, p]));
     const ranked = productIds.map(id => byId.get(id)).filter(Boolean) as Product[];
 
-    return [{ items: ranked, totalItems: ranked.length }];
+    return { items: ranked, totalItems: ranked.length };
   }
 }
