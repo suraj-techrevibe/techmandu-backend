@@ -1,0 +1,104 @@
+<vdr-page-block>
+  <vdr-action-bar>
+    <vdr-ab-left>
+      <button class="btn btn-secondary" (click)="backToList()">
+        <clr-icon shape="rewind"></clr-icon>
+        Back
+      </button>
+    </vdr-ab-left>
+
+    <vdr-ab-right>
+      <!-- Verify / Resend Email -->
+      <button
+        style="margin-right: 10px;"
+        class="btn btn-success"
+        [disabled]="loading"
+        (click)="onVerify()"
+      >
+        <clr-icon shape="shield-check"></clr-icon>
+        {{ registration?.isVerified ? 'Resend Email' : 'Verify' }}
+      </button>
+
+      <!-- Delete -->
+      <button class="btn btn-danger" [disabled]="loading" (click)="onDelete()">
+        <clr-icon shape="trash"></clr-icon>
+        Delete
+      </button>
+
+      <vdr-action-bar-items locationId="seller-registration-detail"></vdr-action-bar-items>
+      <vdr-action-bar-dropdown-menu locationId="seller-registration-detail"></vdr-action-bar-dropdown-menu>
+    </vdr-ab-right>
+  </vdr-action-bar>
+</vdr-page-block>
+
+<div *ngIf="loading" class="p-4">Loading…</div>
+
+<form class="form" *ngIf="!loading && registration">
+  <vdr-page-detail-layout>
+    <vdr-page-detail-sidebar>
+      <vdr-card [title]="'Timestamps'">
+        <vdr-description-list>
+          <vdr-description-item label="Created">
+            {{ registration.createdAt | date:'medium' }}
+          </vdr-description-item>
+          <vdr-description-item label="Updated">
+            {{ registration.updatedAt | date:'medium' }}
+          </vdr-description-item>
+        </vdr-description-list>
+      </vdr-card>
+
+      <vdr-card [title]="'Verification'">
+        <div class="flex items-center gap-2">
+          <clr-icon
+            [attr.shape]="registration.isVerified ? 'shield-check' : 'shield-x'"
+            [ngClass]="registration.isVerified ? 'text-success' : 'text-danger'"
+          ></clr-icon>
+          <span class="font-medium">
+            {{ registration.isVerified ? 'Verified Seller' : 'Not Verified Yet' }}
+          </span>
+        </div>
+        <div class="text-muted mt-2">
+          {{
+            registration.isVerified
+              ? 'This seller has been verified and approved.'
+              : 'This seller’s registration is pending verification.'
+          }}
+        </div>
+      </vdr-card>
+    </vdr-page-detail-sidebar>
+
+    <vdr-page-block>
+      <vdr-card [title]="'Seller Registration'">
+        <div class="form-grid">
+          <vdr-form-field label="Business Name">
+            <input class="form-control" type="text" [value]="registration.businessName || '—'" readonly />
+          </vdr-form-field>
+
+          <vdr-form-field label="PAN No.">
+            <input class="form-control" type="text" [value]="registration.panNo || '—'" readonly />
+          </vdr-form-field>
+
+          <vdr-form-field label="Business Registration No.">
+            <input class="form-control" type="text" [value]="registration.businessRegistrationNo || '—'" readonly />
+          </vdr-form-field>
+
+          <vdr-form-field label="Owner Name">
+            <input class="form-control" type="text" [value]="registration.ownerName || '—'" readonly />
+          </vdr-form-field>
+
+          <vdr-form-field label="Phone">
+            <input class="form-control" type="text" [value]="registration.phone || '—'" readonly />
+          </vdr-form-field>
+
+          <vdr-form-field label="Email">
+            <input class="form-control" type="text" [value]="registration.email || '—'" readonly />
+          </vdr-form-field>
+
+          <vdr-form-field label="Address" class="col-span-2">
+            <textarea class="form-control" rows="4" [value]="registration.address || '—'" readonly></textarea>
+          </vdr-form-field>
+        </div>
+      </vdr-card>
+    </vdr-page-block>
+  </vdr-page-detail-layout>
+</form>
