@@ -19,18 +19,21 @@ import { AdminUiExtension } from '@vendure/ui-devkit/compiler';
    
     
 })
+
 export class ProductEnhancementsPlugin {
         static ui: AdminUiExtension = {
         extensionPath: path.join(__dirname, './ui'),
         id: 'banners',
         providers: ['providers.ts'],
-        ngModules:[
-                    {
-                        type: 'lazy',
-                        route: 'banners',
-                        ngModuleFileName: 'banner.module.ts',
-                        ngModuleName: 'BannerModule',
-                    },
-                ],
+        // ngModules:[
+        //             {
+        //                 type: 'lazy',
+        //                 route: 'banners',
+        //                 ngModuleFileName: 'banner.module.ts',
+        //                 ngModuleName: 'BannerModule',
+        //             },
+        //         ],
+        routes: [{ filePath: 'routes.ts', route: 'banners' }],
     };
 }
+
