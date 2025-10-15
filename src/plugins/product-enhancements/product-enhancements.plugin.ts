@@ -3,6 +3,7 @@ import { Banner } from './entities/banner.entity';
 import { shopApiExtensions } from './api/schemas/shop.schema';
 import { BannerResolver } from './api/resolvers/banner.resolver';
 import path from 'path'; 
+import { AdminUiExtension } from '@vendure/ui-devkit/compiler';
 
 @VendurePlugin({
     imports: [PluginCommonModule],
@@ -18,9 +19,7 @@ import path from 'path';
    
     
 })
-<<<<<<< Updated upstream
-export class ProductEnhancementsPlugin {}
-=======
+
 export class ProductEnhancementsPlugin {
         static ui: AdminUiExtension = {
         extensionPath: path.join(__dirname, './ui'),
@@ -37,4 +36,4 @@ export class ProductEnhancementsPlugin {
         routes: [{ filePath: 'routes.ts', route: 'banners' }],
     };
 }
->>>>>>> Stashed changes
+
