@@ -18,4 +18,23 @@ import path from 'path';
    
     
 })
+<<<<<<< Updated upstream
 export class ProductEnhancementsPlugin {}
+=======
+export class ProductEnhancementsPlugin {
+        static ui: AdminUiExtension = {
+        extensionPath: path.join(__dirname, './ui'),
+        id: 'banners',
+        providers: ['providers.ts'],
+        // ngModules:[
+        //             {
+        //                 type: 'lazy',
+        //                 route: 'banners',
+        //                 ngModuleFileName: 'banner.module.ts',
+        //                 ngModuleName: 'BannerModule',
+        //             },
+        //         ],
+        routes: [{ filePath: 'routes.ts', route: 'banners' }],
+    };
+}
+>>>>>>> Stashed changes
