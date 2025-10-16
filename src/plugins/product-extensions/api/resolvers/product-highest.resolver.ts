@@ -13,7 +13,7 @@ export class ShopResolver {
   async highestSellingProduct(
     @Ctx() ctx: RequestContext,
     @Args('take') take: number,
-  ): Promise<GqlProductList[]> {
+  ): Promise<GqlProductList> {
     const limit = Math.max(1, Math.min(take ?? 10, 100));
 
     const qb = this.connection
@@ -34,7 +34,7 @@ export class ShopResolver {
 
     const rows = await qb.getRawMany<{ productId: string; totalQty: string }>();
     const productIds = rows.map(r => r.productId);
-    if (productIds.length === 0) return [{ items: [], totalItems: 0 }];
+    if (productIds.length === 0) return { items: [], totalItems: 0 };
 
     const products = await this.connection.getRepository(ctx, Product).findBy({ id: In(productIds) });
 
