@@ -91,7 +91,7 @@ export const config: VendureConfig = {
   },
   orderOptions: {
     guestCheckoutStrategy: new DefaultGuestCheckoutStrategy({
-      allowGuestCheckouts: false,
+      allowGuestCheckouts: true,
       allowGuestCheckoutForRegisteredCustomers: false,
     }),
     process: [
