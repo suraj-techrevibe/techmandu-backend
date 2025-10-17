@@ -32,6 +32,7 @@ import { CustomerBankDetailsPlugin } from './plugins/customer-bank-details/custo
 import { emailHandlerExtensions } from './plugins/email-handler-extensions';
 import { PagePlugin } from './plugins/pages/pages.plugin';
 import { ProductExtensionsPlugin } from './plugins/product-extensions/product-extensions.plugin';
+import { StructCustomFieldsPlugin } from './plugins/struct-custom-fields/struct-custom-fields.plugin';
 
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
@@ -195,5 +196,6 @@ export const config: VendureConfig = {
     BlogsPlugin,
     FulfillmentScanPlugin,
     ProductExtensionsPlugin.init({}),
+    //StructCustomFieldsPlugin,
   ],
 };
