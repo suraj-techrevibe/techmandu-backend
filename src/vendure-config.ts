@@ -34,6 +34,7 @@ import { PagePlugin } from './plugins/pages/pages.plugin';
 import { ProductExtensionsPlugin } from './plugins/product-extensions/product-extensions.plugin';
 import { ProductEnhancementsPlugin } from './plugins/product-enhancements/product-enhancements.plugin';
 import { compileUiExtensions } from '@vendure/ui-devkit/compiler';
+import { StructCustomFieldsPlugin } from './plugins/struct-custom-fields/struct-custom-fields.plugin';
 
 import { SellerRegistrationPlugin } from './plugins/seller-registration/seller-registration.plugin';
 import { DiscountPlugin } from './plugins/discount/discount.plugin';
@@ -221,5 +222,6 @@ export const config: VendureConfig = {
     SellerRegistrationPlugin.init({}),
     DiscountPlugin,
     NewsletterPlugin.init({}),
+    StructCustomFieldsPlugin,
 ],
 };
