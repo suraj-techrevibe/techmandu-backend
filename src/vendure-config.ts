@@ -41,7 +41,9 @@ import { DiscountPlugin } from './plugins/discount/discount.plugin';
 import { NewsletterPlugin } from './plugins/newsletter/newsletter.plugin';
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
-const IS_EMAIL_DEV = process.env.EMAIL_ENV === 'dev';
+// const IS_EMAIL_DEV = process.env.EMAIL_ENV === 'dev';
+
+const IS_EMAIL_DEV=true
 
 const serverPort = +process.env.PORT! || 3000;
 const serverUrl = process.env.SERVER_URL;
