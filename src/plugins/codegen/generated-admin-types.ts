@@ -323,6 +323,18 @@ export type AuthenticationMethod = Node & {
 
 export type AuthenticationResult = CurrentUser | InvalidCredentialsError;
 
+export type Banner = {
+  __typename?: 'Banner';
+  createdAt: Scalars['DateTime']['output'];
+  ctaLink: Scalars['String']['output'];
+  ctaText: Scalars['String']['output'];
+  description: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  image: Asset;
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
 export type BooleanCustomFieldConfig = CustomField & {
   __typename?: 'BooleanCustomFieldConfig';
   description?: Maybe<Array<LocalizedString>>;
@@ -426,25 +438,9 @@ export type Channel = Node & {
 
 export type ChannelCustomFields = {
   __typename?: 'ChannelCustomFields';
-  activeStatus?: Maybe<Scalars['Boolean']['output']>;
-  address?: Maybe<Scalars['String']['output']>;
-  city?: Maybe<Scalars['String']['output']>;
-  customDomain?: Maybe<Scalars['String']['output']>;
-  deactivated?: Maybe<Scalars['Boolean']['output']>;
-  domainName?: Maybe<Scalars['String']['output']>;
-  email?: Maybe<Scalars['String']['output']>;
-  firstName?: Maybe<Scalars['String']['output']>;
-  heroSection?: Maybe<Array<ChannelHeroSectionStruct>>;
-  lastName?: Maybe<Scalars['String']['output']>;
-  phoneNumber?: Maybe<Scalars['String']['output']>;
-  promoMessages?: Maybe<Array<Scalars['String']['output']>>;
-  province?: Maybe<Scalars['String']['output']>;
-  shopName?: Maybe<Scalars['String']['output']>;
-  socialLinks?: Maybe<ChannelSocialLinksStruct>;
-  storeLogo?: Maybe<Asset>;
-  storeLongDescription?: Maybe<Scalars['String']['output']>;
-  storeShortDescription?: Maybe<Scalars['String']['output']>;
-  termsAndCondition?: Maybe<Scalars['String']['output']>;
+  loyaltyCodeName?: Maybe<Scalars['String']['output']>;
+  loyaltyCurrencyCode?: Maybe<Scalars['String']['output']>;
+  loyaltyCurrencyRate?: Maybe<Scalars['Float']['output']>;
 };
 
 /**
@@ -462,52 +458,20 @@ export type ChannelDefaultLanguageError = ErrorResult & {
 export type ChannelFilterParameter = {
   _and?: InputMaybe<Array<ChannelFilterParameter>>;
   _or?: InputMaybe<Array<ChannelFilterParameter>>;
-  activeStatus?: InputMaybe<BooleanOperators>;
-  address?: InputMaybe<StringOperators>;
-  city?: InputMaybe<StringOperators>;
   code?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   currencyCode?: InputMaybe<StringOperators>;
-  customDomain?: InputMaybe<StringOperators>;
-  deactivated?: InputMaybe<BooleanOperators>;
   defaultCurrencyCode?: InputMaybe<StringOperators>;
   defaultLanguageCode?: InputMaybe<StringOperators>;
-  domainName?: InputMaybe<StringOperators>;
-  email?: InputMaybe<StringOperators>;
-  firstName?: InputMaybe<StringOperators>;
   id?: InputMaybe<IdOperators>;
-  lastName?: InputMaybe<StringOperators>;
+  loyaltyCodeName?: InputMaybe<StringOperators>;
+  loyaltyCurrencyCode?: InputMaybe<StringOperators>;
+  loyaltyCurrencyRate?: InputMaybe<NumberOperators>;
   outOfStockThreshold?: InputMaybe<NumberOperators>;
-  phoneNumber?: InputMaybe<StringOperators>;
   pricesIncludeTax?: InputMaybe<BooleanOperators>;
-  promoMessages?: InputMaybe<StringListOperators>;
-  province?: InputMaybe<StringOperators>;
-  shopName?: InputMaybe<StringOperators>;
-  storeLongDescription?: InputMaybe<StringOperators>;
-  storeShortDescription?: InputMaybe<StringOperators>;
-  termsAndCondition?: InputMaybe<StringOperators>;
   token?: InputMaybe<StringOperators>;
   trackInventory?: InputMaybe<BooleanOperators>;
   updatedAt?: InputMaybe<DateOperators>;
-};
-
-export type ChannelHeroSectionStruct = {
-  __typename?: 'ChannelHeroSectionStruct';
-  buttonLabel?: Maybe<Scalars['String']['output']>;
-  buttonUrl?: Maybe<Scalars['String']['output']>;
-  heading?: Maybe<Scalars['String']['output']>;
-  imageUrl?: Maybe<Scalars['String']['output']>;
-  subtext?: Maybe<Scalars['String']['output']>;
-  tagline?: Maybe<Scalars['String']['output']>;
-};
-
-export type ChannelHeroSectionStructInput = {
-  buttonLabel?: InputMaybe<Scalars['String']['input']>;
-  buttonUrl?: InputMaybe<Scalars['String']['input']>;
-  heading?: InputMaybe<Scalars['String']['input']>;
-  imageUrl?: InputMaybe<Scalars['String']['input']>;
-  subtext?: InputMaybe<Scalars['String']['input']>;
-  tagline?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type ChannelList = PaginatedList & {
@@ -529,48 +493,14 @@ export type ChannelListOptions = {
   take?: InputMaybe<Scalars['Int']['input']>;
 };
 
-export type ChannelSocialLinksStruct = {
-  __typename?: 'ChannelSocialLinksStruct';
-  facebook?: Maybe<Scalars['String']['output']>;
-  instagram?: Maybe<Scalars['String']['output']>;
-  linkedin?: Maybe<Scalars['String']['output']>;
-  tiktok?: Maybe<Scalars['String']['output']>;
-  twitter?: Maybe<Scalars['String']['output']>;
-  whatsapp?: Maybe<Scalars['String']['output']>;
-  youtube?: Maybe<Scalars['String']['output']>;
-};
-
-export type ChannelSocialLinksStructInput = {
-  facebook?: InputMaybe<Scalars['String']['input']>;
-  instagram?: InputMaybe<Scalars['String']['input']>;
-  linkedin?: InputMaybe<Scalars['String']['input']>;
-  tiktok?: InputMaybe<Scalars['String']['input']>;
-  twitter?: InputMaybe<Scalars['String']['input']>;
-  whatsapp?: InputMaybe<Scalars['String']['input']>;
-  youtube?: InputMaybe<Scalars['String']['input']>;
-};
-
 export type ChannelSortParameter = {
-  activeStatus?: InputMaybe<SortOrder>;
-  address?: InputMaybe<SortOrder>;
-  city?: InputMaybe<SortOrder>;
   code?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
-  customDomain?: InputMaybe<SortOrder>;
-  deactivated?: InputMaybe<SortOrder>;
-  domainName?: InputMaybe<SortOrder>;
-  email?: InputMaybe<SortOrder>;
-  firstName?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
-  lastName?: InputMaybe<SortOrder>;
+  loyaltyCodeName?: InputMaybe<SortOrder>;
+  loyaltyCurrencyCode?: InputMaybe<SortOrder>;
+  loyaltyCurrencyRate?: InputMaybe<SortOrder>;
   outOfStockThreshold?: InputMaybe<SortOrder>;
-  phoneNumber?: InputMaybe<SortOrder>;
-  province?: InputMaybe<SortOrder>;
-  shopName?: InputMaybe<SortOrder>;
-  storeLogo?: InputMaybe<SortOrder>;
-  storeLongDescription?: InputMaybe<SortOrder>;
-  storeShortDescription?: InputMaybe<SortOrder>;
-  termsAndCondition?: InputMaybe<SortOrder>;
   token?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
 };
@@ -880,25 +810,9 @@ export type CreateAssetInput = {
 export type CreateAssetResult = Asset | MimeTypeError;
 
 export type CreateChannelCustomFieldsInput = {
-  activeStatus?: InputMaybe<Scalars['Boolean']['input']>;
-  address?: InputMaybe<Scalars['String']['input']>;
-  city?: InputMaybe<Scalars['String']['input']>;
-  customDomain?: InputMaybe<Scalars['String']['input']>;
-  deactivated?: InputMaybe<Scalars['Boolean']['input']>;
-  domainName?: InputMaybe<Scalars['String']['input']>;
-  email?: InputMaybe<Scalars['String']['input']>;
-  firstName?: InputMaybe<Scalars['String']['input']>;
-  heroSection?: InputMaybe<Array<ChannelHeroSectionStructInput>>;
-  lastName?: InputMaybe<Scalars['String']['input']>;
-  phoneNumber?: InputMaybe<Scalars['String']['input']>;
-  promoMessages?: InputMaybe<Array<Scalars['String']['input']>>;
-  province?: InputMaybe<Scalars['String']['input']>;
-  shopName?: InputMaybe<Scalars['String']['input']>;
-  socialLinks?: InputMaybe<ChannelSocialLinksStructInput>;
-  storeLogoId?: InputMaybe<Scalars['ID']['input']>;
-  storeLongDescription?: InputMaybe<Scalars['String']['input']>;
-  storeShortDescription?: InputMaybe<Scalars['String']['input']>;
-  termsAndCondition?: InputMaybe<Scalars['String']['input']>;
+  loyaltyCodeName?: InputMaybe<Scalars['String']['input']>;
+  loyaltyCurrencyCode?: InputMaybe<Scalars['String']['input']>;
+  loyaltyCurrencyRate?: InputMaybe<Scalars['Float']['input']>;
 };
 
 export type CreateChannelInput = {
@@ -1003,6 +917,12 @@ export type CreateGroupOptionInput = {
   translations: Array<ProductOptionGroupTranslationInput>;
 };
 
+export type CreateNewsletterSubscriberInput = {
+  email: Scalars['String']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+  source?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type CreatePageGroupInput = {
   enabled?: InputMaybe<Scalars['Boolean']['input']>;
   translations: Array<PageGroupTranslationInput>;
@@ -1025,11 +945,9 @@ export type CreatePaymentMethodInput = {
 
 export type CreateProductCustomFieldsInput = {
   additionalInfo?: InputMaybe<Scalars['String']['input']>;
-  height?: InputMaybe<Scalars['String']['input']>;
-  length?: InputMaybe<Scalars['String']['input']>;
+  additionalInformation?: InputMaybe<Scalars['String']['input']>;
   popularityScore?: InputMaybe<Scalars['Int']['input']>;
-  weight?: InputMaybe<Scalars['String']['input']>;
-  width?: InputMaybe<Scalars['String']['input']>;
+  youtubeVideoLink?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CreateProductInput = {
@@ -1081,9 +999,14 @@ export type CreateProductVariantOptionInput = {
   translations: Array<ProductOptionTranslationInput>;
 };
 
+export type CreateProductVariantPriceCustomFieldsInput = {
+  discountPercentage?: InputMaybe<Scalars['Int']['input']>;
+  discountPrice?: InputMaybe<Scalars['Int']['input']>;
+};
+
 export type CreateProductVariantPriceInput = {
   currencyCode: CurrencyCode;
-  customFields?: InputMaybe<Scalars['JSON']['input']>;
+  customFields?: InputMaybe<CreateProductVariantPriceCustomFieldsInput>;
   price: Scalars['Money']['input'];
 };
 
@@ -1776,6 +1699,11 @@ export type DeleteAssetsInput = {
   force?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
+export type DeleteBannerResponse = {
+  __typename?: 'DeleteBannerResponse';
+  result: Scalars['Boolean']['output'];
+};
+
 export type DeleteStockLocationInput = {
   id: Scalars['ID']['input'];
   transferToLocationId?: InputMaybe<Scalars['ID']['input']>;
@@ -2163,17 +2091,12 @@ export type GlobalSettings = {
   __typename?: 'GlobalSettings';
   availableLanguages: Array<LanguageCode>;
   createdAt: Scalars['DateTime']['output'];
-  customFields?: Maybe<GlobalSettingsCustomFields>;
+  customFields?: Maybe<Scalars['JSON']['output']>;
   id: Scalars['ID']['output'];
   outOfStockThreshold: Scalars['Int']['output'];
   serverConfig: ServerConfig;
   trackInventory: Scalars['Boolean']['output'];
   updatedAt: Scalars['DateTime']['output'];
-};
-
-export type GlobalSettingsCustomFields = {
-  __typename?: 'GlobalSettingsCustomFields';
-  creationBranch?: Maybe<Scalars['String']['output']>;
 };
 
 /** Returned when attempting to set the Customer on a guest checkout when the configured GuestCheckoutStrategy does not allow it. */
@@ -3083,6 +3006,7 @@ export type Mutation = {
   createFacetValues: Array<FacetValue>;
   /** Generate a new invoice for the given order. Creates a credit invoice if the order already has an invoice. */
   createInvoice: Invoice;
+  createNewsletterSubscriber: NewsletterSubscriber;
   createPage: Page;
   createPageGroup: PageGroup;
   /** Create existing PaymentMethod */
@@ -3111,6 +3035,7 @@ export type Mutation = {
   createTaxCategory: TaxCategory;
   /** Create a new TaxRate */
   createTaxRate: TaxRate;
+  createTestBanner: Banner;
   /** Create a new Zone */
   createZone: Zone;
   /** Delete an Administrator */
@@ -3121,6 +3046,7 @@ export type Mutation = {
   deleteAsset: DeletionResponse;
   /** Delete multiple Assets */
   deleteAssets: DeletionResponse;
+  deleteBanner: DeleteBannerResponse;
   deleteBlog: DeletionResponse;
   /** Delete a Channel */
   deleteChannel: DeletionResponse;
@@ -3153,6 +3079,7 @@ export type Mutation = {
   deleteFacetValues: Array<DeletionResponse>;
   /** Delete multiple existing Facets */
   deleteFacets: Array<DeletionResponse>;
+  deleteNewsletterSubscriber: DeletionResponse;
   deleteOrderNote: DeletionResponse;
   deletePage: DeletionResponse;
   deletePageGroup: DeletionResponse;
@@ -3180,6 +3107,7 @@ export type Mutation = {
   deleteRoles: Array<DeletionResponse>;
   /** Delete a Seller */
   deleteSeller: DeletionResponse;
+  deleteSellerRegistration: DeletionResponse;
   /** Delete multiple Sellers */
   deleteSellers: Array<DeletionResponse>;
   /** Delete a ShippingMethod */
@@ -3295,6 +3223,7 @@ export type Mutation = {
   updateAdministrator: Administrator;
   /** Update an existing Asset */
   updateAsset: Asset;
+  updateBanner: Banner;
   updateBlog: Blog;
   /** Update an existing Channel */
   updateChannel: UpdateChannelResult;
@@ -3314,6 +3243,7 @@ export type Mutation = {
   /** Update one or more FacetValues */
   updateFacetValues: Array<FacetValue>;
   updateGlobalSettings: UpdateGlobalSettingsResult;
+  updateNewsletterSubscriber: NewsletterSubscriber;
   updateOrderNote: HistoryEntry;
   updatePage: Page;
   updatePageGroup: PageGroup;
@@ -3351,6 +3281,7 @@ export type Mutation = {
   /** Update an existing Zone */
   updateZone: Zone;
   upsertInvoiceConfig: InvoiceConfig;
+  verifySellerRegistration: VerifySellerRegistrationResponse;
 };
 
 
@@ -3554,6 +3485,11 @@ export type MutationCreateInvoiceArgs = {
 };
 
 
+export type MutationCreateNewsletterSubscriberArgs = {
+  input: CreateNewsletterSubscriberInput;
+};
+
+
 export type MutationCreatePageArgs = {
   input: CreatePageInput;
 };
@@ -3634,6 +3570,15 @@ export type MutationCreateTaxRateArgs = {
 };
 
 
+export type MutationCreateTestBannerArgs = {
+  ctaLink: Scalars['String']['input'];
+  ctaText: Scalars['String']['input'];
+  description: Scalars['String']['input'];
+  imageId: Scalars['ID']['input'];
+  title: Scalars['String']['input'];
+};
+
+
 export type MutationCreateZoneArgs = {
   input: CreateZoneInput;
 };
@@ -3656,6 +3601,11 @@ export type MutationDeleteAssetArgs = {
 
 export type MutationDeleteAssetsArgs = {
   input: DeleteAssetsInput;
+};
+
+
+export type MutationDeleteBannerArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -3747,6 +3697,11 @@ export type MutationDeleteFacetsArgs = {
 };
 
 
+export type MutationDeleteNewsletterSubscriberArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
 export type MutationDeleteOrderNoteArgs = {
   id: Scalars['ID']['input'];
 };
@@ -3825,6 +3780,11 @@ export type MutationDeleteRolesArgs = {
 
 
 export type MutationDeleteSellerArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteSellerRegistrationArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -4117,6 +4077,16 @@ export type MutationUpdateAssetArgs = {
 };
 
 
+export type MutationUpdateBannerArgs = {
+  ctaLink: Scalars['String']['input'];
+  ctaText: Scalars['String']['input'];
+  description: Scalars['String']['input'];
+  id: Scalars['ID']['input'];
+  imageId: Scalars['ID']['input'];
+  title: Scalars['String']['input'];
+};
+
+
 export type MutationUpdateBlogArgs = {
   input: UpdateblogInput;
 };
@@ -4169,6 +4139,11 @@ export type MutationUpdateFacetValuesArgs = {
 
 export type MutationUpdateGlobalSettingsArgs = {
   input: UpdateGlobalSettingsInput;
+};
+
+
+export type MutationUpdateNewsletterSubscriberArgs = {
+  input: UpdateNewsletterSubscriberInput;
 };
 
 
@@ -4281,6 +4256,11 @@ export type MutationUpsertInvoiceConfigArgs = {
   input?: InputMaybe<InvoiceConfigInput>;
 };
 
+
+export type MutationVerifySellerRegistrationArgs = {
+  id: Scalars['ID']['input'];
+};
+
 export type NativeAuthInput = {
   password: Scalars['String']['input'];
   username: Scalars['String']['input'];
@@ -4300,6 +4280,55 @@ export type NegativeQuantityError = ErrorResult & {
   __typename?: 'NegativeQuantityError';
   errorCode: ErrorCode;
   message: Scalars['String']['output'];
+};
+
+export type NewsletterSubscriber = Node & {
+  __typename?: 'NewsletterSubscriber';
+  createdAt: Scalars['DateTime']['output'];
+  email: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  name?: Maybe<Scalars['String']['output']>;
+  source?: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type NewsletterSubscriberFilterParameter = {
+  _and?: InputMaybe<Array<NewsletterSubscriberFilterParameter>>;
+  _or?: InputMaybe<Array<NewsletterSubscriberFilterParameter>>;
+  createdAt?: InputMaybe<DateOperators>;
+  email?: InputMaybe<StringOperators>;
+  id?: InputMaybe<IdOperators>;
+  name?: InputMaybe<StringOperators>;
+  source?: InputMaybe<StringOperators>;
+  updatedAt?: InputMaybe<DateOperators>;
+};
+
+export type NewsletterSubscriberList = PaginatedList & {
+  __typename?: 'NewsletterSubscriberList';
+  items: Array<NewsletterSubscriber>;
+  totalItems: Scalars['Int']['output'];
+};
+
+export type NewsletterSubscriberListOptions = {
+  /** Allows the results to be filtered */
+  filter?: InputMaybe<NewsletterSubscriberFilterParameter>;
+  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  filterOperator?: InputMaybe<LogicalOperator>;
+  /** Skips the first n results, for use in pagination */
+  skip?: InputMaybe<Scalars['Int']['input']>;
+  /** Specifies which properties to sort the results by */
+  sort?: InputMaybe<NewsletterSubscriberSortParameter>;
+  /** Takes n results, for use in pagination */
+  take?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type NewsletterSubscriberSortParameter = {
+  createdAt?: InputMaybe<SortOrder>;
+  email?: InputMaybe<SortOrder>;
+  id?: InputMaybe<SortOrder>;
+  name?: InputMaybe<SortOrder>;
+  source?: InputMaybe<SortOrder>;
+  updatedAt?: InputMaybe<SortOrder>;
 };
 
 /**
@@ -4438,11 +4467,6 @@ export type OrderAddress = {
 
 export type OrderCustomFields = {
   __typename?: 'OrderCustomFields';
-  destinationBranch?: Maybe<Scalars['String']['output']>;
-  estimatedDeliveryDate?: Maybe<Scalars['DateTime']['output']>;
-  ncmTrackingId?: Maybe<Scalars['String']['output']>;
-  orderNotes?: Maybe<Scalars['String']['output']>;
-  outOfValley?: Maybe<Scalars['Boolean']['output']>;
   paymentId?: Maybe<Scalars['String']['output']>;
   scanDetails?: Maybe<Array<OrderScanDetailsStruct>>;
 };
@@ -4456,13 +4480,8 @@ export type OrderFilterParameter = {
   createdAt?: InputMaybe<DateOperators>;
   currencyCode?: InputMaybe<StringOperators>;
   customerLastName?: InputMaybe<StringOperators>;
-  destinationBranch?: InputMaybe<StringOperators>;
-  estimatedDeliveryDate?: InputMaybe<DateOperators>;
   id?: InputMaybe<IdOperators>;
-  ncmTrackingId?: InputMaybe<StringOperators>;
-  orderNotes?: InputMaybe<StringOperators>;
   orderPlacedAt?: InputMaybe<DateOperators>;
-  outOfValley?: InputMaybe<BooleanOperators>;
   paymentId?: InputMaybe<StringOperators>;
   shipping?: InputMaybe<NumberOperators>;
   shippingWithTax?: InputMaybe<NumberOperators>;
@@ -4640,13 +4659,8 @@ export type OrderSortParameter = {
   code?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
   customerLastName?: InputMaybe<SortOrder>;
-  destinationBranch?: InputMaybe<SortOrder>;
-  estimatedDeliveryDate?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
-  ncmTrackingId?: InputMaybe<SortOrder>;
-  orderNotes?: InputMaybe<SortOrder>;
   orderPlacedAt?: InputMaybe<SortOrder>;
-  outOfValley?: InputMaybe<SortOrder>;
   paymentId?: InputMaybe<SortOrder>;
   shipping?: InputMaybe<SortOrder>;
   shippingWithTax?: InputMaybe<SortOrder>;
@@ -5122,6 +5136,8 @@ export enum Permission {
   DeleteZone = 'DeleteZone',
   /** Allows administrator to export orders */
   ExportOrders = 'ExportOrders',
+  /** Allows staff to manage newsletter subscribers. */
+  ManageNewsletter = 'ManageNewsletter',
   /** Owner means the user owns this entity, e.g. a Customer's own Order */
   Owner = 'Owner',
   /** Public means any unauthenticated user may perform the operation */
@@ -5280,32 +5296,28 @@ export type ProductVariantListArgs = {
 export type ProductCustomFields = {
   __typename?: 'ProductCustomFields';
   additionalInfo?: Maybe<Scalars['String']['output']>;
-  height?: Maybe<Scalars['String']['output']>;
-  length?: Maybe<Scalars['String']['output']>;
+  additionalInformation?: Maybe<Scalars['String']['output']>;
   popularityScore?: Maybe<Scalars['Int']['output']>;
-  weight?: Maybe<Scalars['String']['output']>;
-  width?: Maybe<Scalars['String']['output']>;
+  youtubeVideoLink?: Maybe<Scalars['String']['output']>;
 };
 
 export type ProductFilterParameter = {
   _and?: InputMaybe<Array<ProductFilterParameter>>;
   _or?: InputMaybe<Array<ProductFilterParameter>>;
   additionalInfo?: InputMaybe<StringOperators>;
+  additionalInformation?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   description?: InputMaybe<StringOperators>;
   enabled?: InputMaybe<BooleanOperators>;
   facetValueId?: InputMaybe<IdOperators>;
-  height?: InputMaybe<StringOperators>;
   id?: InputMaybe<IdOperators>;
   languageCode?: InputMaybe<StringOperators>;
-  length?: InputMaybe<StringOperators>;
   name?: InputMaybe<StringOperators>;
   popularityScore?: InputMaybe<NumberOperators>;
   sku?: InputMaybe<StringOperators>;
   slug?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
-  weight?: InputMaybe<StringOperators>;
-  width?: InputMaybe<StringOperators>;
+  youtubeVideoLink?: InputMaybe<StringOperators>;
 };
 
 export type ProductList = PaginatedList & {
@@ -5396,17 +5408,15 @@ export type ProductOptionTranslationInput = {
 
 export type ProductSortParameter = {
   additionalInfo?: InputMaybe<SortOrder>;
+  additionalInformation?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
   description?: InputMaybe<SortOrder>;
-  height?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
-  length?: InputMaybe<SortOrder>;
   name?: InputMaybe<SortOrder>;
   popularityScore?: InputMaybe<SortOrder>;
   slug?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
-  weight?: InputMaybe<SortOrder>;
-  width?: InputMaybe<SortOrder>;
+  youtubeVideoLink?: InputMaybe<SortOrder>;
 };
 
 export type ProductTranslation = {
@@ -5515,8 +5525,14 @@ export type ProductVariantListOptions = {
 export type ProductVariantPrice = {
   __typename?: 'ProductVariantPrice';
   currencyCode: CurrencyCode;
-  customFields?: Maybe<Scalars['JSON']['output']>;
+  customFields?: Maybe<ProductVariantPriceCustomFields>;
   price: Scalars['Money']['output'];
+};
+
+export type ProductVariantPriceCustomFields = {
+  __typename?: 'ProductVariantPriceCustomFields';
+  discountPercentage?: Maybe<Scalars['Int']['output']>;
+  discountPrice?: Maybe<Scalars['Int']['output']>;
 };
 
 export type ProductVariantSortParameter = {
@@ -5742,6 +5758,8 @@ export type Query = {
   facets: FacetList;
   fulfillmentHandlers: Array<ConfigurableOperationDefinition>;
   globalSettings: GlobalSettings;
+  heroSectionBanner?: Maybe<Banner>;
+  heroSectionBanners: Array<Banner>;
   invoiceConfig?: Maybe<InvoiceConfig>;
   invoices?: Maybe<InvoiceList>;
   job?: Maybe<Job>;
@@ -5752,6 +5770,8 @@ export type Query = {
   me?: Maybe<CurrentUser>;
   /** Get metrics for the given interval and metric types. */
   metricSummary: Array<MetricSummary>;
+  newsletterSubscriber?: Maybe<NewsletterSubscriber>;
+  newsletterSubscribers: NewsletterSubscriberList;
   order?: Maybe<Order>;
   orders: OrderList;
   /** Get a Page either by id or slug. If neither id nor slug is specified, an error will result. */
@@ -5782,11 +5802,14 @@ export type Query = {
   promotions: PromotionList;
   province?: Maybe<Province>;
   provinces: ProvinceList;
+  relatedProducts: Array<Product>;
   role?: Maybe<Role>;
   roles: RoleList;
   scheduledTasks: Array<ScheduledTask>;
   search: SearchResponse;
   seller?: Maybe<Seller>;
+  sellerRegistration?: Maybe<SellerRegistration>;
+  sellerRegistrations: SellerRegistrationList;
   sellers: SellerList;
   shippingCalculators: Array<ConfigurableOperationDefinition>;
   shippingEligibilityCheckers: Array<ConfigurableOperationDefinition>;
@@ -5908,6 +5931,11 @@ export type QueryFacetsArgs = {
 };
 
 
+export type QueryHeroSectionBannerArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
 export type QueryInvoicesArgs = {
   options?: InputMaybe<InvoiceListOptions>;
 };
@@ -5935,6 +5963,16 @@ export type QueryJobsByIdArgs = {
 
 export type QueryMetricSummaryArgs = {
   input?: InputMaybe<MetricSummaryInput>;
+};
+
+
+export type QueryNewsletterSubscriberArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryNewsletterSubscribersArgs = {
+  options?: InputMaybe<NewsletterSubscriberListOptions>;
 };
 
 
@@ -6038,6 +6076,11 @@ export type QueryProvincesArgs = {
 };
 
 
+export type QueryRelatedProductsArgs = {
+  productSlug: Scalars['String']['input'];
+};
+
+
 export type QueryRoleArgs = {
   id: Scalars['ID']['input'];
 };
@@ -6055,6 +6098,16 @@ export type QuerySearchArgs = {
 
 export type QuerySellerArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type QuerySellerRegistrationArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QuerySellerRegistrationsArgs = {
+  options?: InputMaybe<SellerRegistrationListOptions>;
 };
 
 
@@ -6494,6 +6547,69 @@ export type SellerListOptions = {
   sort?: InputMaybe<SellerSortParameter>;
   /** Takes n results, for use in pagination */
   take?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type SellerRegistration = Node & {
+  __typename?: 'SellerRegistration';
+  address: Scalars['String']['output'];
+  businessName: Scalars['String']['output'];
+  businessRegistrationNo: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  email: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  isVerified: Scalars['Boolean']['output'];
+  ownerName: Scalars['String']['output'];
+  panNo: Scalars['String']['output'];
+  phone: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type SellerRegistrationFilterParameter = {
+  _and?: InputMaybe<Array<SellerRegistrationFilterParameter>>;
+  _or?: InputMaybe<Array<SellerRegistrationFilterParameter>>;
+  address?: InputMaybe<StringOperators>;
+  businessName?: InputMaybe<StringOperators>;
+  businessRegistrationNo?: InputMaybe<StringOperators>;
+  createdAt?: InputMaybe<DateOperators>;
+  email?: InputMaybe<StringOperators>;
+  id?: InputMaybe<IdOperators>;
+  isVerified?: InputMaybe<BooleanOperators>;
+  ownerName?: InputMaybe<StringOperators>;
+  panNo?: InputMaybe<StringOperators>;
+  phone?: InputMaybe<StringOperators>;
+  updatedAt?: InputMaybe<DateOperators>;
+};
+
+export type SellerRegistrationList = PaginatedList & {
+  __typename?: 'SellerRegistrationList';
+  items: Array<SellerRegistration>;
+  totalItems: Scalars['Int']['output'];
+};
+
+export type SellerRegistrationListOptions = {
+  /** Allows the results to be filtered */
+  filter?: InputMaybe<SellerRegistrationFilterParameter>;
+  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  filterOperator?: InputMaybe<LogicalOperator>;
+  /** Skips the first n results, for use in pagination */
+  skip?: InputMaybe<Scalars['Int']['input']>;
+  /** Specifies which properties to sort the results by */
+  sort?: InputMaybe<SellerRegistrationSortParameter>;
+  /** Takes n results, for use in pagination */
+  take?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type SellerRegistrationSortParameter = {
+  address?: InputMaybe<SortOrder>;
+  businessName?: InputMaybe<SortOrder>;
+  businessRegistrationNo?: InputMaybe<SortOrder>;
+  createdAt?: InputMaybe<SortOrder>;
+  email?: InputMaybe<SortOrder>;
+  id?: InputMaybe<SortOrder>;
+  ownerName?: InputMaybe<SortOrder>;
+  panNo?: InputMaybe<SortOrder>;
+  phone?: InputMaybe<SortOrder>;
+  updatedAt?: InputMaybe<SortOrder>;
 };
 
 export type SellerSortParameter = {
@@ -7131,25 +7247,9 @@ export type UpdateAssetInput = {
 };
 
 export type UpdateChannelCustomFieldsInput = {
-  activeStatus?: InputMaybe<Scalars['Boolean']['input']>;
-  address?: InputMaybe<Scalars['String']['input']>;
-  city?: InputMaybe<Scalars['String']['input']>;
-  customDomain?: InputMaybe<Scalars['String']['input']>;
-  deactivated?: InputMaybe<Scalars['Boolean']['input']>;
-  domainName?: InputMaybe<Scalars['String']['input']>;
-  email?: InputMaybe<Scalars['String']['input']>;
-  firstName?: InputMaybe<Scalars['String']['input']>;
-  heroSection?: InputMaybe<Array<ChannelHeroSectionStructInput>>;
-  lastName?: InputMaybe<Scalars['String']['input']>;
-  phoneNumber?: InputMaybe<Scalars['String']['input']>;
-  promoMessages?: InputMaybe<Array<Scalars['String']['input']>>;
-  province?: InputMaybe<Scalars['String']['input']>;
-  shopName?: InputMaybe<Scalars['String']['input']>;
-  socialLinks?: InputMaybe<ChannelSocialLinksStructInput>;
-  storeLogoId?: InputMaybe<Scalars['ID']['input']>;
-  storeLongDescription?: InputMaybe<Scalars['String']['input']>;
-  storeShortDescription?: InputMaybe<Scalars['String']['input']>;
-  termsAndCondition?: InputMaybe<Scalars['String']['input']>;
+  loyaltyCodeName?: InputMaybe<Scalars['String']['input']>;
+  loyaltyCurrencyCode?: InputMaybe<Scalars['String']['input']>;
+  loyaltyCurrencyRate?: InputMaybe<Scalars['Float']['input']>;
 };
 
 export type UpdateChannelInput = {
@@ -7246,18 +7346,21 @@ export type UpdateFacetValueInput = {
   translations?: InputMaybe<Array<FacetValueTranslationInput>>;
 };
 
-export type UpdateGlobalSettingsCustomFieldsInput = {
-  creationBranch?: InputMaybe<Scalars['String']['input']>;
-};
-
 export type UpdateGlobalSettingsInput = {
   availableLanguages?: InputMaybe<Array<LanguageCode>>;
-  customFields?: InputMaybe<UpdateGlobalSettingsCustomFieldsInput>;
+  customFields?: InputMaybe<Scalars['JSON']['input']>;
   outOfStockThreshold?: InputMaybe<Scalars['Int']['input']>;
   trackInventory?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type UpdateGlobalSettingsResult = ChannelDefaultLanguageError | GlobalSettings;
+
+export type UpdateNewsletterSubscriberInput = {
+  email?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+  source?: InputMaybe<Scalars['String']['input']>;
+};
 
 export type UpdateOrderAddressInput = {
   city?: InputMaybe<Scalars['String']['input']>;
@@ -7273,11 +7376,6 @@ export type UpdateOrderAddressInput = {
 };
 
 export type UpdateOrderCustomFieldsInput = {
-  destinationBranch?: InputMaybe<Scalars['String']['input']>;
-  estimatedDeliveryDate?: InputMaybe<Scalars['DateTime']['input']>;
-  ncmTrackingId?: InputMaybe<Scalars['String']['input']>;
-  orderNotes?: InputMaybe<Scalars['String']['input']>;
-  outOfValley?: InputMaybe<Scalars['Boolean']['input']>;
   paymentId?: InputMaybe<Scalars['String']['input']>;
   scanDetails?: InputMaybe<Array<OrderScanDetailsStructInput>>;
 };
@@ -7320,11 +7418,9 @@ export type UpdatePaymentMethodInput = {
 
 export type UpdateProductCustomFieldsInput = {
   additionalInfo?: InputMaybe<Scalars['String']['input']>;
-  height?: InputMaybe<Scalars['String']['input']>;
-  length?: InputMaybe<Scalars['String']['input']>;
+  additionalInformation?: InputMaybe<Scalars['String']['input']>;
   popularityScore?: InputMaybe<Scalars['Int']['input']>;
-  weight?: InputMaybe<Scalars['String']['input']>;
-  width?: InputMaybe<Scalars['String']['input']>;
+  youtubeVideoLink?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateProductInput = {
@@ -7373,13 +7469,18 @@ export type UpdateProductVariantInput = {
   useGlobalOutOfStockThreshold?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
+export type UpdateProductVariantPriceCustomFieldsInput = {
+  discountPercentage?: InputMaybe<Scalars['Int']['input']>;
+  discountPrice?: InputMaybe<Scalars['Int']['input']>;
+};
+
 /**
  * Used to set up update the price of a ProductVariant in a particular Channel.
  * If the `delete` flag is `true`, the price will be deleted for the given Channel.
  */
 export type UpdateProductVariantPriceInput = {
   currencyCode: CurrencyCode;
-  customFields?: InputMaybe<Scalars['JSON']['input']>;
+  customFields?: InputMaybe<UpdateProductVariantPriceCustomFieldsInput>;
   delete?: InputMaybe<Scalars['Boolean']['input']>;
   price: Scalars['Money']['input'];
 };
@@ -7597,4 +7698,10 @@ export type BlogSortParameter = {
   name?: InputMaybe<SortOrder>;
   slug?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
+};
+
+export type VerifySellerRegistrationResponse = {
+  __typename?: 'verifySellerRegistrationResponse';
+  message: Scalars['String']['output'];
+  success: Scalars['Boolean']['output'];
 };

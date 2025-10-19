@@ -8,6 +8,9 @@ import { CustomProductFields } from '@vendure/core/dist/entity/custom-entity-fie
 
 import { PRODUCT_EXTENSIONS_PLUGIN_OPTIONS } from './constants';
 import { PluginInitOptions } from './types';
+import { ShopResolver } from './api/resolvers/product-highest.resolver';
+import { shopApiExtensions } from './api/schemas/shop.schema';
+
 
 declare module '@vendure/core/dist/entity/custom-entity-fields' {
   interface CustomProductFields {
@@ -17,6 +20,10 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
 
 @VendurePlugin({
   imports: [PluginCommonModule],
+  shopApiExtensions:{
+    resolvers:[ShopResolver],
+    schema:shopApiExtensions
+  },
   providers: [
     {
       provide: PRODUCT_EXTENSIONS_PLUGIN_OPTIONS,
@@ -43,6 +50,7 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
   },
   compatibility: '^3.0.0',
 })
+
 export class ProductExtensionsPlugin {
   static options: PluginInitOptions;
 

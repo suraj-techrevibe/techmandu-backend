@@ -1,9 +1,9 @@
-name: Build and deploy to dev server.
+name: Build and deploy to the server.
 
 on:
   push:
     branches:
-      - production
+      - deploy
   
 jobs:
   build:
@@ -11,11 +11,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repositories.
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: 22
       - name: Install Yarn.
         run: npm install -g yarn
       - name: Install Dependencies with yarn.
@@ -23,19 +23,19 @@ jobs:
       - name: Building application.
         run: yarn build
       - name: Push build files to the server.
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@v1
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_KEY }}
           port: ${{ secrets.SERVER_PORT }}
           source: dist
-          target: /home/${{ secrets.SERVER_USER }}/solutions-demo-backend
+          target: /home/${{ secrets.SERVER_USER }}/techmandu-backend
           timeout: 120s
           command_timeout: 600s
           overwrite: true
       - name: Deploy to server.
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
@@ -44,16 +44,4 @@ jobs:
           timeout: 120s
           command_timeout: 600s
           script: |
-            cd /home/${{ secrets.SERVER_USER }}/solutions-demo-backend
-            export NVM_DIR=~/.nvm
-            source ~/.nvm/nvm.sh
-            git stash
-            git stash clear
-            git checkout production   
-            git fetch origin production 
-            git pull origin production  
-            yarn install
-            pm2 delete solutions-demo-backend || true
-            pm2 start bash --name solutions-demo-backend -- -c "yarn start"
-            sleep 2s
-            pm2 save --force
+            deploybackend

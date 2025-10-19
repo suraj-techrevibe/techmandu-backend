@@ -32,8 +32,13 @@ import { CustomerBankDetailsPlugin } from './plugins/customer-bank-details/custo
 import { emailHandlerExtensions } from './plugins/email-handler-extensions';
 import { PagePlugin } from './plugins/pages/pages.plugin';
 import { ProductExtensionsPlugin } from './plugins/product-extensions/product-extensions.plugin';
+import { ProductEnhancementsPlugin } from './plugins/product-enhancements/product-enhancements.plugin';
+import { compileUiExtensions } from '@vendure/ui-devkit/compiler';
 import { StructCustomFieldsPlugin } from './plugins/struct-custom-fields/struct-custom-fields.plugin';
 
+import { SellerRegistrationPlugin } from './plugins/seller-registration/seller-registration.plugin';
+import { DiscountPlugin } from './plugins/discount/discount.plugin';
+import { NewsletterPlugin } from './plugins/newsletter/newsletter.plugin';
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
 const IS_EMAIL_DEV = process.env.EMAIL_ENV === 'dev';
@@ -87,6 +92,7 @@ export const config: VendureConfig = {
     username: process.env.DB_USERNAME,
     password: process.env.DB_PASSWORD,
   },
+  
   paymentOptions: {
     paymentMethodHandlers: [dummyPaymentHandler],
   },
@@ -108,7 +114,22 @@ export const config: VendureConfig = {
   },
   // When adding or altering custom field definitions, the database will
   // need to be updated. See the "Migrations" section in README.md.
-  customFields: {},
+  customFields: {
+        Product: [
+            {
+                name: 'additionalInformation',
+                type: 'text',
+                public: true,
+                ui: { component: 'rich-text-form-input' },
+            },
+            {
+                name: 'youtubeVideoLink',
+                type: 'string',
+                public: true,
+                ui: { component: 'text-form-input' },
+            },
+        ],
+    },
   plugins: [
     AssetServerPlugin.init({
       route: 'assets',
@@ -182,6 +203,7 @@ export const config: VendureConfig = {
       route: 'admin',
       port: 3002,
       app: customAdminUi({ devMode: UI_DEV, recompile: UI_DEV }),
+      
     }),
     OrderExportPlugin.init({
       exportStrategies: [],
@@ -190,12 +212,16 @@ export const config: VendureConfig = {
       vendureHost: serverUrl || `http://localhost:${serverPort}`,
       storageStrategy: new LocalFileStrategy(),
     }),
-    NcmPlugin,
+    // NcmPlugin,
     KhaltiPaymentPlugin,
     PagePlugin,
     BlogsPlugin,
     FulfillmentScanPlugin,
     ProductExtensionsPlugin.init({}),
-    //StructCustomFieldsPlugin,
-  ],
+    ProductEnhancementsPlugin,
+    SellerRegistrationPlugin.init({}),
+    DiscountPlugin,
+    NewsletterPlugin.init({}),
+    StructCustomFieldsPlugin,
+],
 };
