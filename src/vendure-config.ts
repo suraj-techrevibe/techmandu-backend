@@ -20,7 +20,7 @@ import 'dotenv/config';
 import { customAdminUi } from './custom-admin-ui/compile-admin-ui';
 import { OrderExportPlugin } from '@pinelab/vendure-plugin-order-export';
 import { PopularityScoresPlugin } from '@pinelab/vendure-plugin-popularity-scores';
-
+import { GraphiqlPlugin } from '@vendure/graphiql-plugin';
 import path from 'path';
 import { InvoicePlugin, LocalFileStrategy } from './plugins/invoices';
 import { NcmPlugin } from './plugins/ncm/plugin';
@@ -39,6 +39,8 @@ import { StructCustomFieldsPlugin } from './plugins/struct-custom-fields/struct-
 import { SellerRegistrationPlugin } from './plugins/seller-registration/seller-registration.plugin';
 import { DiscountPlugin } from './plugins/discount/discount.plugin';
 import { NewsletterPlugin } from './plugins/newsletter/newsletter.plugin';
+import { KhaltiPlugin } from './plugins/khalti-v2/khalti.plugin';
+import { PaymentExtensionPlugin } from './plugins/payment-extension/payment-extension.plugin';
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
 // const IS_EMAIL_DEV = process.env.EMAIL_ENV === 'dev';
@@ -225,5 +227,8 @@ export const config: VendureConfig = {
     DiscountPlugin,
     NewsletterPlugin.init({}),
     StructCustomFieldsPlugin,
+    GraphiqlPlugin.init(),
+    KhaltiPlugin,
+    PaymentExtensionPlugin
 ],
 };
