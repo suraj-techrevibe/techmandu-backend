@@ -30,11 +30,10 @@ const khaltiPaymentHandler = new PaymentMethodHandler({
     metadata
   ): Promise<CreatePaymentResult> => {
     try {
-      console.log("hereee");
       const { data } = await axios.post(
         "https://a.khalti.com/api/v2/epayment/initiate/",
         {
-          return_url: `https://itlinx-store.hyperce.io/payment/callback`,
+          return_url: `https://techmandu.hyperce.io/payment/callback`,
           website_url: "https://staging.ordernow.com.np",
           amount: amount,
           purchase_order_id: order.code,
