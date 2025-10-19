@@ -41,7 +41,7 @@ const khaltiPaymentHandler = new PaymentMethodHandler({
           purchase_order_id: order.code,
           purchase_order_name: `Order #${order.id}`,
           customer_info: {
-            name: `${order.customer?.firstName} + ${order.customer?.lastName}` || "Techmandu customer",
+            name: `${order.customer?.firstName} ${order.customer?.lastName}` || "Techmandu customer",
             email: order.customer?.emailAddress || "customer@example.com",
             phone: order.customer?.phoneNumber || "9800000000",
           },
