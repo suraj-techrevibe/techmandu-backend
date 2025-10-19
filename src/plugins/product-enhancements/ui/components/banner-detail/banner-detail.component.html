@@ -16,30 +16,37 @@
 
     <form class="form" [formGroup]="form">
         <vdr-page-detail-layout>
-            <vdr-page-detail-sidebar>
-                <vdr-card [title]="'Banner Image'">
-                    <div class="banner-image-container">
-                        <vdr-asset-preview 
-                            *ngIf="featuredAsset" 
-                            [asset]="featuredAsset" 
-                            (click)="selectImage()"
-                            class="clickable">
-                        </vdr-asset-preview>
-                        <div *ngIf="!featuredAsset" class="no-image-placeholder" (click)="selectImage()">
-                            <clr-icon shape="image" size="64"></clr-icon>
-                            <p>No image selected</p>
-                        </div>
-                    </div>
-                    <button class="btn btn-secondary btn-block mt-2" type="button" (click)="selectImage()">
-                        <clr-icon shape="image"></clr-icon>
-                        <span *ngIf="!featuredAsset">Select Image</span>
-                        <span *ngIf="featuredAsset">Change Image</span>
-                    </button>
-                    <div *ngIf="isFieldInvalid('imageId')" class="error-message">
-                        {{ getErrorMessage('imageId') }}
-                    </div>
-                </vdr-card>
-            </vdr-page-detail-sidebar>
+          <vdr-page-detail-sidebar>
+    <vdr-card [title]="'Banner Image'">
+        <div class="banner-image-wrapper">
+          
+            <div *ngIf="featuredAsset" class="selected-image-container" (click)="selectImage()">
+                <img 
+                    [src]="featuredAsset.preview" 
+                    [alt]="featuredAsset.name"
+                    class="banner-preview-image" />
+            </div>
+            
+           
+            <div *ngIf="!featuredAsset" class="no-image-placeholder" (click)="selectImage()">
+                <clr-icon shape="image" size="64"></clr-icon>
+                <p>No image selected</p>
+            </div>
+        </div>
+        
+        <button 
+            class="btn btn-secondary btn-block mt-2" 
+            type="button" 
+            (click)="selectImage()">
+            <clr-icon shape="image"></clr-icon>
+            {{ featuredAsset ? 'Change Image' : 'Select Image' }}
+        </button>
+        
+        <div *ngIf="isFieldInvalid('imageId')" class="error-message">
+            {{ getErrorMessage('imageId') }}
+        </div>
+    </vdr-card>
+</vdr-page-detail-sidebar>
 
             <vdr-page-block>
                 <vdr-card>

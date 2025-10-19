@@ -1,65 +1,92 @@
-.banner-image-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 200px;
-    border: 2px dashed #ccc;
-    border-radius: 4px;
-    background-color: #f9f9f9;
+.banner-image-wrapper {
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.no-image-placeholder {
     cursor: pointer;
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    padding: 3rem 2rem;
+    text-align: center;
+    background-color: #f8f9fa;
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     transition: all 0.3s ease;
 
     &:hover {
-        border-color: #999;
-        background-color: #f0f0f0;
+        border-color: #0072ce;
+        background-color: #e8f4fd;
     }
 
-    vdr-asset-preview {
-        max-width: 100%;
-        max-height: 300px;
+    clr-icon {
+        color: #ccc;
+        margin-bottom: 1rem;
     }
 
-    .no-image-placeholder {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 2rem;
-        color: #999;
-        text-align: center;
-
-        clr-icon {
-            margin-bottom: 1rem;
-            color: #ccc;
-        }
-
-        p {
-            margin: 0;
-            font-size: 0.9rem;
-        }
+    p {
+        margin: 0;
+        color: #666;
+        font-size: 14px;
+        font-weight: 500;
     }
 }
 
-.clickable {
+.selected-image-container {
     cursor: pointer;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #fafafa;
+    transition: all 0.3s ease;
+    max-height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+        border-color: #0072ce;
+        box-shadow: 0 2px 8px rgba(0, 114, 206, 0.2);
+    }
 }
 
-.btn-block {
+.banner-preview-image {
     width: 100%;
+    height: auto;
+    max-height: 400px;
+    object-fit: contain;
+    display: block;
 }
 
 .error-message {
     color: #c92100;
-    font-size: 0.85rem;
+    font-size: 12px;
     margin-top: 0.5rem;
+    display: block;
 }
 
 .form-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, 1fr);
     gap: 1.5rem;
 
     .form-grid-span {
         grid-column: 1 / -1;
     }
+}
+
+.is-invalid {
+    border-color: #c92100 !important;
+}
+
+.mt-2 {
+    margin-top: 1rem;
+}
+
+.btn-block {
+    width: 100%;
+    display: block;
 }

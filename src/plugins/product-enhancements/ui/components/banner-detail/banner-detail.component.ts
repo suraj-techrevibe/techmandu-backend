@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit,ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataService, NotificationService, SharedModule, ModalService, AssetPickerDialogComponent, Asset } from '@vendure/admin-ui/core';
@@ -24,6 +24,7 @@ export class BannerDetailComponent implements OnInit {
         private router: Router,
         private route: ActivatedRoute,
         private modalService: ModalService,
+        private cdr: ChangeDetectorRef
     ) {
         this.form = this.fb.group({
             title: ['', [Validators.required, Validators.minLength(3)]],
@@ -48,7 +49,7 @@ export class BannerDetailComponent implements OnInit {
     loadBanner(id: string) {
         this.dataService
             .query(GET_BANNER, { id })
-            .mapSingle((data: any) => data.heroSectionBanner)
+            .mapSingle(data => (data as any).heroSectionBanner)
             .subscribe(banner => {
                 if (banner) {
                     this.form.patchValue({
@@ -59,6 +60,7 @@ export class BannerDetailComponent implements OnInit {
                         imageId: banner.image?.id,
                     });
                     this.featuredAsset = banner.image;
+                    this.cdr.markForCheck();
                 }
             });
     }
@@ -67,15 +69,13 @@ export class BannerDetailComponent implements OnInit {
         this.modalService
             .fromComponent(AssetPickerDialogComponent, {
                 size: 'xl',
-                locals: {
-                    multiSelect: false,
-                }
             })
             .subscribe(result => {
                 if (result && result.length) {
                     this.featuredAsset = result[0];
                     this.form.patchValue({ imageId: result[0].id });
                     this.form.markAsDirty();
+                    this.cdr.markForCheck();
                 }
             });
     }
