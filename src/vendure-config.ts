@@ -228,7 +228,7 @@ export const config: VendureConfig = {
     NewsletterPlugin.init({}),
     StructCustomFieldsPlugin,
     GraphiqlPlugin.init(),
-    KhaltiPlugin,
-    PaymentExtensionPlugin
+    // KhaltiPlugin,
+    // PaymentExtensionPlugin
 ],
 };
