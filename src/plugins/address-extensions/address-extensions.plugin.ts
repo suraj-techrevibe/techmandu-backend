@@ -4,6 +4,9 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
   interface CustomAddressFields {
     vat: string | null;
   }
+  interface CustomChannelFields {
+    pickupLocation: string | null;
+  }
 }
 
 @VendurePlugin({
@@ -15,6 +18,14 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
       nullable: true,
       label: [{ languageCode: LanguageCode.en, value: 'VAT Number' }],
     });
+
+    config.customFields.Channel.push({
+      name: 'pickupLocation',
+      type: 'string',
+      nullable: true,
+      label: [{ languageCode: LanguageCode.en, value: 'Pickup Location' }],
+    });
+    
     return config;
   },
 })
