@@ -41,6 +41,8 @@ import { DiscountPlugin } from './plugins/discount/discount.plugin';
 import { NewsletterPlugin } from './plugins/newsletter/newsletter.plugin';
 import { KhaltiPlugin } from './plugins/khalti-v2/khalti.plugin';
 import { PaymentExtensionPlugin } from './plugins/payment-extension/payment-extension.plugin';
+import { StripePlugin } from '\@vendure/payments-plugin/package/stripe';
+
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
 // const IS_EMAIL_DEV = process.env.EMAIL_ENV === 'dev';
@@ -228,6 +230,9 @@ export const config: VendureConfig = {
     NewsletterPlugin.init({}),
     StructCustomFieldsPlugin,
     GraphiqlPlugin.init(),
+     StripePlugin.init({
+    storeCustomersInStripe: true,
+  }),
     // KhaltiPlugin,
     // PaymentExtensionPlugin
 ],
