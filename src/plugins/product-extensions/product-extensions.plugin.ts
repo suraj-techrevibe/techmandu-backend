@@ -10,6 +10,7 @@ import { PRODUCT_EXTENSIONS_PLUGIN_OPTIONS } from './constants';
 import { PluginInitOptions } from './types';
 import { ShopResolver } from './api/resolvers/product-highest.resolver';
 import { shopApiExtensions } from './api/schemas/shop.schema';
+import { AdminProductResolver } from './api/resolvers/admin-product-override.resolver';
 
 
 declare module '@vendure/core/dist/entity/custom-entity-fields' {
@@ -29,6 +30,9 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
   shopApiExtensions:{
     resolvers:[ShopResolver],
     schema:shopApiExtensions
+  },
+  adminApiExtensions:{
+    resolvers:[AdminProductResolver],
   },
   providers: [
     {
