@@ -1,12 +1,15 @@
-import { CouponCodeEvent, Ctx, CurrencyCode, CustomerService, EventBus, GlobalSettingsService, LanguageCode, OrderPlacedEvent, OrderService, OrderStateTransitionEvent, PluginCommonModule, PromotionService, Type, VendurePlugin } from '@vendure/core';
+import { CouponCodeEvent, CurrencyCode, CustomerService, EventBus, GlobalSettingsService, LanguageCode, OrderService, OrderStateTransitionEvent, PluginCommonModule, PromotionService, Type, VendurePlugin } from '@vendure/core';
+import { AdminUiExtension } from '@vendure/ui-devkit/compiler';
+import * as path from 'path';
 
-import { LOYALTY_POINTS_PLUGIN_OPTIONS } from './constants';
-import { PluginInitOptions } from './types';
 import { OnApplicationBootstrap } from '@nestjs/common';
 import { filter } from 'rxjs/operators';
+import { adminApiExtension } from './api/admin-api-entension';
+import { AdminApiResolver } from './api/admin-loyalty-coupon-resolver';
 import { ShopApiResolver } from './api/remove-loyalty-coupon-resolver';
-import { shopApiExtension } from './api/extension';
-
+import { shopApiExtension } from './api/shop-api-extension';
+import { LOYALTY_POINTS_PLUGIN_OPTIONS } from './constants';
+import { PluginInitOptions } from './types';
 declare module '@vendure/core/dist/entity/custom-entity-fields' {
     interface CustomCustomerFields {
         loyaltyPoints?: number;
@@ -105,6 +108,10 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
         schema: shopApiExtension,
         resolvers:[ShopApiResolver]
     },
+    adminApiExtensions:{
+        schema: adminApiExtension,
+        resolvers:[AdminApiResolver]
+    },
     compatibility: '^3.0.0',
 })
 export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
@@ -189,6 +196,10 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
             });
     }
 
-
-
+    static ui: AdminUiExtension = {
+        id: 'loyalty-points-ui',
+        extensionPath: path.join(__dirname, 'ui'),
+        routes: [{ route: 'loyalty-points', filePath: 'routes.ts' }],
+        providers: ['providers.ts'],
+    };
 }

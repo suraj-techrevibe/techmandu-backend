@@ -10,6 +10,7 @@ import { PagePlugin } from '../plugins/pages/pages.plugin';
 import { SellerRegistrationPlugin } from '../plugins/seller-registration/seller-registration.plugin';
 import { ProductEnhancementsPlugin } from '../plugins/product-enhancements/product-enhancements.plugin';
 import { NewsletterPlugin } from '../plugins/newsletter/newsletter.plugin';
+import { LoyaltyPointsPlugin } from '../plugins/loyalty-points/loyalty-points.plugin';
 
 const ROOT_DIR =
   process.env.APP_ENV === 'dev'
@@ -49,6 +50,7 @@ export function customAdminUi(options: {
         SellerRegistrationPlugin.ui,
         ProductEnhancementsPlugin.ui,
         NewsletterPlugin.ui,
+        LoyaltyPointsPlugin.ui,
         setBranding({
           // The small logo appears in the top left of the screen
           //smallLogoPath: path.join(__dirname, "images/maipic-ai.png"),

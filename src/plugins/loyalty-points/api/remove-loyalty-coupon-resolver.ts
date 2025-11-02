@@ -1,6 +1,6 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { Ctx, RequestContext, TransactionalConnection, Product, OrderLine, Transaction, Allow, Permission, Order, ActiveOrderService, ACTIVE_ORDER_INPUT_FIELD_NAME, OrderService, PromotionService, Promotion, Customer, ID, ProductService, Relations, PaginatedList, Translated, ListQueryOptions, UserInputError, RelationPaths } from '@vendure/core';
-import { MutationApplyCouponCodeArgs, QueryProductArgs, QueryProductsArgs } from 'src/plugins/codegen/generated-shop-types';
+import { Ctx, RequestContext, TransactionalConnection, Transaction, Allow, Permission, Order, ActiveOrderService, ACTIVE_ORDER_INPUT_FIELD_NAME, OrderService, PromotionService, Promotion, Customer, ProductService } from '@vendure/core';
+import { MutationApplyCouponCodeArgs,  } from 'src/plugins/codegen/generated-shop-types';
 import { IsNull } from 'typeorm';
 
 type ActiveOrderArgs = { [ACTIVE_ORDER_INPUT_FIELD_NAME]?: any };
@@ -89,46 +89,4 @@ return Array.from(new Set(codes));
     }
     return this.getLoyaltyCouponCodes(ctx,customer?.customFields.loyaltyPoints as number);
   }
-
-
-      @Query()
-    async products(
-        @Ctx() ctx: RequestContext,
-        @Args() args: QueryProductsArgs,
-        @Relations({ entity: Product, omit: ['variants', 'assets'] }) relations: RelationPaths<Product>,
-    ): Promise<PaginatedList<Translated<Product>>> {
-        const options: ListQueryOptions<Product> = {
-            ...args.options,
-            filter: {
-                ...(args.options && args.options.filter),
-                enabled: { eq: true },
-            },
-        };
-        return this.productService.findAll(ctx, options, relations);
-    }
-
-    @Query()
-    async product(
-        @Ctx() ctx: RequestContext,
-        @Args() args: QueryProductArgs,
-        @Relations({ entity: Product, omit: ['variants', 'assets'] }) relations: RelationPaths<Product>,
-    ): Promise<Translated<Product> | undefined> {
-        let result: Translated<Product> | undefined;
-        if (args.id) {
-            result = await this.productService.findOne(ctx, args.id, relations);
-        } else if (args.slug) {
-            result = await this.productService.findOneBySlug(ctx, args.slug, relations);
-        } else {
-            throw new UserInputError('error.product-id-or-slug-must-be-provided');
-        }
-        if (!result) {
-            return;
-        }
-        if (result.enabled === false) {
-            return;
-        }
-        result.facetValues = result.facetValues?.filter(fv => !fv.facet.isPrivate) as any;
-        return result;
-    }
-  
 }
