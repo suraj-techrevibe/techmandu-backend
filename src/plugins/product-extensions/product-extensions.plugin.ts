@@ -16,6 +16,12 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
   interface CustomProductFields {
     additionalInfo?: string;
   }
+  
+    interface CustomVariantFields {
+        nprPrice: number;
+        usdPrice: number;
+        audPrice: number;
+    }
 }
 
 @VendurePlugin({
@@ -45,6 +51,24 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
         },
       ],
       ui: { component: 'rich-text-form-input' },
+    });
+    config.customFields.ProductVariant.push({
+      name: 'nprPrice',
+      type: 'float',
+      defaultValue: 0,
+      label: [{ languageCode: LanguageCode.en, value: 'NPR Price (in NRP)' }],
+    });
+    config.customFields.ProductVariant.push({
+      name: 'usdPrice',
+      type: 'float',
+      defaultValue: 0,
+      label: [{ languageCode: LanguageCode.en, value: 'USD Price (in $USD)' }],
+    });
+    config.customFields.ProductVariant.push({
+      name: 'audPrice',
+      type: 'float',
+      defaultValue: 0,
+      label: [{ languageCode: LanguageCode.en, value: 'AUD Price (in $AUD)' }],
     });
     return config;
   },
