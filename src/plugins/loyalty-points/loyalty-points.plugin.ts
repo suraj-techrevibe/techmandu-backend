@@ -5,6 +5,7 @@ import { PluginInitOptions } from './types';
 import { OnApplicationBootstrap } from '@nestjs/common';
 import { filter } from 'rxjs/operators';
 import { ShopApiResolver } from './api/remove-loyalty-coupon-resolver';
+import { shopApiExtension } from './api/extension';
 
 declare module '@vendure/core/dist/entity/custom-entity-fields' {
     interface CustomCustomerFields {
@@ -100,6 +101,7 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
         return config;
     },
     shopApiExtensions:{
+        schema: shopApiExtension,
         resolvers:[ShopApiResolver]
     },
     compatibility: '^3.0.0',
