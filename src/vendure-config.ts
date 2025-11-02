@@ -9,6 +9,8 @@ import {
   configureDefaultOrderProcess,
   DefaultGuestCheckoutStrategy,
   DefaultSchedulerPlugin,
+  defaultPromotionConditions,
+  defaultPromotionActions,
 } from '@vendure/core';
 import { defaultEmailHandlers, EmailPlugin } from '@vendure/email-plugin';
 import {
@@ -42,6 +44,9 @@ import { NewsletterPlugin } from './plugins/newsletter/newsletter.plugin';
 import { KhaltiPlugin } from './plugins/khalti-v2/khalti.plugin';
 import { PaymentExtensionPlugin } from './plugins/payment-extension/payment-extension.plugin';
 import { StripePlugin } from '\@vendure/payments-plugin/package/stripe';
+import { LoyaltyPointsPlugin } from './plugins/loyalty-points/loyalty-points.plugin';
+import { customerLoyaltyMinPoints } from './plugins/loyalty-points/conditions/loyalty-conditions';
+import { orderDiscountPerLoyaltyPoint } from './plugins/loyalty-points/actions/loyalty-actions';
 
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
@@ -53,6 +58,16 @@ const serverPort = +process.env.PORT! || 3000;
 const serverUrl = process.env.SERVER_URL;
 
 export const config: VendureConfig = {
+  promotionOptions:{
+     promotionConditions: [
+            ...defaultPromotionConditions,
+            customerLoyaltyMinPoints,
+        ],
+      promotionActions: [
+      ...defaultPromotionActions,
+      orderDiscountPerLoyaltyPoint,
+    ],
+  },
   assetOptions: {
     uploadMaxFileSize: 104857600,
   },
@@ -233,7 +248,6 @@ export const config: VendureConfig = {
      StripePlugin.init({
     storeCustomersInStripe: true,
   }),
-    // KhaltiPlugin,
-    // PaymentExtensionPlugin
+      LoyaltyPointsPlugin.init({}),
 ],
 };
