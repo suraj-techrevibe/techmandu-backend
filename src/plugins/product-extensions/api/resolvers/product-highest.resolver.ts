@@ -1,5 +1,5 @@
 import { Args, Query, Resolver } from '@nestjs/graphql';
-import { Ctx, RequestContext, TransactionalConnection, Product, OrderLine } from '@vendure/core';
+import { Ctx, RequestContext, TransactionalConnection, Product, OrderLine, GlobalSettingsService, CurrencyCode } from '@vendure/core';
 import { In } from 'typeorm';
 
 
@@ -7,7 +7,10 @@ type GqlProductList = { items: Product[]; totalItems: number };
 
 @Resolver()
 export class ShopResolver {
-  constructor(private connection: TransactionalConnection) { }
+  constructor(
+    private connection: TransactionalConnection,
+    private readonly globalSettingsService: GlobalSettingsService,
+  ) { }
 
   @Query()
   async highestSellingProduct(
@@ -43,4 +46,37 @@ export class ShopResolver {
 
     return { items: ranked, totalItems: ranked.length };
   }
+  
+
+@Query()
+async currencyExchangeRate(@Ctx() ctx: RequestContext) {
+  const base = ctx.channel.defaultCurrencyCode as CurrencyCode;
+
+  const gs = await this.globalSettingsService.getSettings(ctx);
+  const { nprEquivalentToUsd, nprEquvalentToAud } = gs.customFields as {
+    nprEquivalentToUsd: number;  
+    nprEquvalentToAud: number;   
+  };
+
+  const nprPerUnit: Record<'NPR' | 'USD' | 'AUD', number> = {
+    NPR: 1,
+    USD: nprEquivalentToUsd,
+    AUD: nprEquvalentToAud,
+  };
+
+  const baseFactor = nprPerUnit[base as 'NPR' | 'USD' | 'AUD'];
+  if (!baseFactor) {
+    throw new Error(`Unsupported base currency: ${base}`);
+  }
+
+  const rates = Object.fromEntries(
+    Object.entries(nprPerUnit).map(([code, npr]) => [
+      code.toLowerCase(),             
+      Number((npr / baseFactor).toFixed(6)),
+    ]),
+  );
+
+  return rates;
+}
+
 }
