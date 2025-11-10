@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { DeletionResponse, DeletionResult } from '@vendure/common/lib/generated-types';
+import { DeletionResponse, DeletionResult, LanguageCode } from '@vendure/common/lib/generated-types';
 import { ID, PaginatedList } from '@vendure/common/lib/shared-types';
 import {
     Administrator,
@@ -32,6 +32,7 @@ import { PluginInitOptions } from '../types';
 import { normalizeString } from "@vendure/common/lib/normalize-string";
 import { nanoid } from 'nanoid';
 import { SellerRegistrationVerifiedEvent } from '../events/seller-registration-verified.event';
+import { exit } from 'process';
 
 // These can be replaced by generated types if you set up code generation
 interface CreateSellerRegistrationInput {
@@ -58,8 +59,8 @@ interface UpdateSellerRegistrationInput {
 }
 
 type CreateSellerRegistrationResult =
-  | SellerRegistration
-  | InternalServerError;
+    | SellerRegistration
+    | InternalServerError;
 
 @Injectable()
 export class SellerRegistrationService {
@@ -75,7 +76,8 @@ export class SellerRegistrationService {
         private roleService: RoleService,
         private adminstratorService: AdministratorService,
         private eventBus: EventBus,
-        private passwordCipher: PasswordCipher
+        private passwordCipher: PasswordCipher,
+        private ctxService: RequestContextService,
 
     ) { }
 
@@ -111,53 +113,53 @@ export class SellerRegistrationService {
             });
     }
 
-async create(
-  ctx: RequestContext,
-  input: CreateSellerRegistrationInput,
-): Promise<CreateSellerRegistrationResult> {
-  try {
-    const repo = this.connection.getRepository(ctx, SellerRegistration);
+    async create(
+        ctx: RequestContext,
+        input: CreateSellerRegistrationInput,
+    ): Promise<CreateSellerRegistrationResult> {
+        try {
+            const repo = this.connection.getRepository(ctx, SellerRegistration);
 
-    const normalized: CreateSellerRegistrationInput = {
-      ...input,
-      panNo: input.panNo?.trim(),
-      businessName: input.businessName?.trim(),
-      businessRegistrationNo: input.businessRegistrationNo?.trim(),
-      address: input.address?.trim(),
-      ownerName: input.ownerName?.trim(),
-      phone: input.phone?.trim(),
-      email: input.email?.trim(),
-      isVerified: false,
-    };
+            const normalized: CreateSellerRegistrationInput = {
+                ...input,
+                panNo: input.panNo?.trim(),
+                businessName: input.businessName?.trim(),
+                businessRegistrationNo: input.businessRegistrationNo?.trim(),
+                address: input.address?.trim(),
+                ownerName: input.ownerName?.trim(),
+                phone: input.phone?.trim(),
+                email: input.email?.trim(),
+                isVerified: false,
+            };
 
-    if (!normalized.email || !normalized.businessName || !normalized.panNo) {
-      return new InternalServerError('Missing required fields: email, businessName, panNo');
-    }
+            if (!normalized.email || !normalized.businessName || !normalized.panNo) {
+                return new InternalServerError('Missing required fields: email, businessName, panNo');
+            }
 
-    const existingEmail = await repo.findOne({
-      where: { email: normalized.email, isVerified: true },
-    });
-    if (existingEmail) {
-      return new InternalServerError(`${normalized.email} already exists`);
-    }
+            const existingEmail = await repo.findOne({
+                where: { email: normalized.email, isVerified: true },
+            });
+            if (existingEmail) {
+                return new InternalServerError(`${normalized.email} already exists`);
+            }
 
-    const existingBusiness = await repo.findOne({
-      where: { businessName: normalized.businessName, isVerified: true },
-    });
-    if (existingBusiness) {
-      return new InternalServerError(`${normalized.businessName} already exists`);
+            const existingBusiness = await repo.findOne({
+                where: { businessName: normalized.businessName, isVerified: true },
+            });
+            if (existingBusiness) {
+                return new InternalServerError(`${normalized.businessName} already exists`);
+            }
+            const entity = repo.create(normalized);
+            const saved = await repo.save(entity);
+            const created = await this.findOne(ctx, saved.id);
+            if (!created) {
+                return new InternalServerError('Could not load the created SellerRegistration');
+            }
+            return created;
+        } catch (err: any) {
+            return new InternalServerError(`Error creating seller registration: ${err?.message ?? String(err)}`);
+        }
     }
-    const entity = repo.create(normalized);
-    const saved = await repo.save(entity);
-    const created = await this.findOne(ctx, saved.id);
-    if (!created) {
-      return new InternalServerError('Could not load the created SellerRegistration');
-    }
-    return created;
-  } catch (err: any) {
-    return new InternalServerError(`Error creating seller registration: ${err?.message ?? String(err)}`);
-  }
-}
 
     async update(ctx: RequestContext, input: UpdateSellerRegistrationInput): Promise<SellerRegistration> {
         const entity = await this.connection.getEntityOrThrow(ctx, SellerRegistration, input.id);
@@ -185,38 +187,100 @@ async create(
         const entity = await this.connection.getEntityOrThrow(ctx, SellerRegistration, id);
 
         if (entity.isVerified) {
-            const tempPassword = nanoid(8);
-            console.log("New password: ",tempPassword)
-            const hashedPw = await this.passwordCipher.hash(tempPassword);
-            const user = await this.connection.getRepository(ctx, User).findOne({
-                where: {
-                    identifier:entity.email
-                },
-                relations: ["authenticationMethods"],
-            });
-            if (!user) {
-                throw new InternalServerError("Cannot create seller - invalid adminstrator ");
+            try {
+                const tempPassword = nanoid(8);
+
+                const hashedPw = await this.passwordCipher.hash(tempPassword);
+
+                const adminCtx = await this.ctxService.create({
+                    apiType: "admin",
+                    languageCode: LanguageCode.en,
+                });
+
+                const users = await this.connection.getRepository(adminCtx, User).find({
+                    where: {
+                        identifier: entity.email
+                    },
+                    relations: ["authenticationMethods"],
+                });
+
+                let user;
+                let found = false;
+
+                for (const userInstance of users) {
+                    if (found) break; 
+
+                    const admin = await this.administratorService.findOneByUserId(ctx, userInstance.id);
+                    if (admin) {
+                        user = userInstance;
+                        found = true;
+                    }
+                }
+
+
+                if (!user) {
+                    throw new InternalServerError("Cannot create seller - invalid administrator");
+                }
+
+                const nativeAuthMethod = await user.getNativeAuthenticationMethod();
+                if (!nativeAuthMethod) {
+                    throw new InternalServerError("User does not have native authentication method");
+                }
+
+                // First verify current state
+                const currentAuth = await this.connection
+                    .getRepository(adminCtx, NativeAuthenticationMethod)
+                    .findOne({
+                        where: { id: nativeAuthMethod.id },
+                        select: ["passwordHash"],
+                    });
+
+
+                // Update the password
+                const result = await this.connection
+                    .getRepository(adminCtx, NativeAuthenticationMethod)
+                    .update({ id: nativeAuthMethod.id }, { passwordHash: hashedPw });
+
+
+                // Verify the update worked
+                const updatedAuth = await this.connection
+                    .getRepository(adminCtx, NativeAuthenticationMethod)
+                    .findOne({
+                        where: { id: nativeAuthMethod.id },
+                        select: ["passwordHash"],
+                    });
+
+
+                // Test the new password
+                const passwordValid = await this.passwordCipher.check(tempPassword, updatedAuth?.passwordHash || '');
+
+                if (!passwordValid) {
+                    throw new InternalServerError("Password update verification failed");
+                }
+
+                this.eventBus.publish(
+                    new SellerRegistrationVerifiedEvent(
+                        adminCtx,
+                        entity.email,
+                        entity.businessName,
+                        entity.email,
+                        tempPassword,
+                        `${process.env.SERVER_URL}admin`,
+                    )
+                );
+
+                return {
+                    message: 'Password Changed Successfully - Resending seller creation email',
+                    success: true
+                };
+
+            } catch (error: any) {
+                console.error("Password reset error:", error);
+                return {
+                    message: `Password reset failed: ${error.message}`,
+                    success: false
+                };
             }
-
-            const nativeAuthMethod = await user.getNativeAuthenticationMethod();
-            await this.connection
-                .getRepository(ctx, NativeAuthenticationMethod)
-                .update({ id: nativeAuthMethod.id }, { passwordHash: hashedPw });
-            this.eventBus.publish(
-                new SellerRegistrationVerifiedEvent(
-                    ctx,
-                    entity.email,
-                    entity.businessName,
-                    entity.email,
-                    tempPassword,
-                    `${process.env.SERVER_URL}admin`,
-                )
-            );
-
-            return {
-                message: 'Password Changed Successfully - Resending seller creation email',
-                success: true
-            };
         }
         try {
             entity.isVerified = true;
