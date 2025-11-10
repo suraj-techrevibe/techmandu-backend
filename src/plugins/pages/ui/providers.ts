@@ -17,6 +17,7 @@ export default [
         {
             id: 'static-pages',
             label: 'Static Pages',
+            requiresPermission:'SuperAdmin',
             items: [
                 {
                     id: 'page',
