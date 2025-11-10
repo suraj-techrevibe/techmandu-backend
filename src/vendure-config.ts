@@ -49,11 +49,13 @@ import { customerLoyaltyMinPoints } from './plugins/loyalty-points/conditions/lo
 import { orderDiscountPerLoyaltyPoint } from './plugins/loyalty-points/actions/loyalty-actions';
 import { DarazFulfillmentHandler } from './plugins/loyalty-points/fullfillment-handler';
 
+import { sellerRegistrationVerifiedEmailHandler } from './plugins/seller-registration/email/seller-registration-verified.handler';
+
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
 // const IS_EMAIL_DEV = process.env.EMAIL_ENV === 'dev';
 
-const IS_EMAIL_DEV=true
+const IS_EMAIL_DEV=false
 
 const serverPort = +process.env.PORT! || 3000;
 const serverUrl = process.env.SERVER_URL;
@@ -200,7 +202,7 @@ export const config: VendureConfig = {
               },
             },
           }),
-      handlers: [...defaultEmailHandlers, ...emailHandlerExtensions],
+      handlers: [...defaultEmailHandlers, ...emailHandlerExtensions,sellerRegistrationVerifiedEmailHandler],
       templatePath: path.join(__dirname, '../static/email/templates'),
       globalTemplateVars: {
         // The following variables will change depending on your storefront implementation.
