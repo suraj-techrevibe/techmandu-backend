@@ -47,6 +47,7 @@ import { StripePlugin } from '\@vendure/payments-plugin/package/stripe';
 import { LoyaltyPointsPlugin } from './plugins/loyalty-points/loyalty-points.plugin';
 import { customerLoyaltyMinPoints } from './plugins/loyalty-points/conditions/loyalty-conditions';
 import { orderDiscountPerLoyaltyPoint } from './plugins/loyalty-points/actions/loyalty-actions';
+import { DarazFulfillmentHandler } from './plugins/loyalty-points/fullfillment-handler';
 
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
@@ -113,7 +114,9 @@ export const config: VendureConfig = {
     username: process.env.DB_USERNAME,
     password: process.env.DB_PASSWORD,
   },
-  
+  // shippingOptions:{
+  //   fulfillmentHandlers:[DarazFulfillmentHandler]
+  // },
   paymentOptions: {
     paymentMethodHandlers: [dummyPaymentHandler],
   },
@@ -176,7 +179,7 @@ export const config: VendureConfig = {
 
     DefaultJobQueuePlugin.init({ useDatabaseForBuffer: true }),
     DefaultSearchPlugin.init({ bufferUpdates: false, indexStockStatus: true }),
-
+    
     EmailPlugin.init({
       ...(IS_EMAIL_DEV
         ? {
