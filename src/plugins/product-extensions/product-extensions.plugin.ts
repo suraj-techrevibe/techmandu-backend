@@ -56,6 +56,21 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
       ],
       ui: { component: 'rich-text-form-input' },
     });
+      config.customFields.Product.push({
+      name: 'additionalDescription',
+      type: 'string',
+      nullable: true,
+      label: [
+        { languageCode: LanguageCode.en, value: 'Additional Description' },
+      ],
+      description: [
+        {
+          languageCode: LanguageCode.en,
+          value: 'Additional Description about the product',
+        },
+      ],
+      ui: { component: 'rich-text-form-input' },
+    });
     config.customFields.ProductVariant.push({
       name: 'nprPrice',
       type: 'float',
