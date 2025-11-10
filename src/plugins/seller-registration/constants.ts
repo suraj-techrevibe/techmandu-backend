@@ -14,8 +14,8 @@ const fundamentalPermissions = [
     // Permission.DeleteSettings,
 
     // Permission.CreateAdministrator,
-    // Permission.ReadAdministrator,
-    // Permission.UpdateAdministrator,
+    Permission.ReadAdministrator,
+    Permission.UpdateAdministrator,
     // Permission.DeleteAdministrator,
 
     Permission.CreateAsset,

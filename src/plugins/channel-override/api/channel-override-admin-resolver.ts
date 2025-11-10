@@ -1,6 +1,6 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { Ctx, RequestContext, ChannelService, Channel, Permission, Allow, ShippingMethod, ShippingMethodService, Transaction, PaymentMethod, PaymentMethodService, UserService, TransactionalConnection, User } from '@vendure/core';
-import { QueryChannelsArgs } from '../../codegen/generated-admin-types';
+import { Ctx, RequestContext, ChannelService, Channel, Permission, Allow, ShippingMethod, ShippingMethodService, Transaction, PaymentMethod, PaymentMethodService, UserService, TransactionalConnection, User, Relations, Administrator, RelationPaths, PaginatedList, AdministratorService } from '@vendure/core';
+import { QueryAdministratorArgs, QueryAdministratorsArgs, QueryChannelsArgs } from '../../codegen/generated-admin-types';
 import { IsNull } from 'typeorm';
 @Resolver()
 export class ChannelResolver {
@@ -10,6 +10,7 @@ export class ChannelResolver {
     private paymentMethodService: PaymentMethodService,
     private userService: UserService,
     private connection: TransactionalConnection,
+    private administratorService: AdministratorService
   ) { }
 
   @Query()
@@ -61,6 +62,40 @@ export class ChannelResolver {
     }
   }
 
+ @Query()
+@Allow(Permission.ReadAdministrator)
+async administrators(
+    @Ctx() ctx: RequestContext,
+    @Args() args: QueryAdministratorsArgs,
+    @Relations(Administrator) relations: RelationPaths<Administrator>,
+) {
+    console.log(ctx.activeUserId)
+    
+    if(ctx.activeUserId == 1){
+        return await this.administratorService.findAll(ctx, args.options || undefined, relations);
+    }
+    else{
+        const results = await this.administratorService.findAll(ctx, args.options || undefined, relations);    
+        results.items = results.items.filter(admin => admin.user.id === ctx.activeUserId);
+        results.totalItems = results.items.length;
+        return results;
+    }
+}
+
+    @Query()
+    @Allow(Permission.ReadAdministrator)
+    async administrator(
+        @Ctx() ctx: RequestContext,
+        @Args() args: QueryAdministratorArgs,
+        @Relations(Administrator) relations: RelationPaths<Administrator>,
+    ) {
+        if(ctx.activeUserId ==1 ){
+            return await this.administratorService.findOne(ctx, args.id, relations);
+        }
+        else{
+          return await this.administratorService.findOneByUserId(ctx,ctx.activeUserId as string)
+        }
+    }
 //   @Transaction()
 //   @Mutation()
 //   @Allow(Permission.CreateShippingMethod)
