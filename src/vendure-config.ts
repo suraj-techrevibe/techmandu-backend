@@ -50,6 +50,7 @@ import { orderDiscountPerLoyaltyPoint } from './plugins/loyalty-points/actions/l
 import { DarazFulfillmentHandler } from './plugins/loyalty-points/fullfillment-handler';
 
 import { sellerRegistrationVerifiedEmailHandler } from './plugins/seller-registration/email/seller-registration-verified.handler';
+import { ChannelOverridePlugin } from './plugins/channel-override/channel-override.plugin';
 
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
@@ -254,5 +255,6 @@ export const config: VendureConfig = {
     storeCustomersInStripe: true,
   }),
       LoyaltyPointsPlugin.init({}),
+      ChannelOverridePlugin.init({}),
 ],
 };
