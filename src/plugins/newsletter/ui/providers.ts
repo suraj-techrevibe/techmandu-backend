@@ -5,6 +5,7 @@ export default [
         {
             id: 'newsletter',
             label: 'Newsletter',
+            requiresPermission:'SuperAdmin',
             items: [
                 {
                     id: 'newsletter-subscribers',

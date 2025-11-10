@@ -501,7 +501,7 @@ export class InvoiceService implements OnModuleInit, OnApplicationBootstrap {
             browser = await puppeteer.launch({
                 headless: true,
                 //To use chromium binary from system rather than puppeteer. Install chromium and find the path using 'which chromium-browser' or 'which chromium'. Also, Use PUPPETEER_SKIP_DOWNLOAD=true in the env
-                executablePath: '/usr/bin/chromium', 
+                executablePath: '/usr/bin/chromium-browser', 
                 // We are not using puppeteer to fetch any external resources, so we dont care about the security concerns here
                 args: ['--no-sandbox', '--disable-setuid-sandbox'],
             });

@@ -6,6 +6,7 @@ export default [
         {
             id: 'seller-registrations',
             label: 'Seller Registrations',
+            requiresPermission:"SuperAdmin",
             items: [
                 {
                     id: 'list-all-sellers',
