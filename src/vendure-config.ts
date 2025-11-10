@@ -142,12 +142,12 @@ export const config: VendureConfig = {
   // need to be updated. See the "Migrations" section in README.md.
   customFields: {
         Product: [
-            {
-                name: 'additionalInformation',
-                type: 'text',
-                public: true,
-                ui: { component: 'rich-text-form-input' },
-            },
+            // {
+            //     name: 'additionalInformation',
+            //     type: 'text',
+            //     public: true,
+            //     ui: { component: 'rich-text-form-input' },
+            // },
             {
                 name: 'youtubeVideoLink',
                 type: 'string',
