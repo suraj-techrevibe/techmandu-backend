@@ -15,8 +15,8 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
     isQrPaymentProofImage: Boolean
   }
 
-  interface CustomChannelFields {
-    manualPaymentQrImage: Asset;
+  interface CustomGlobalSettingsFields {
+    manualPaymentQrImage: Asset | null;
   }
 }
 
@@ -43,7 +43,7 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
             label: [{ languageCode: LanguageCode.en, value: 'Is QR Payment Proof Image' }],
         })
 
-        config.customFields.Channel.push({
+        config.customFields.GlobalSettings.push({
             name: 'manualPaymentQrImage',
             type: 'relation',
             entity: Asset,

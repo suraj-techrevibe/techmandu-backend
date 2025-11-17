@@ -6,8 +6,14 @@ import {
   SettlePaymentResult,
   SettlePaymentErrorResult,
   LanguageCode,
+  Injector,
+  GlobalSettingsService,
+  TransactionalConnection,
+  GlobalSettings,
 } from '@vendure/core';
 
+let globalSettingsService: GlobalSettingsService;
+let connection: TransactionalConnection
 export const qrPaymentHandler = new PaymentMethodHandler({
   code: 'qr-payment-method',
   description: [
@@ -33,7 +39,10 @@ export const qrPaymentHandler = new PaymentMethodHandler({
       ],
     },
   },
-
+  init: (injector: Injector) => {
+        globalSettingsService = injector.get(GlobalSettingsService)
+        connection = injector.get(TransactionalConnection)
+    },
   // Just return the static QR image info, no external calls
   createPayment: async (
     ctx,
@@ -42,23 +51,32 @@ export const qrPaymentHandler = new PaymentMethodHandler({
     args,
     metadata
   ): Promise<CreatePaymentResult> => {
-    const channel = ctx.channel.customFields.manualPaymentQrImage
-
+    const globalSettingsConfig = await globalSettingsService.getSettings(ctx);
+    const globalSettings = await connection.getRepository(ctx, GlobalSettings).findOne({
+      where:{
+        id:globalSettingsConfig.id
+      },
+      relations:['customFields','customFields.manualPaymentQrImage']
+    })
+    if(!globalSettings?.customFields.manualPaymentQrImage){
+      throw new Error("Manual Payment QR Image is not configured")
+    }
+    else{
+    const backendUrl = process.env.SERVER_URL?.replace(/\/$/, '');
+    console.log(`${backendUrl}/assets/${globalSettings.customFields.manualPaymentQrImage.source}`)
     return {
       amount,
       state: 'Authorized' as const, 
       transactionId: order.code,
       metadata: {
         public: {
-          qrImageUrl: args.qrImageUrl,
+          staticQrImageUrl: `${backendUrl}/assets/${globalSettings.customFields.manualPaymentQrImage.source}`,
         },
       },
     };
-
-    
+    }
   },
 
-  // Admin can "settle" manually; we just accept it
   settlePayment: async (
     ctx,
     order,
@@ -68,7 +86,6 @@ export const qrPaymentHandler = new PaymentMethodHandler({
     return { success: true };
   },
 
-  // Optional: cancelling just always succeeds
   cancelPayment: async (
     ctx,
     order,
