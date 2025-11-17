@@ -189,7 +189,7 @@ export class SellerRegistrationService {
         if (entity.isVerified) {
             try {
                 const tempPassword = nanoid(8);
-
+                console.log(`Password: ${tempPassword}`)
                 const hashedPw = await this.passwordCipher.hash(tempPassword);
 
                 const adminCtx = await this.ctxService.create({

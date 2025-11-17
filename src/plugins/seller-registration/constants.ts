@@ -8,23 +8,23 @@ const fundamentalPermissions = [
     Permission.UpdateCatalog,
     Permission.DeleteCatalog,
 
-    // Permission.CreateSettings,
-    // Permission.ReadSettings,
-    // Permission.UpdateSettings,
-    // Permission.DeleteSettings,
+    Permission.CreateSettings,
+    Permission.ReadSettings,
+    Permission.UpdateSettings,
+    Permission.DeleteSettings,
 
-    // Permission.CreateAdministrator,
+    Permission.CreateAdministrator,
     Permission.ReadAdministrator,
     Permission.UpdateAdministrator,
-    // Permission.DeleteAdministrator,
+    Permission.DeleteAdministrator,
 
     Permission.CreateAsset,
     Permission.ReadAsset,
     Permission.UpdateAsset,
     Permission.DeleteAsset,
 
-    // Permission.CreateChannel,
-    // Permission.ReadChannel,
+    Permission.CreateChannel,
+    Permission.ReadChannel,
     Permission.UpdateChannel,
 
     Permission.CreateCollection,
@@ -45,10 +45,10 @@ const fundamentalPermissions = [
     Permission.UpdateOrder,
     Permission.DeleteOrder,
 
-    // Permission.CreatePaymentMethod,
-    // Permission.ReadPaymentMethod,
-    // Permission.UpdatePaymentMethod,
-    // Permission.DeletePaymentMethod,
+    Permission.CreatePaymentMethod,
+    Permission.ReadPaymentMethod,
+    Permission.UpdatePaymentMethod,
+    Permission.DeletePaymentMethod,
 
     Permission.CreateProduct,
     Permission.ReadProduct,
@@ -58,41 +58,41 @@ const fundamentalPermissions = [
 
 
     Permission.ReadShippingMethod,
-    // Permission.CreateShippingMethod,
-    // Permission.UpdateShippingMethod,
-    // Permission.DeleteShippingMethod,
+    Permission.CreateShippingMethod,
+    Permission.UpdateShippingMethod,
+    Permission.DeleteShippingMethod,
 
     Permission.CreateTag,
     Permission.ReadTag,
     Permission.UpdateTag,
     Permission.DeleteTag,
 
-    // Permission.CreateTaxCategory,
+    Permission.CreateTaxCategory,
     Permission.ReadTaxCategory,
-    // Permission.UpdateTaxCategory,
-    // Permission.DeleteTaxCategory,
+    Permission.UpdateTaxCategory,
+    Permission.DeleteTaxCategory,
 
-    // Permission.CreateTaxRate,
+    Permission.CreateTaxRate,
     Permission.ReadTaxRate,
-    // Permission.UpdateTaxRate,
-    // Permission.DeleteTaxRate,
+    Permission.UpdateTaxRate,
+    Permission.DeleteTaxRate,
 
-    // Permission.CreateSeller,
-    // Permission.ReadSeller,
-    // Permission.UpdateSeller,
-    // Permission.DeleteSeller,
+    Permission.CreateSeller,
+    Permission.ReadSeller,
+    Permission.UpdateSeller,
+    Permission.DeleteSeller,
 
-    // Permission.CreateStockLocation,
+    Permission.CreateStockLocation,
     Permission.ReadStockLocation,
-    // Permission.UpdateStockLocation,
-    // Permission.DeleteStockLocation,
+    Permission.UpdateStockLocation,
+    Permission.DeleteStockLocation,
 
-    Permission.ReadSystem,
+    // Permission.ReadSystem,
 
-    // Permission.CreateZone,
+    Permission.CreateZone,
     Permission.ReadZone,
-    // Permission.UpdateZone,
-    // Permission.DeleteZone,
+    Permission.UpdateZone,
+    Permission.DeleteZone,
 
 
     Permission.CreateCustomer,
@@ -108,8 +108,10 @@ const fundamentalPermissions = [
     Permission.UpdateCustomerGroup,
     Permission.DeleteCustomerGroup,
     Permission.ReadCustomerGroup,
-
-
+    
+    Permission.ReadPromotion,
+    Permission.UpdatePromotion,
+    Permission.DeletePromotion,
 
 ];
 

@@ -51,12 +51,14 @@ import { DarazFulfillmentHandler } from './plugins/loyalty-points/fullfillment-h
 
 import { sellerRegistrationVerifiedEmailHandler } from './plugins/seller-registration/email/seller-registration-verified.handler';
 import { ChannelOverridePlugin } from './plugins/channel-override/channel-override.plugin';
+import { AdminRolesPlugin } from './plugins/admin-roles/admin-roles.plugin';
+import { ReadAdministratorUiPermission, ReadChannelUiPermission, ReadCountryUiPermission, ReadPaymentMethodUiPermission, ReadRoleUiPermission, ReadSellerUiPermission, ReadShippingMethodUiPermission, ReadStockLocationUiPermission, ReadTaxCategoryUiPermission, ReadTaxRateUiPermission, ReadZoneUiPermission } from './plugins/admin-roles/permissions/ui-permission';
 
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
 // const IS_EMAIL_DEV = process.env.EMAIL_ENV === 'dev';
 
-const IS_EMAIL_DEV=false
+const IS_EMAIL_DEV=true
 
 const serverPort = +process.env.PORT! || 3000;
 const serverUrl = process.env.SERVER_URL;
@@ -92,6 +94,20 @@ export const config: VendureConfig = {
     shopApiDebug: true,
   },
   authOptions: {
+    customPermissions:[
+      ReadRoleUiPermission,
+      ReadChannelUiPermission,
+      ReadSellerUiPermission,
+      ReadCountryUiPermission,
+      ReadTaxRateUiPermission,
+      ReadZoneUiPermission,
+      ReadTaxCategoryUiPermission,
+      ReadStockLocationUiPermission,
+      ReadShippingMethodUiPermission,
+      ReadAdministratorUiPermission,
+      ReadPaymentMethodUiPermission,
+
+    ],
     requireVerification: true,
     shopAuthenticationStrategy: [new NativeAuthenticationStrategy()],
     tokenMethod: ['bearer', 'cookie'],
@@ -256,5 +272,6 @@ export const config: VendureConfig = {
   }),
       LoyaltyPointsPlugin.init({}),
       ChannelOverridePlugin.init({}),
+      AdminRolesPlugin.init({}),
 ],
 };
