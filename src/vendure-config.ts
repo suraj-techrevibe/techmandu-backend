@@ -53,6 +53,9 @@ import { sellerRegistrationVerifiedEmailHandler } from './plugins/seller-registr
 import { ChannelOverridePlugin } from './plugins/channel-override/channel-override.plugin';
 import { AdminRolesPlugin } from './plugins/admin-roles/admin-roles.plugin';
 import { ReadAdministratorUiPermission, ReadChannelUiPermission, ReadCountryUiPermission, ReadPaymentMethodUiPermission, ReadRoleUiPermission, ReadSellerUiPermission, ReadShippingMethodUiPermission, ReadStockLocationUiPermission, ReadTaxCategoryUiPermission, ReadTaxRateUiPermission, ReadZoneUiPermission } from './plugins/admin-roles/permissions/ui-permission';
+import { QrPaymentPlugin } from './plugins/qr-payment/qr-payment.plugin';
+import { qrPaymentHandler } from './plugins/qr-payment/payment-handler/static-qr-payment.handler';
+import { BarcodePlugin } from './plugins/barcode/barcode.plugin';
 
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
@@ -137,7 +140,7 @@ export const config: VendureConfig = {
   //   fulfillmentHandlers:[DarazFulfillmentHandler]
   // },
   paymentOptions: {
-    paymentMethodHandlers: [dummyPaymentHandler],
+    paymentMethodHandlers: [dummyPaymentHandler,qrPaymentHandler],
   },
   orderOptions: {
     guestCheckoutStrategy: new DefaultGuestCheckoutStrategy({
@@ -273,5 +276,7 @@ export const config: VendureConfig = {
       LoyaltyPointsPlugin.init({}),
       ChannelOverridePlugin.init({}),
       AdminRolesPlugin.init({}),
+      QrPaymentPlugin.init({}),
+      BarcodePlugin.init({}),
 ],
 };
