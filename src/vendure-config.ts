@@ -11,11 +11,13 @@ import {
   DefaultSchedulerPlugin,
   defaultPromotionConditions,
   defaultPromotionActions,
+
 } from '@vendure/core';
 import { defaultEmailHandlers, EmailPlugin } from '@vendure/email-plugin';
 import {
   AssetServerPlugin,
   configureS3AssetStorage,
+  SharpAssetPreviewStrategy,
 } from '@vendure/asset-server-plugin';
 import { AdminUiPlugin } from '@vendure/admin-ui-plugin';
 import 'dotenv/config';
@@ -58,11 +60,12 @@ import { qrPaymentHandler } from './plugins/qr-payment/payment-handler/static-qr
 import { BarcodePlugin } from './plugins/barcode/barcode.plugin';
 import { StockMonitoringPlugin } from '@pinelab/vendure-plugin-stock-monitoring';
 
+
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
 // const IS_EMAIL_DEV = process.env.EMAIL_ENV === 'dev';
 
-const IS_EMAIL_DEV = true
+const IS_EMAIL_DEV = false
 
 const serverPort = +process.env.PORT! || 3000;
 const serverUrl = process.env.SERVER_URL;
@@ -182,6 +185,7 @@ export const config: VendureConfig = {
       route: 'assets',
       assetUploadDir: path.join(__dirname, '../static/assets'),
       namingStrategy: new DefaultAssetNamingStrategy(),
+     previewStrategy: new SharpAssetPreviewStrategy(),
       storageStrategyFactory: !IS_DEV
         ? configureS3AssetStorage({
           bucket: String(process.env.AWS_BUCKET),

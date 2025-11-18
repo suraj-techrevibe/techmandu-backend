@@ -48,7 +48,11 @@ export class SellerRegistrationAdminResolver {
         @Args() args: { id: ID },
         @Relations(SellerRegistration) relations: RelationPaths<SellerRegistration>,
     ): Promise<SellerRegistration | null> {
+        // const allRelations = new Set(relations || []);
+        // allRelations.add('panPhoto');
+        
         return this.sellerRegistrationService.findOne(ctx, args.id, relations);
+       
     }
 
     @Query()

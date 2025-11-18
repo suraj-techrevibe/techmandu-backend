@@ -10,6 +10,7 @@ import { SellerRegistrationAdminResolver } from './api/admin/seller-registration
 import { adminApiExtensions } from './api/admin/admin-api-extensions';
 import { shopApiExtensions } from './api/shop/shop-api-extensions';
 import { SellerRegistrationShopResolver } from './api/shop/seller-registration-shop.resolver';
+import { SellerRegistrationShopController } from './api/shop/seller-registration-shop.controller';
 
 @VendurePlugin({
     imports: [PluginCommonModule],
@@ -30,7 +31,8 @@ import { SellerRegistrationShopResolver } from './api/shop/seller-registration-s
     shopApiExtensions:{
         schema:shopApiExtensions,
         resolvers:[SellerRegistrationShopResolver]
-    }
+    },
+    controllers: [SellerRegistrationShopController],
 })
 export class SellerRegistrationPlugin {
     static options: PluginInitOptions;
