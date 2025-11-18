@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { DeletionResponse, DeletionResult } from '@vendure/common/lib/generated-types';
+import { DeletionResponse, DeletionResult, LanguageCode } from '@vendure/common/lib/generated-types';
 import { ID, PaginatedList } from '@vendure/common/lib/shared-types';
 import {
     ListQueryBuilder,
@@ -9,11 +9,20 @@ import {
     TransactionalConnection,
     assertFound,
     patchEntity,
-    Asset, 
+    Asset,
+    PasswordCipher,
+    AdministratorService,
+    EventBus,
+    InternalServerError,
+    NativeAuthenticationMethod,
+    User,
+    RequestContextService, 
 } from '@vendure/core';
 import { SELLER_REGISTRATION_PLUGIN_OPTIONS } from '../constants';
 import { SellerRegistration } from '../entities/seller-registration.entity';
 import { PluginInitOptions } from '../types';
+import { SellerRegistrationVerifiedEvent } from '../events/seller-registration-verified.event';
+import { nanoid } from 'nanoid';
 
 interface CreateSellerRegistrationInput {
     panNo: string;
@@ -45,6 +54,10 @@ export class SellerRegistrationService {
         private connection: TransactionalConnection,
         private listQueryBuilder: ListQueryBuilder,
         @Inject(SELLER_REGISTRATION_PLUGIN_OPTIONS) private options: PluginInitOptions,
+        private ctxService: RequestContextService,
+        private passwordCipher: PasswordCipher,
+        private administratorService:AdministratorService,
+        private eventBus: EventBus,
     ) {}
 
     findAll(
@@ -154,7 +167,6 @@ export class SellerRegistrationService {
     async verify(ctx: RequestContext, id: ID): Promise<{ message: string; success: boolean }> {
         const entity = await this.connection.getEntityOrThrow(ctx, SellerRegistration, id);
         if (entity.isVerified) {
-<<<<<<< HEAD
             try {
                 const tempPassword = nanoid(8);
                 console.log(`Password: ${tempPassword}`)
@@ -249,12 +261,6 @@ export class SellerRegistrationService {
                     success: false
                 };
             }
-=======
-            return {
-                message: 'Resending seller creation email',
-                success: true,
-            };
->>>>>>> f43f46afd22c1a1804472b00d9f919a420b2b32a
         }
         try {
             entity.isVerified = true;

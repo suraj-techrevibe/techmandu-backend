@@ -3,7 +3,9 @@ import { Asset, LanguageCode, PluginCommonModule, Type, VendurePlugin } from '@v
 import { QR_PAYMENT_PLUGIN_OPTIONS } from './constants';
 import { PluginInitOptions } from './types';
 import { QrImageUploaderController } from './api/qr-image-uploader-controller';
-
+import { QrManualPaymentService } from './services/qr-manual-payment.service';
+import { QrManualPaymentShopResolver } from './api/qr-manual-payment-shop.resolver';
+import { shopApiExtensions } from './api/api-extensions';
 
 declare module '@vendure/core/dist/entity/custom-entity-fields' {
 
@@ -22,7 +24,7 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
 
 @VendurePlugin({
     imports: [PluginCommonModule],
-    providers: [{ provide: QR_PAYMENT_PLUGIN_OPTIONS, useFactory: () => QrPaymentPlugin.options }],
+    providers: [{ provide: QR_PAYMENT_PLUGIN_OPTIONS, useFactory: () => QrPaymentPlugin.options }, QrManualPaymentService],
     controllers: [
         QrImageUploaderController
     ],
@@ -53,6 +55,10 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
         return config;
     },
     compatibility: '^3.0.0',
+    shopApiExtensions: {
+        schema: shopApiExtensions,
+        resolvers: [QrManualPaymentShopResolver]
+    },
 })
 export class QrPaymentPlugin {
     static options: PluginInitOptions;

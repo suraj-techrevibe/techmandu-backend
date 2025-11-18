@@ -71,6 +71,7 @@ export const qrPaymentHandler = new PaymentMethodHandler({
       metadata: {
         public: {
           staticQrImageUrl: `${backendUrl}/assets/${globalSettings.customFields.manualPaymentQrImage.source}`,
+          orderCode: order.code
         },
       },
     };
