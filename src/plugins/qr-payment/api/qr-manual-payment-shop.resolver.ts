@@ -10,7 +10,6 @@ export class QrManualPaymentShopResolver {
 
     @Mutation()
     @Transaction()
-    @Allow(Permission.SuperAdmin)
     async addQrPaymentProof(@Ctx() ctx: RequestContext, @Args() args: { assetId: ID; orderCode: string }) {
         return this.qrManualPaymentService.addQrPaymentProof(ctx, args.assetId, args.orderCode);
     }
