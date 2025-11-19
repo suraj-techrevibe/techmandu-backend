@@ -110,6 +110,7 @@ const fundamentalPermissions = [
     Permission.ReadCustomerGroup,
     
     Permission.ReadPromotion,
+    Permission.CreatePromotion,
     Permission.UpdatePromotion,
     Permission.DeletePromotion,
 
