@@ -60,15 +60,15 @@ export class SellerRegistrationShopResolver {
     //     return this.sellerRegistrationService.findAll(ctx, args.options || undefined, relations);
     // }
 
-    // @Mutation()
-    // @Transaction()
-    // // @Allow(Permission.SuperAdmin)
-    // async createSellerRegistration(
-    //     @Ctx() ctx: RequestContext,
-    //     @Args() args: { input: CreateSellerRegistrationInput },
-    // ) {
-    //     return this.sellerRegistrationService.create(ctx, args.input);
-    // }
+    @Mutation()
+    @Transaction()
+    // @Allow(Permission.SuperAdmin)
+    async createSellerRegistration(
+        @Ctx() ctx: RequestContext,
+        @Args() args: { input: CreateSellerRegistrationInput },
+    ) {
+        return this.sellerRegistrationService.legacyCreate(ctx, args.input);
+    }
 
     // @Mutation()
     // @Transaction()

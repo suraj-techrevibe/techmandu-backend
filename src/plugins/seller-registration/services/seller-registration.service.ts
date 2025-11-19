@@ -97,6 +97,55 @@ export class SellerRegistrationService {
         });
     }
 
+
+async legacyCreate(
+  ctx: RequestContext,
+  input: any,
+) {
+  try {
+    const repo = this.connection.getRepository(ctx, SellerRegistration);
+
+    const normalized: CreateSellerRegistrationInput = {
+      ...input,
+      panNo: input.panNo?.trim(),
+      businessName: input.businessName?.trim(),
+      businessRegistrationNo: input.businessRegistrationNo?.trim(),
+      address: input.address?.trim(),
+      ownerName: input.ownerName?.trim(),
+      phone: input.phone?.trim(),
+      email: input.email?.trim(),
+      isVerified: false,
+    };
+
+    if (!normalized.email || !normalized.businessName || !normalized.panNo) {
+      return new InternalServerError('Missing required fields: email, businessName, panNo');
+    }
+
+    const existingEmail = await repo.findOne({
+      where: { email: normalized.email, isVerified: true },
+    });
+    if (existingEmail) {
+      return new InternalServerError(`${normalized.email} already exists`);
+    }
+
+    const existingBusiness = await repo.findOne({
+      where: { businessName: normalized.businessName, isVerified: true },
+    });
+    if (existingBusiness) {
+      return new InternalServerError(`${normalized.businessName} already exists`);
+    }
+    const entity = repo.create(normalized);
+    const saved = await repo.save(entity);
+    const created = await this.findOne(ctx, saved.id);
+    if (!created) {
+      return new InternalServerError('Could not load the created SellerRegistration');
+    }
+    return created;
+  } catch (err: any) {
+    return new InternalServerError(`Error creating seller registration: ${err?.message ?? String(err)}`);
+  }
+}
+
     async create(
         ctx: RequestContext,
         input: CreateSellerRegistrationInput,
