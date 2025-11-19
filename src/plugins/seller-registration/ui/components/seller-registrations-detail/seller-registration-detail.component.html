@@ -94,6 +94,16 @@
         </div>
       </vdr-card>
 
+      <vdr-card title="All Uploaded Documents">
+    <div class="documents-grid" style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <div *ngFor="let doc of registration.documents" style="border: 1px solid #eee; padding: 5px;">
+            <vdr-asset-preview [asset]="doc"></vdr-asset-preview>
+            <div style="font-size: 12px; text-align: center; margin-top: 5px;">{{ doc.name }}</div>
+        </div>
+    </div>
+    <div *ngIf="!registration.documents?.length">No documents uploaded</div>
+</vdr-card>
+
     </vdr-page-block>
   </vdr-page-detail-layout>
 </form>

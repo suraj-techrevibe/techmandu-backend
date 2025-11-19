@@ -42,6 +42,7 @@ interface CreateSellerRegistrationInput {
     email: string;
     isVerified?: boolean;
     panPhoto: { id: ID }; 
+    documents?: { id: ID }[];
 }
 
 interface UpdateSellerRegistrationInput {
@@ -166,7 +167,7 @@ async legacyCreate(
         try {
             const repo = this.connection.getRepository(ctx, SellerRegistration);
             
-            const { panPhoto, ...otherInputs } = input;
+            const { panPhoto,documents, ...otherInputs } = input;
             const normalizedInputs = {
                 panNo: otherInputs.panNo?.trim(),
                 businessName: otherInputs.businessName?.trim(),
@@ -183,10 +184,13 @@ async legacyCreate(
             if (panPhoto && panPhoto.id) {
                  entity.panPhoto = { id: panPhoto.id } as Asset;
             }
+            if (documents && documents.length > 0) {
+                entity.documents = documents.map(d => ({ id: d.id } as Asset));
+            }
 
             const saved = await repo.save(entity);
-            const created = await assertFound(this.findOne(ctx, saved.id, ['panPhoto']));
-            return created;
+            return await assertFound(this.findOne(ctx, saved.id, ['panPhoto', 'documents']));
+            
         } catch (err) {
             throw new Error(
                 'Error creating seller registration: ' + (err as Error).message,
@@ -198,11 +202,7 @@ async legacyCreate(
         const { id, panPhoto, ...otherInputs } = input;
         
         const entity = await this.connection.getEntityOrThrow(ctx, SellerRegistration, id);
-        
-        // Patch simple fields
         const updatedEntity = patchEntity(entity, otherInputs);
-
-        // Manually update the relation if provided
         if (panPhoto && panPhoto.id) {
             updatedEntity.panPhoto = { id: panPhoto.id } as Asset;
         }
