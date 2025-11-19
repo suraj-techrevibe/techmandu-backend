@@ -48,10 +48,11 @@ export class SellerRegistrationAdminResolver {
         @Args() args: { id: ID },
         @Relations(SellerRegistration) relations: RelationPaths<SellerRegistration>,
     ): Promise<SellerRegistration | null> {
-        // const allRelations = new Set(relations || []);
-        // allRelations.add('panPhoto');
+        const allRelations = new Set(relations || []);
+        allRelations.add('panPhoto');
+        allRelations.add('documents');
         
-        return this.sellerRegistrationService.findOne(ctx, args.id, relations);
+        return this.sellerRegistrationService.findOne(ctx, args.id, Array.from(allRelations) as any);
        
     }
 

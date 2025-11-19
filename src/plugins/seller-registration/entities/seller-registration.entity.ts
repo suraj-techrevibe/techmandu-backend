@@ -4,8 +4,10 @@ import {
     VendureEntity,
     Asset,
     
+    
+    
 } from '@vendure/core';
-import { Column, Entity,OneToOne,JoinColumn,ManyToOne  } from 'typeorm';
+import { Column, Entity,OneToOne,JoinColumn,ManyToOne,ManyToMany,JoinTable  } from 'typeorm';
 
 export class SellerRegistrationCustomFields {}
 
@@ -41,4 +43,7 @@ export class SellerRegistration extends VendureEntity {
     @ManyToOne(() => Asset, { nullable: true })
      @JoinColumn({ name: 'panPhotoId' })
     panPhoto: Asset;
+    @ManyToMany(() => Asset)
+    @JoinTable()
+    documents: Asset[];
 }
