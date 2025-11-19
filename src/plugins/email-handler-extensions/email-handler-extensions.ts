@@ -19,6 +19,7 @@ import {
   EmailEventListener,
   transformOrderLineAssetUrls,
 } from '@vendure/email-plugin';
+import { lowStockHandler } from './low-stock-email-handler';
 
 export const orderShippedHandler = new EmailEventListener('order-shipped')
   .on(OrderStateTransitionEvent)
@@ -88,4 +89,5 @@ export function shippingLinesWithMethod(order: Order): ShippingLine[] {
 export const emailHandlerExtensions = [
   orderShippedHandler,
   orderDeliveredHandler,
+  lowStockHandler,
 ];

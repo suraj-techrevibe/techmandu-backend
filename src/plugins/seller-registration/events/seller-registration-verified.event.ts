@@ -11,5 +11,6 @@ export class SellerRegistrationVerifiedEvent extends VendureEvent {
     public loginDashboardUrl: string,
   ) {
     super();
+    console.log(`SellerRegistrationVerifiedEvent created for ${businessName} (${sellerEmail})`);
   }
 }

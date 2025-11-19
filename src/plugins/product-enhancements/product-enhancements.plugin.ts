@@ -1,4 +1,4 @@
-import { VendurePlugin, PluginCommonModule } from '@vendure/core';
+import { VendurePlugin, PluginCommonModule, LanguageCode } from '@vendure/core';
 import { Banner } from './entities/banner.entity';
 import { shopApiExtensions } from './api/schemas/shop.schema';
 import { BannerResolver } from './api/resolvers/banner.resolver';
@@ -16,7 +16,9 @@ import { AdminUiExtension } from '@vendure/ui-devkit/compiler';
         schema: shopApiExtensions,
         resolvers: [BannerResolver],
     },
-   
+   configuration: config => {
+        return config;
+    }
     
 })
 
