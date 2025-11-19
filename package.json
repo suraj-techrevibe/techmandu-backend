@@ -49,6 +49,7 @@
     "axios": "^1.10.0",
     "crypto-js": "^4.2.0",
     "dotenv": "16.5.0",
+    "jsbarcode": "^3.12.1",
     "jsonwebtoken": "^9.0.2",
     "nanoid": "3",
     "pg": "8.16.0",
