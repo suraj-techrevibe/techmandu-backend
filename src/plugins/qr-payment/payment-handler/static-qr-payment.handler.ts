@@ -23,21 +23,21 @@ export const qrPaymentHandler = new PaymentMethodHandler({
     },
   ],
   args: {
-    qrImageUrl: {
-      type: 'string',
-      label: [
-        {
-          languageCode: LanguageCode.en,
-          value: 'QR Image URL',
-        },
-      ],
-      description: [
-        {
-          languageCode: LanguageCode.en,
-          value: 'Public URL of the static QR image to show to the customer.',
-        },
-      ],
-    },
+    // qrImageUrl: {
+    //   type: 'string',
+    //   label: [
+    //     {
+    //       languageCode: LanguageCode.en,
+    //       value: 'QR Image URL',
+    //     },
+    //   ],
+    //   description: [
+    //     {
+    //       languageCode: LanguageCode.en,
+    //       value: 'Public URL of the static QR image to show to the customer.',
+    //     },
+    //   ],
+    // },
   },
   init: (injector: Injector) => {
         globalSettingsService = injector.get(GlobalSettingsService)
