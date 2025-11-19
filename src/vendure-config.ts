@@ -59,7 +59,7 @@ const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
 // const IS_EMAIL_DEV = process.env.EMAIL_ENV === 'dev';
 
-const IS_EMAIL_DEV = false
+const IS_EMAIL_DEV = true
 
 const serverPort = +process.env.PORT! || 3000;
 const serverUrl = process.env.SERVER_URL;
@@ -159,6 +159,25 @@ export const config: VendureConfig = {
         ui: { component: 'text-form-input' },
       },
     ],
+    ProductVariant: [
+            {
+                name: 'stockWarningThreshold',
+                type: 'int',
+                public: false, 
+                label: [{ languageCode: LanguageCode.en, value: 'Stock Warning Threshold' }],
+                description: [{ languageCode: LanguageCode.en, value: 'Send email when stock drops to or below this level' }],
+                defaultValue: 0, 
+            },
+        ],
+        GlobalSettings: [
+            {
+                name: 'thresholdWarningEmail',
+                type: 'string',
+                public: false,
+                label: [{ languageCode: LanguageCode.en, value: 'Low Stock Warning Email' }],
+                description: [{ languageCode: LanguageCode.en, value: 'Email address to receive low stock alerts' }],
+            },
+        ],
   },
   plugins: [
     AssetServerPlugin.init({
