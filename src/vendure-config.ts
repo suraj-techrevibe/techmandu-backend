@@ -145,7 +145,37 @@ export const config: VendureConfig = {
   // When adding or altering custom field definitions, the database will
   // need to be updated. See the "Migrations" section in README.md.
   customFields: {
+    Channel: [
+            {
+                name: 'sellerBusinessName',
+                type: 'string',
+                public: true,
+                label: [{ languageCode: LanguageCode.en, value: 'Seller Business Name' }],
+            },
+            {
+                name: 'sellerName',
+                type: 'string',
+                public: true,
+                label: [{ languageCode: LanguageCode.en, value: 'Seller Name' }],
+            },
+            
+        ],
+      
     Product: [
+      {
+                name: 'sellerBusinessName',
+                type: 'string',
+                public: true,
+                readonly: true, 
+                label: [{ languageCode: LanguageCode.en, value: 'Seller Business Name' }],
+            },
+             {
+                name: 'sellerName',
+                type: 'string',
+                public: true,
+                readonly: true,
+                label: [{ languageCode: LanguageCode.en, value: 'Seller Name' }],
+            },
       // {
       //     name: 'additionalInformation',
       //     type: 'text',

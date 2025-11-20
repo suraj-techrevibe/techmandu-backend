@@ -11,7 +11,7 @@ import { PluginInitOptions } from './types';
 import { ShopResolver } from './api/resolvers/product-highest.resolver';
 import { shopApiExtensions } from './api/schemas/shop.schema';
 import { AdminProductResolver } from './api/resolvers/admin-product-override.resolver';
-
+import { ProductSellerService } from './services/product-seller.service';
 
 declare module '@vendure/core/dist/entity/custom-entity-fields' {
   interface CustomProductFields {
@@ -39,6 +39,7 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
       provide: PRODUCT_EXTENSIONS_PLUGIN_OPTIONS,
       useFactory: () => ProductExtensionsPlugin.options,
     },
+    ProductSellerService,
   ],
   configuration: (config) => {
     config.customFields.Product.push({
