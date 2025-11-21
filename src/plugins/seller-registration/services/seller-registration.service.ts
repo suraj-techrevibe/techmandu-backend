@@ -14,6 +14,8 @@ import {
 import { SELLER_REGISTRATION_PLUGIN_OPTIONS } from '../constants';
 import { SellerRegistration } from '../entities/seller-registration.entity';
 import { PluginInitOptions } from '../types';
+import { EventBus } from '@vendure/core';
+import { SellerVerifiedEvent } from '../events/seller-verified.event';
 
 interface CreateSellerRegistrationInput {
     panNo: string;
@@ -46,6 +48,7 @@ export class SellerRegistrationService {
         private connection: TransactionalConnection,
         private listQueryBuilder: ListQueryBuilder,
         @Inject(SELLER_REGISTRATION_PLUGIN_OPTIONS) private options: PluginInitOptions,
+        private eventBus: EventBus,
     ) {}
 
     findAll(
@@ -153,6 +156,7 @@ export class SellerRegistrationService {
 
     async verify(ctx: RequestContext, id: ID): Promise<{ message: string; success: boolean }> {
         const entity = await this.connection.getEntityOrThrow(ctx, SellerRegistration, id);
+        
         if (entity.isVerified) {
             return {
                 message: 'Resending seller creation email',
@@ -162,9 +166,11 @@ export class SellerRegistrationService {
         try {
             entity.isVerified = true;
             await this.connection.getRepository(ctx, SellerRegistration).save(entity);
+
+            this.eventBus.publish(new SellerVerifiedEvent(ctx, entity));
+
             return {
-                message:
-                    'Seller registration verified successfully - Seller creation email sent successfully',
+                message: 'Seller verified successfully',
                 success: true,
             };
         } catch (e: any) {
