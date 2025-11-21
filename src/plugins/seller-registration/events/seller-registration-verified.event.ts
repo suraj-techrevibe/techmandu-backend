@@ -13,5 +13,6 @@ export class SellerRegistrationVerifiedEvent extends VendureEvent {
   
   ) {
     super();
+    console.log(`SellerRegistrationVerifiedEvent created for ${businessName} (${sellerEmail})`);
   }
 }

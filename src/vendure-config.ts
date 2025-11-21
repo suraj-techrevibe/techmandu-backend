@@ -53,13 +53,19 @@ import { DarazFulfillmentHandler } from './plugins/loyalty-points/fullfillment-h
 
 import { sellerRegistrationVerifiedEmailHandler } from './plugins/seller-registration/email/seller-registration-verified.handler';
 import { ChannelOverridePlugin } from './plugins/channel-override/channel-override.plugin';
+import { AdminRolesPlugin } from './plugins/admin-roles/admin-roles.plugin';
+import { ReadAdministratorUiPermission, ReadChannelUiPermission, ReadCountryUiPermission, ReadPaymentMethodUiPermission, ReadRoleUiPermission, ReadSellerUiPermission, ReadShippingMethodUiPermission, ReadStockLocationUiPermission, ReadTaxCategoryUiPermission, ReadTaxRateUiPermission, ReadZoneUiPermission } from './plugins/admin-roles/permissions/ui-permission';
+import { QrPaymentPlugin } from './plugins/qr-payment/qr-payment.plugin';
+import { qrPaymentHandler } from './plugins/qr-payment/payment-handler/static-qr-payment.handler';
+import { BarcodePlugin } from './plugins/barcode/barcode.plugin';
+import { StockMonitoringPlugin } from '@pinelab/vendure-plugin-stock-monitoring';
 
 
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
 // const IS_EMAIL_DEV = process.env.EMAIL_ENV === 'dev';
 
-const IS_EMAIL_DEV = false
+const IS_EMAIL_DEV = true
 
 const serverPort = +process.env.PORT! || 3000;
 const serverUrl = process.env.SERVER_URL;
@@ -95,6 +101,20 @@ export const config: VendureConfig = {
     shopApiDebug: true,
   },
   authOptions: {
+    customPermissions: [
+      ReadRoleUiPermission,
+      ReadChannelUiPermission,
+      ReadSellerUiPermission,
+      ReadCountryUiPermission,
+      ReadTaxRateUiPermission,
+      ReadZoneUiPermission,
+      ReadTaxCategoryUiPermission,
+      ReadStockLocationUiPermission,
+      ReadShippingMethodUiPermission,
+      ReadAdministratorUiPermission,
+      ReadPaymentMethodUiPermission,
+
+    ],
     requireVerification: true,
     shopAuthenticationStrategy: [new NativeAuthenticationStrategy()],
     tokenMethod: ['bearer', 'cookie'],
@@ -124,7 +144,7 @@ export const config: VendureConfig = {
   //   fulfillmentHandlers:[DarazFulfillmentHandler]
   // },
   paymentOptions: {
-    paymentMethodHandlers: [dummyPaymentHandler],
+    paymentMethodHandlers: [dummyPaymentHandler, qrPaymentHandler],
   },
   orderOptions: {
     guestCheckoutStrategy: new DefaultGuestCheckoutStrategy({
@@ -175,6 +195,25 @@ export const config: VendureConfig = {
         ui: { component: 'text-form-input' },
       },
     ],
+    ProductVariant: [
+            {
+                name: 'stockWarningThreshold',
+                type: 'int',
+                public: false, 
+                label: [{ languageCode: LanguageCode.en, value: 'Stock Warning Threshold' }],
+                description: [{ languageCode: LanguageCode.en, value: 'Send email when stock drops to or below this level' }],
+                defaultValue: 0, 
+            },
+        ],
+        GlobalSettings: [
+            {
+                name: 'thresholdWarningEmail',
+                type: 'string',
+                public: false,
+                label: [{ languageCode: LanguageCode.en, value: 'Low Stock Warning Email' }],
+                description: [{ languageCode: LanguageCode.en, value: 'Email address to receive low stock alerts' }],
+            },
+        ],
   },
   plugins: [
     AssetServerPlugin.init({
@@ -276,5 +315,12 @@ export const config: VendureConfig = {
     }),
     LoyaltyPointsPlugin.init({}),
     ChannelOverridePlugin.init({}),
+    AdminRolesPlugin.init({}),
+    QrPaymentPlugin.init({}),
+    BarcodePlugin.init({}),
+    StockMonitoringPlugin.init({
+      globalThreshold: 10,
+      uiTab: 'My Admin UI Tab',
+    }),
   ],
 };

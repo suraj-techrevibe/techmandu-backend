@@ -4152,10 +4152,12 @@
   resolved "https://registry.yarnpkg.com/@pinelab/vendure-plugin-primary-collection/-/vendure-plugin-primary-collection-2.2.0.tgz#e5630cf277b90007406fb2ceabfc2544f66bb310"
   integrity sha512-Vqo2HK0VXv3IX3J5807agDWjYoX2kFX39Yp9e48IDndL5gPRkzVA5hjCXLWwn5XIjiBiB1JagXx9WMjfa3/ZSw==
 
-"@pinelab/vendure-plugin-stock-monitoring@^1.6.0":
-  version "1.6.0"
-  resolved "https://registry.yarnpkg.com/@pinelab/vendure-plugin-stock-monitoring/-/vendure-plugin-stock-monitoring-1.6.0.tgz#6fc737528ab698c3954a3b076c1c41e2a7bba7a6"
-  integrity sha512-ylnhaaANlKvlmFdg7IQVT5iWvI+Yk97Rn0RTb0xRB3xgYRSoe2z7TzZq6HeRz5ysxXPzwNDlmMjkV+zVkxAnGg==
+"@pinelab/vendure-plugin-stock-monitoring@^2.0.2":
+  version "2.0.2"
+  resolved "https://registry.yarnpkg.com/@pinelab/vendure-plugin-stock-monitoring/-/vendure-plugin-stock-monitoring-2.0.2.tgz#db2775b5e1a902786767a8afa1bd83df393df907"
+  integrity sha512-nrxl7YxkEwLIiVAcDZUAoFJ6TuZh9fV6Z1K3rR6xy1EQIPSyU74KMWnivvBbDvUes+r0qbPzmlEiCMrFWQQT7A==
+  dependencies:
+    catch-unknown "^2.0.0"
 
 "@pkgjs/parseargs@^0.11.0":
   version "0.11.0"
@@ -5243,7 +5245,7 @@
 
 "@types/multer@^2.0.0":
   version "2.0.0"
-  resolved "https://registry.yarnpkg.com/@types/multer/-/multer-2.0.0.tgz#db5f82136b619f5ce4d923b00034eb466c13acf4"
+  resolved "https://registry.npmjs.org/@types/multer/-/multer-2.0.0.tgz#db5f82136b619f5ce4d923b00034eb466c13acf4"
   integrity sha512-C3Z9v9Evij2yST3RSBktxP9STm6OdMc5uR1xF1SGr98uv8dUlAL2hqwrZ3GVB3uyMyiegnscEK6PGtYvNrjTjw==
   dependencies:
     "@types/express" "*"
@@ -9483,6 +9485,11 @@ js-yaml@^4.0.0, js-yaml@^4.1.0:
   integrity sha512-wpxZs9NoxZaJESJGIZTyDEaYpl0FKSA+FB9aJiyemKhMwkxQg63h4T1KJgUGHpTqPDNRcmmYLugrRjJlBtWvRA==
   dependencies:
     argparse "^2.0.1"
+
+jsbarcode@^3.12.1:
+  version "3.12.1"
+  resolved "https://registry.yarnpkg.com/jsbarcode/-/jsbarcode-3.12.1.tgz#9ee84826efd8112e017aaf00f72217eae81823b9"
+  integrity sha512-QZQSqIknC2Rr/YOUyOkCBqsoiBAOTYK+7yNN3JsqfoUtJtkazxNw1dmPpxuv7VVvqW13kA3/mKiLq+s/e3o9hQ==
 
 jsbn@1.1.0:
   version "1.1.0"

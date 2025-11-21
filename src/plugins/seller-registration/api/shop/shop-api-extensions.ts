@@ -15,6 +15,15 @@ type SellerRegistration implements Node {
     isVerified: Boolean!
   }
 
+  input CreateSellerRegistrationInput {
+    panNo: String!
+    businessName: String!
+    businessRegistrationNo: String!
+    address: String!
+    ownerName: String!
+    phone: String!
+    email: String!
+  }
 
 input createSellerUserInput {
     password: String!
@@ -28,8 +37,8 @@ input createSellerUserInput {
 
   extend type Mutation {
     
-    createSeller(input: createSellerUserInput!): createSellerResponse
-
+    # createSeller(input: createSellerUserInput!): createSellerResponse
+    createSellerRegistration(input: CreateSellerRegistrationInput!): SellerRegistration!
   }
 `;
 

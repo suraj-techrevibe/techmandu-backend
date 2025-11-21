@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { DeletionResponse, DeletionResult } from '@vendure/common/lib/generated-types';
+import { CurrencyCode, DeletionResponse, DeletionResult, LanguageCode } from '@vendure/common/lib/generated-types';
 import { ID, PaginatedList } from '@vendure/common/lib/shared-types';
 import {
     ListQueryBuilder,
@@ -9,13 +9,28 @@ import {
     TransactionalConnection,
     assertFound,
     patchEntity,
-    Asset, 
+    Asset,
+    PasswordCipher,
+    AdministratorService,
+    EventBus,
+    InternalServerError,
+    NativeAuthenticationMethod,
+    User,
+    RequestContextService,
+    ChannelService,
+    Channel,
+    SellerService,
+    isGraphQlErrorResult,
+    RoleService,
+    ConfigService,
+    Administrator, 
 } from '@vendure/core';
-import { SELLER_REGISTRATION_PLUGIN_OPTIONS } from '../constants';
+import { SELLER_REGISTRATION_PLUGIN_OPTIONS, SellerPermissions } from '../constants';
 import { SellerRegistration } from '../entities/seller-registration.entity';
 import { PluginInitOptions } from '../types';
-import { EventBus } from '@vendure/core';
-import { SellerVerifiedEvent } from '../events/seller-verified.event';
+import { SellerRegistrationVerifiedEvent } from '../events/seller-registration-verified.event';
+import { nanoid } from 'nanoid';
+import { normalizeString } from "@vendure/common/lib/normalize-string";
 
 interface CreateSellerRegistrationInput {
     panNo: string;
@@ -48,7 +63,15 @@ export class SellerRegistrationService {
         private connection: TransactionalConnection,
         private listQueryBuilder: ListQueryBuilder,
         @Inject(SELLER_REGISTRATION_PLUGIN_OPTIONS) private options: PluginInitOptions,
+        private ctxService: RequestContextService,
+        private passwordCipher: PasswordCipher,
         private eventBus: EventBus,
+        private requestContextService: RequestContextService,
+        private channelService: ChannelService,
+        private sellerService: SellerService,
+        private administratorService: AdministratorService,
+        private roleService: RoleService,
+        private configService: ConfigService,
     ) {}
 
     findAll(
@@ -61,7 +84,7 @@ export class SellerRegistrationService {
         
         return this.listQueryBuilder
             .build(SellerRegistration, options, {
-                relations:uniqueRelations,
+                relations: uniqueRelations,
                 ctx,
             })
             .getManyAndCount()
@@ -88,6 +111,55 @@ export class SellerRegistrationService {
         });
     }
 
+   
+    async legacyCreate(
+        ctx: RequestContext,
+        input: any,
+    ) {
+        try {
+            const repo = this.connection.getRepository(ctx, SellerRegistration);
+
+            const normalized: CreateSellerRegistrationInput = {
+                ...input,
+                panNo: input.panNo?.trim(),
+                businessName: input.businessName?.trim(),
+                businessRegistrationNo: input.businessRegistrationNo?.trim(),
+                address: input.address?.trim(),
+                ownerName: input.ownerName?.trim(),
+                phone: input.phone?.trim(),
+                email: input.email?.trim(),
+                isVerified: false,
+            };
+
+            if (!normalized.email || !normalized.businessName || !normalized.panNo) {
+                return new InternalServerError('Missing required fields: email, businessName, panNo');
+            }
+
+            const existingEmail = await repo.findOne({
+                where: { email: normalized.email, isVerified: true },
+            });
+            if (existingEmail) {
+                return new InternalServerError(`${normalized.email} already exists`);
+            }
+
+            const existingBusiness = await repo.findOne({
+                where: { businessName: normalized.businessName, isVerified: true },
+            });
+            if (existingBusiness) {
+                return new InternalServerError(`${normalized.businessName} already exists`);
+            }
+            const entity = repo.create(normalized);
+            const saved = await repo.save(entity);
+            const created = await this.findOne(ctx, saved.id);
+            if (!created) {
+                return new InternalServerError('Could not load the created SellerRegistration');
+            }
+            return created;
+        } catch (err: any) {
+            return new InternalServerError(`Error creating seller registration: ${err?.message ?? String(err)}`);
+        }
+    }
+
     async create(
         ctx: RequestContext,
         input: CreateSellerRegistrationInput,
@@ -95,7 +167,7 @@ export class SellerRegistrationService {
         try {
             const repo = this.connection.getRepository(ctx, SellerRegistration);
             
-            const { panPhoto,documents, ...otherInputs } = input;
+            const { panPhoto, documents, ...otherInputs } = input;
             const normalizedInputs = {
                 panNo: otherInputs.panNo?.trim(),
                 businessName: otherInputs.businessName?.trim(),
@@ -158,17 +230,108 @@ export class SellerRegistrationService {
         const entity = await this.connection.getEntityOrThrow(ctx, SellerRegistration, id);
         
         if (entity.isVerified) {
-            return {
-                message: 'Resending seller creation email',
-                success: true,
-            };
+            try {
+                const tempPassword = nanoid(8);
+                console.log(`Password: ${tempPassword}`)
+                const hashedPw = await this.passwordCipher.hash(tempPassword);
+
+                const adminCtx = await this.ctxService.create({
+                    apiType: "admin",
+                    languageCode: LanguageCode.en,
+                });
+
+                const users = await this.connection.getRepository(adminCtx, User).find({
+                    where: { identifier: entity.email },
+                    relations: ["authenticationMethods"],
+                });
+
+                let user;
+                let found = false;
+
+                for (const userInstance of users) {
+                    if (found) break; 
+                    const admin = await this.administratorService.findOneByUserId(ctx, userInstance.id);
+                    if (admin) {
+                        user = userInstance;
+                        found = true;
+                    }
+                }
+
+                if (!user) {
+                    throw new InternalServerError("Cannot create seller - invalid administrator");
+                }
+
+                const nativeAuthMethod = await user.getNativeAuthenticationMethod();
+                if (!nativeAuthMethod) {
+                    throw new InternalServerError("User does not have native authentication method");
+                }
+
+                await this.connection
+                    .getRepository(adminCtx, NativeAuthenticationMethod)
+                    .update({ id: nativeAuthMethod.id }, { passwordHash: hashedPw });
+
+                const updatedAuth = await this.connection
+                    .getRepository(adminCtx, NativeAuthenticationMethod)
+                    .findOne({
+                        where: { id: nativeAuthMethod.id },
+                        select: ["passwordHash"],
+                    });
+
+                const passwordValid = await this.passwordCipher.check(tempPassword, updatedAuth?.passwordHash || '');
+
+                if (!passwordValid) {
+                    throw new InternalServerError("Password update verification failed");
+                }
+
+                this.eventBus.publish(
+                    new SellerRegistrationVerifiedEvent(
+                        adminCtx,
+                        entity.email,
+                        entity.businessName,
+                        entity.email,
+                        tempPassword,
+                        `${process.env.SERVER_URL}admin`,
+                        entity 
+                    )
+                );
+
+                return {
+                    message: 'Password Changed Successfully - Resending seller creation email',
+                    success: true
+                };
+
+            } catch (error: any) {
+                console.error("Password reset error:", error);
+                return {
+                    message: `Password reset failed: ${error.message}`,
+                    success: false
+                };
+            }
         }
+        
         try {
+           
             entity.isVerified = true;
             await this.connection.getRepository(ctx, SellerRegistration).save(entity);
+            
+         
+            const superAdminCtx = await this.getSuperAdminContext(ctx);
+            const existingAdmin = await this.connection
+                .getRepository(superAdminCtx, Administrator)
+                .findOne({
+                    where: { emailAddress: entity.email },
+                });
 
-            this.eventBus.publish(new SellerVerifiedEvent(ctx, entity));
-
+            if (existingAdmin) {
+                throw new InternalServerError("Cannot create seller - This email address already exists ");
+            }
+            
+           
+            const channel = await this.createSellerChannelRoleAdmin(
+                superAdminCtx,
+                entity
+            );
+            
             return {
                 message: 'Seller verified successfully',
                 success: true,
@@ -179,5 +342,130 @@ export class SellerRegistrationService {
                 success: false,
             };
         }
+    }
+
+    private async createSellerChannelRoleAdmin(
+        ctx: RequestContext,
+        entity: SellerRegistration
+    ) {
+        const defaultChannel = await this.channelService.getDefaultChannel(ctx);
+        const shopCode = normalizeString(entity.businessName, "-");
+        const seller = await this.sellerService.create(ctx, {
+            name: entity.businessName,
+        });
+        let tempToken: string = '';
+        let channelExists = true;
+
+        while (channelExists) {
+            tempToken = nanoid(8);
+            const channel = await this.connection.getRepository(ctx, Channel).findOne({
+                where: { token: tempToken },
+            });
+            channelExists = !!channel;
+        }
+        const channel = await this.channelService.create(ctx, {
+            code: shopCode,
+            sellerId: seller.id,
+            token: tempToken,
+            currencyCode: defaultChannel.defaultCurrencyCode,
+            defaultLanguageCode: defaultChannel.defaultLanguageCode,
+            defaultCurrencyCode: CurrencyCode.NPR,
+            pricesIncludeTax: defaultChannel.pricesIncludeTax,
+            defaultShippingZoneId: defaultChannel.defaultShippingZone.id,
+            defaultTaxZoneId: defaultChannel.defaultTaxZone.id,
+            customFields: {
+               
+                sellerBusinessName: entity.businessName,
+                sellerName: entity.ownerName,
+             
+            },
+        });
+
+        if (isGraphQlErrorResult(channel)) {
+            throw new InternalServerError(channel.message);
+        }
+        const tempPassword = nanoid(8);
+        const parts = entity.ownerName.trim().split(/\s+/);
+
+        let firstName = "";
+        let lastName = "";
+
+        if (parts.length === 1) {
+            firstName = parts[0];
+        } else if (parts.length === 2) {
+            [firstName, lastName] = parts;
+        } else if (parts.length > 2) {
+            firstName = parts[0];
+            lastName = parts[parts.length - 1];
+        }
+        const administrator = await this.administratorService.create(ctx, {
+            firstName,
+            lastName,
+            emailAddress: entity.email,
+            password: tempPassword,
+            roleIds: [],
+        });
+
+        const trialRole = await this.roleService.create(ctx, {
+            code: `Role-${administrator.emailAddress}`,
+            description: `Role for ${channel.code}`,
+            permissions: [...SellerPermissions],
+            channelIds: [],
+        });
+
+        if (!trialRole) {
+            throw new InternalServerError("Error creating role for admin");
+        }
+        await this.administratorService.assignRole(ctx, 1, trialRole.id);
+
+        await this.roleService.assignRoleToChannel(ctx, trialRole.id, channel.id);
+
+        const newAdminCtx = await this.getSuperAdminContext(ctx);
+        await this.administratorService.assignRole(
+            newAdminCtx,
+            administrator.id,
+            trialRole.id
+        );
+        this.eventBus.publish(
+            new SellerRegistrationVerifiedEvent(
+                ctx,
+                entity.email,
+                entity.businessName,
+                entity.email,
+                tempPassword,
+                `${process.env.SERVER_URL}admin`,
+                entity
+            )
+        );
+        return channel;
+    }
+
+    private async getSuperAdminContext(
+        ctx: RequestContext
+    ): Promise<RequestContext> {
+        const { superadminCredentials } = this.configService.authOptions;
+        const superAdminUser = await this.connection
+            .getRepository(ctx, User)
+            .findOne({
+                where: {
+                    identifier: superadminCredentials.identifier,
+                },
+                relations: ["roles", "roles.channels"],
+            });
+        if (!superAdminUser) {
+            throw new InternalServerError("Super admin not found");
+        }
+
+        if (superAdminUser.roles) {
+            for (const role of superAdminUser.roles) {
+                if (!role.channels) {
+                    role.channels = [];
+                }
+            }
+        }
+        return this.requestContextService.create({
+            apiType: "shop",
+            user: superAdminUser,
+        });
     }
 }

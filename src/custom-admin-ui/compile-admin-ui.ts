@@ -11,6 +11,9 @@ import { SellerRegistrationPlugin } from '../plugins/seller-registration/seller-
 import { ProductEnhancementsPlugin } from '../plugins/product-enhancements/product-enhancements.plugin';
 import { NewsletterPlugin } from '../plugins/newsletter/newsletter.plugin';
 import { LoyaltyPointsPlugin } from '../plugins/loyalty-points/loyalty-points.plugin';
+import { AdminRolesPlugin } from '../plugins/admin-roles/admin-roles.plugin';
+import { StockMonitoringPlugin } from '@pinelab/vendure-plugin-stock-monitoring';
+import { BarcodePlugin } from '../plugins/barcode/barcode.plugin';
 
 const ROOT_DIR =
   process.env.APP_ENV === 'dev'
@@ -51,6 +54,9 @@ export function customAdminUi(options: {
         ProductEnhancementsPlugin.ui,
         NewsletterPlugin.ui,
         LoyaltyPointsPlugin.ui,
+        AdminRolesPlugin.ui,
+        StockMonitoringPlugin.ui,
+        BarcodePlugin.ui,
         setBranding({
           // The small logo appears in the top left of the screen
           //smallLogoPath: path.join(__dirname, "images/maipic-ai.png"),
