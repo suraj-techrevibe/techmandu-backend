@@ -19,6 +19,7 @@ import {
   MutationUpdateProductVariantArgs,
   MutationUpdateProductVariantsArgs,
 } from 'src/plugins/codegen/generated-admin-types';
+import { BiddingHistory } from '../../../price-bidding/entities/bidding-history.entity';
 
 @Resolver()
 export class AdminProductResolver {
@@ -75,7 +76,7 @@ export class AdminProductResolver {
     if (ctx.activeUserId === 1) {
       return this.productVariantService.create(ctx, input);
     } else {
-      const locked = input.map(iv => ({ ...iv, enabled: false }));
+      const locked = input.map(iv => ({ ...iv, enabled: false}));
       return this.productVariantService.create(ctx, locked);
     }
   }
@@ -95,7 +96,34 @@ export class AdminProductResolver {
     } else {
       const existing = await this.productVariantService.findOne(ctx, input.id);
       if (existing) {
+        
         (input as any).enabled = (existing as any).enabled;
+        const initialPrice = (existing as any).price;
+        const newPrice = (input as any).price;
+        if (initialPrice !== newPrice) {
+            // Publish Event for price update notification email
+            const existingBidding = await this.connection.getRepository(ctx, BiddingHistory).findOne({
+              where: { variantId: input.id as number },
+            })
+
+            if(!existingBidding){
+              await this.connection.getRepository(ctx, BiddingHistory).save({
+                variantId: input.id as number,
+                initialPrice: initialPrice,
+                finalPrice: newPrice,
+                isVerified: false,
+              })
+            }
+            else{
+              await this.connection.getRepository(ctx, BiddingHistory).update({
+                id: existingBidding.id
+              },{
+                finalPrice: newPrice,
+                isVerified: false,
+              })
+            }
+          
+        } 
       }
       const variants = await this.productVariantService.update(ctx, [input]);
       return variants[0];
@@ -115,8 +143,36 @@ export class AdminProductResolver {
       return this.productVariantService.update(ctx, input);
     } else {
       const lockedInputs = await Promise.all(
-        input.map(async iv => {
+        input.map(async (iv:any) => {
           const existing = await this.productVariantService.findOne(ctx, iv.id);
+          const initialPrice = existing?.price || 0;
+          const newPrice = (iv as any).prices[0].price;
+          console.log(initialPrice,newPrice)
+          if (initialPrice !== newPrice) {
+            console.log(`Variant price changed`)
+            // Publish Event for price update notification email
+            const existingBidding = await this.connection.getRepository(ctx, BiddingHistory).findOne({
+              where: { variantId: iv.id as number },
+            })
+
+            if(!existingBidding){
+              await this.connection.getRepository(ctx, BiddingHistory).save({
+                variantId: iv.id as number,
+                initialPrice: initialPrice,
+                finalPrice: newPrice,
+                isVerified: false,
+              })
+            }
+            else{
+              await this.connection.getRepository(ctx, BiddingHistory).update({
+                id: existingBidding.id
+              },{
+                finalPrice: newPrice,
+                isVerified: false,
+              })
+            }
+          
+        } 
           return existing ? { ...iv, enabled: (existing as any).enabled } : iv;
         }),
       );

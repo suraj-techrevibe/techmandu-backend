@@ -59,7 +59,7 @@ import { QrPaymentPlugin } from './plugins/qr-payment/qr-payment.plugin';
 import { qrPaymentHandler } from './plugins/qr-payment/payment-handler/static-qr-payment.handler';
 import { BarcodePlugin } from './plugins/barcode/barcode.plugin';
 import { StockMonitoringPlugin } from '@pinelab/vendure-plugin-stock-monitoring';
-
+import { PriceBiddingPlugin } from './plugins/price-bidding/price-bidding.plugin';
 
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
@@ -336,5 +336,6 @@ export const config: VendureConfig = {
       globalThreshold: 10,
       uiTab: 'My Admin UI Tab',
     }),
-  ],
+      PriceBiddingPlugin.init({}),
+],
 };
