@@ -69,4 +69,22 @@ export class BarcodeService {
         }
        
     }
+
+    async searchProductVariantBySerialCode(
+        ctx: RequestContext,
+        serialCode: string
+    ){
+        const variant = await this.connection.getRepository(ctx, ProductVariant).findOne({
+            relations: ['product'],
+            where: {
+                customFields: {
+                    variantSerialCode: serialCode
+                }
+            }
+        });
+        if(variant){
+            return variant;
+        }
+        return null;
+    }
 }
