@@ -60,6 +60,7 @@ import { qrPaymentHandler } from './plugins/qr-payment/payment-handler/static-qr
 import { BarcodePlugin } from './plugins/barcode/barcode.plugin';
 import { StockMonitoringPlugin } from '@pinelab/vendure-plugin-stock-monitoring';
 import { PriceBiddingPlugin } from './plugins/price-bidding/price-bidding.plugin';
+import { newBidAmountEmailHandler } from './plugins/price-bidding/email-handler/new-bid-amount.handler';
 
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
@@ -276,7 +277,7 @@ export const config: VendureConfig = {
             },
           },
         }),
-      handlers: [...defaultEmailHandlers, ...emailHandlerExtensions, sellerRegistrationVerifiedEmailHandler],
+      handlers: [...defaultEmailHandlers, ...emailHandlerExtensions, sellerRegistrationVerifiedEmailHandler,newBidAmountEmailHandler],
       templatePath: path.join(__dirname, '../static/email/templates'),
       globalTemplateVars: {
         // The following variables will change depending on your storefront implementation.

@@ -39,11 +39,12 @@ const biddingHistoryAdminApiExtensions = gql`
     isVerified: Boolean
   }
 
-  # extend type Mutation {
+   extend type Mutation {
     # createBiddingHistory(input: CreateBiddingHistoryInput!): BiddingHistory!
     # updateBiddingHistory(input: UpdateBiddingHistoryInput!): BiddingHistory!
     # deleteBiddingHistory(id: ID!): DeletionResponse!
-  # }
+    updateBidding(id:ID!, isAccepted:Boolean!,newProposedPrice:Int): Boolean!
+  }
 `;
 export const adminApiExtensions = gql`
   ${biddingHistoryAdminApiExtensions}

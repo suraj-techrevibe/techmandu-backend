@@ -1,13 +1,14 @@
 import { Component, OnInit } from '@angular/core';
-import { DataService, SharedModule } from '@vendure/admin-ui/core';
+import { DataService, ModalService, SharedModule } from '@vendure/admin-ui/core';
 import gql from 'graphql-tag';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { UpdateBiddingDialogComponent } from './update-bidding-dialog.component';
+
 
 interface BiddingHistoryRow {
   id: string;
   createdAt: string;
-//   updatedAt: string;
   variantId: number;
   initialPrice: number;
   finalPrice: number;
@@ -27,7 +28,10 @@ export class BiddingHistoryListComponent implements OnInit {
   totalPages$!: Observable<number>;
   biddingHistory$!: Observable<BiddingHistoryRow[]>;
 
-  constructor(private dataService: DataService) {}
+  constructor(
+    private dataService: DataService,
+    private modalService: ModalService
+  ) {}
 
   ngOnInit(): void {
     this.biddingHistory$ = this.fetchBiddingHistory();
@@ -46,6 +50,20 @@ export class BiddingHistoryListComponent implements OnInit {
     this.currentPage$.next(1);
     this.biddingHistory$ = this.fetchBiddingHistory();
   }
+
+  openUpdateDialog(item: BiddingHistoryRow) {
+  const modal = this.modalService.fromComponent(UpdateBiddingDialogComponent, {
+    size: 'md',
+    locals: { item },
+  });
+
+  modal.subscribe((result: boolean | undefined) => {
+    if (result) {
+      this.biddingHistory$ = this.fetchBiddingHistory();
+    }
+  });
+}
+
 
   fetchBiddingHistory(): Observable<BiddingHistoryRow[]> {
     const GET_BIDDING_HISTORY = gql`
@@ -72,9 +90,10 @@ export class BiddingHistoryListComponent implements OnInit {
     };
 
     return this.dataService
-      .query<{
-        biddingHistorys: { items: BiddingHistoryRow[]; totalItems: number };
-      }>(GET_BIDDING_HISTORY, vars)
+      .query<{ biddingHistorys: { items: BiddingHistoryRow[]; totalItems: number } }>(
+        GET_BIDDING_HISTORY,
+        vars
+      )
       .mapSingle(({ biddingHistorys }) => {
         this.totalItems$.next(biddingHistorys.totalItems);
         return biddingHistorys.items;

@@ -4,8 +4,11 @@ import { ID, PaginatedList } from '@vendure/common/lib/shared-types';
 import {
     ListQueryBuilder,
     ListQueryOptions,
+    ProductVariant,
+    ProductVariantService,
     RelationPaths,
     RequestContext,
+    RequestContextService,
     TransactionalConnection,
     assertFound,
     patchEntity
@@ -35,7 +38,10 @@ interface UpdateBiddingHistoryInput {
 export class BiddingHistoryService {
     constructor(
         private connection: TransactionalConnection,
-        private listQueryBuilder: ListQueryBuilder, @Inject(PRICE_BIDDING_PLUGIN_OPTIONS) private options: PluginInitOptions
+        private listQueryBuilder: ListQueryBuilder, @Inject(PRICE_BIDDING_PLUGIN_OPTIONS) private options: PluginInitOptions,
+        private productVariantService: ProductVariantService,
+        private requestContextService: RequestContextService,
+        
     ) {}
 
     findAll(
@@ -96,4 +102,55 @@ export class BiddingHistoryService {
             };
         }
     }
+
+    async updateBidding(
+    ctx: RequestContext,
+    id: ID,
+    isAccepted: boolean,
+    newProposedPrice?: number,
+): Promise<boolean> {
+    if (!isAccepted) {
+        const entity = await this.connection.getEntityOrThrow(ctx, BiddingHistory, id);
+        const priceToSet = newProposedPrice ?? entity.initialPrice * 100;
+
+        console.log(priceToSet);
+
+        const variantInstance = await this.connection
+            .getRepository(ctx, ProductVariant)
+            .findOne({
+                relations: ['channels'],
+                where: {
+                    id: entity.variantId as number,
+                },
+            });
+
+        if (!variantInstance) {
+            throw new Error(`ProductVariant ${entity.variantId} not found`);
+        }
+
+        let newCtx:RequestContext[] = []
+        for (const channel of variantInstance.channels) {
+            const ctx= await this.requestContextService.create({
+                apiType: 'admin',
+                channelOrToken: channel.token,
+            })
+            newCtx.push(ctx)
+        }
+
+        newCtx.forEach(async(ctx)=>{
+        await this.productVariantService.update(ctx,[{
+           id: entity.variantId as ID,
+           prices:[{
+            currencyCode:variantInstance.currencyCode,
+            price: priceToSet
+           }]
+        }])
+        })
+    }
+    await this.connection.getRepository(ctx,BiddingHistory).delete({
+        id: id
+    })
+    return true;
+}
+
 }

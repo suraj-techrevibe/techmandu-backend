@@ -55,6 +55,17 @@ export class BiddingHistoryAdminResolver {
         return this.biddingHistoryService.findAll(ctx, args.options || undefined, relations);
     }
 
+    @Mutation()
+    @Transaction()
+    @Allow(Permission.SuperAdmin)
+    async updateBidding(
+        @Ctx() ctx: RequestContext,
+        @Args() args: { id: ID; isAccepted: boolean; newProposedPrice?: number },
+    ): Promise<boolean> {
+        return this.biddingHistoryService.updateBidding(ctx, args.id, args.isAccepted, args.newProposedPrice);
+    }
+
+
     // @Mutation()
     // @Transaction()
     // @Allow(Permission.SuperAdmin)

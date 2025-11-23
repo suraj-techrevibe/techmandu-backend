@@ -1,4 +1,4 @@
-import { LanguageCode, PluginCommonModule, Type, VendurePlugin } from '@vendure/core';
+import { EventBus, LanguageCode, PluginCommonModule, ProductVariantEvent, TransactionalConnection, Type, VendurePlugin } from '@vendure/core';
 import { AdminUiExtension } from '@vendure/ui-devkit/compiler';
 import * as path from 'path';
 
@@ -8,6 +8,8 @@ import { PRICE_BIDDING_PLUGIN_OPTIONS } from './constants';
 import { BiddingHistory } from './entities/bidding-history.entity';
 import { BiddingHistoryService } from './services/bidding-history.service';
 import { PluginInitOptions } from './types';
+import { OnApplicationBootstrap } from '@nestjs/common';
+import { filter } from 'rxjs/operators';
 declare module '@vendure/core/dist/entity/custom-entity-fields' {
 
     interface CustomGlobalSettingsFields {
@@ -41,12 +43,40 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
         resolvers: [BiddingHistoryAdminResolver]
     },
 })
-export class PriceBiddingPlugin {
-    static options: PluginInitOptions;
+export class PriceBiddingPlugin implements OnApplicationBootstrap {
+  static options: PluginInitOptions;
+    
+  constructor(
+    private eventBus: EventBus,
+    private connection: TransactionalConnection,
+) {}
 
     static init(options: PluginInitOptions): Type<PriceBiddingPlugin> {
         this.options = options;
         return PriceBiddingPlugin;
+    }
+
+    onApplicationBootstrap() {
+    // this.eventBus
+    //   .ofType(ProductVariantEvent)
+    //   .pipe(
+    //     filter(event => event.type === "created" ),
+    //   )
+    //   .subscribe(async (event) => {
+    //     console.log("Product Variant Create Event")
+    //     event.entity.map(async(entity)=>{
+
+    //         await this.connection.getRepository(event.ctx, BiddingHistory).save({
+    //             variantId: entity.id as number,
+    //             initialPrice: 0,
+    //             finalPrice: entity.price,
+    //             isVerified: false,
+    //           })
+    //     })
+         
+
+    // });
+
     }
 
     static ui: AdminUiExtension = {

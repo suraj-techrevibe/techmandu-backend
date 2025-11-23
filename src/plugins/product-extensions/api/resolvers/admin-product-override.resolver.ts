@@ -11,6 +11,9 @@ import {
   ProductService,
   ProductVariantService,
   Transaction,
+  EventBus,
+  GlobalSettings,
+  GlobalSettingsService,
 } from '@vendure/core';
 import {
   MutationCreateProductArgs,
@@ -20,6 +23,7 @@ import {
   MutationUpdateProductVariantsArgs,
 } from 'src/plugins/codegen/generated-admin-types';
 import { BiddingHistory } from '../../../price-bidding/entities/bidding-history.entity';
+import { NewBidAmountEvent } from '../../../price-bidding/price-update-event/price-update-event';
 
 @Resolver()
 export class AdminProductResolver {
@@ -27,6 +31,8 @@ export class AdminProductResolver {
     private connection: TransactionalConnection,
     private productService: ProductService,
     private productVariantService: ProductVariantService,
+    private eventBus: EventBus,
+    private globalSettingsService: GlobalSettingsService
   ) {}
 
   @Transaction()
@@ -76,7 +82,7 @@ export class AdminProductResolver {
     if (ctx.activeUserId === 1) {
       return this.productVariantService.create(ctx, input);
     } else {
-      const locked = input.map(iv => ({ ...iv, enabled: false}));
+      const locked = input.map(iv => ({ ...iv, enabled: false,price:0}));
       return this.productVariantService.create(ctx, locked);
     }
   }
@@ -105,7 +111,7 @@ export class AdminProductResolver {
             const existingBidding = await this.connection.getRepository(ctx, BiddingHistory).findOne({
               where: { variantId: input.id as number },
             })
-
+            this.eventBus.publish(new NewBidAmountEvent(ctx,"rohan7poudel@gmail.com",newPrice,input.id as number,existing.name,"SellerName","BusinessName",ctx.channelId as number))
             if(!existingBidding){
               await this.connection.getRepository(ctx, BiddingHistory).save({
                 variantId: input.id as number,
@@ -138,23 +144,33 @@ export class AdminProductResolver {
     @Args() args: MutationUpdateProductVariantsArgs,
   ): Promise<Array<Translated<ProductVariant>>> {
     const { input } = args;
-
     if (ctx.activeUserId === 1) {
       return this.productVariantService.update(ctx, input);
     } else {
       const lockedInputs = await Promise.all(
         input.map(async (iv:any) => {
-          const existing = await this.productVariantService.findOne(ctx, iv.id);
+          const existing:any = await this.connection.getRepository(ctx,ProductVariant).findOne({
+              relations:["product"],
+              where:{
+                id: iv.id as number
+              }
+            })
           const initialPrice = existing?.price || 0;
           const newPrice = (iv as any).prices[0].price;
-          console.log(initialPrice,newPrice)
           if (initialPrice !== newPrice) {
             console.log(`Variant price changed`)
             // Publish Event for price update notification email
+            const globalSettingsConfig= await this.globalSettingsService.getSettings(ctx)
+
+            const bidListnerEmail=globalSettingsConfig.customFields.biddingNotificationEmail
+            const variantName=iv.translations[0].name
+            const sellerName=existing.product.customFields.sellerName || "SellerName"
+            const businessName=existing.product.customFields.sellerBusinessName || "BusinessName"
+            await this.eventBus.publish(new NewBidAmountEvent(ctx,bidListnerEmail,(newPrice/100),iv.id as number,variantName,sellerName,businessName,ctx.channelId as number))
             const existingBidding = await this.connection.getRepository(ctx, BiddingHistory).findOne({
               where: { variantId: iv.id as number },
             })
-
+            
             if(!existingBidding){
               await this.connection.getRepository(ctx, BiddingHistory).save({
                 variantId: iv.id as number,
@@ -173,9 +189,18 @@ export class AdminProductResolver {
             }
           
         } 
-          return existing ? { ...iv, enabled: (existing as any).enabled } : iv;
+        // Also just keep the price lock
+          const prices_:any= []
+          iv.prices.forEach((priceObj:any)=>{
+            prices_.push({
+              ...priceObj,
+              price:initialPrice
+            })
+          })
+          return existing ? { ...iv, enabled: (existing as any).enabled,prices: prices_ } : iv;
         }),
       );
+      console.log(lockedInputs[0].prices);
       return this.productVariantService.update(ctx, lockedInputs);
     }
   }
