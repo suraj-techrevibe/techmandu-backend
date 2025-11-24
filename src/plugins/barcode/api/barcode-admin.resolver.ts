@@ -18,4 +18,11 @@ export class BarcodeAdminResolver {
         const result = await this.barcodeService.posOrder(ctx, serialCode, requestToken);
         return result
     }
+    @Query()
+    async searchProductVariantBySerialCode(
+        @Ctx() ctx: RequestContext,
+        @Args('serialCode') serialCode: string
+    ): Promise<{ id: ID; name: string } | null> {
+        return this.barcodeService.searchProductVariantBySerialCode(ctx, serialCode);
+    }
 }

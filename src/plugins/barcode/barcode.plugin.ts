@@ -24,6 +24,7 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
             name: 'variantSerialCode',
             type: 'string',
             nullable: true,
+            unique:true,
             label: [{ languageCode: LanguageCode.en, value: 'Variant Serial Code' }],
             ui:{
                 component: 'variant-serial-code-control'

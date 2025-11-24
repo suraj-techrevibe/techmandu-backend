@@ -10,6 +10,9 @@ const barcodeAdminApiExtensions = gql`
     success: Boolean!
     message: String!
   }
+  extend type Query {
+    searchProductVariantBySerialCode(serialCode: String!): ProductVariant
+  }
   extend type Mutation {
     posOrder(input: PosOrderInput): posOrderResponse!
   }
