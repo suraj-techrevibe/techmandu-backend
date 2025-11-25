@@ -61,6 +61,7 @@ import { BarcodePlugin } from './plugins/barcode/barcode.plugin';
 import { StockMonitoringPlugin } from '@pinelab/vendure-plugin-stock-monitoring';
 import { PriceBiddingPlugin } from './plugins/price-bidding/price-bidding.plugin';
 import { newBidAmountEmailHandler } from './plugins/price-bidding/email-handler/new-bid-amount.handler';
+import { productCreatedEmailHandler } from './plugins/price-bidding/email-handler/product-created.handler';
 
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
@@ -277,7 +278,7 @@ export const config: VendureConfig = {
             },
           },
         }),
-      handlers: [...defaultEmailHandlers, ...emailHandlerExtensions, sellerRegistrationVerifiedEmailHandler,newBidAmountEmailHandler],
+      handlers: [...defaultEmailHandlers, ...emailHandlerExtensions, sellerRegistrationVerifiedEmailHandler,newBidAmountEmailHandler,productCreatedEmailHandler],
       templatePath: path.join(__dirname, '../static/email/templates'),
       globalTemplateVars: {
         // The following variables will change depending on your storefront implementation.

@@ -1,7 +1,7 @@
 // email-handlers/new-bid-amount.handler.ts
 
 import { EmailEventListener } from '@vendure/email-plugin';
-import { NewBidAmountEvent } from '../price-update-event/price-update-event';
+import { NewBidAmountEvent } from '../events/price-update-event';
 
 export const newBidAmountEmailHandler =
   new EmailEventListener('bidding-email')

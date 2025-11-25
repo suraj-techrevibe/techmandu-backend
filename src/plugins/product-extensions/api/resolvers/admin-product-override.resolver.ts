@@ -23,7 +23,7 @@ import {
   MutationUpdateProductVariantsArgs,
 } from 'src/plugins/codegen/generated-admin-types';
 import { BiddingHistory } from '../../../price-bidding/entities/bidding-history.entity';
-import { NewBidAmountEvent } from '../../../price-bidding/price-update-event/price-update-event';
+import { NewBidAmountEvent } from '../../../price-bidding/events/price-update-event';
 
 @Resolver()
 export class AdminProductResolver {
@@ -162,7 +162,7 @@ export class AdminProductResolver {
             // Publish Event for price update notification email
             const globalSettingsConfig= await this.globalSettingsService.getSettings(ctx)
 
-            const bidListnerEmail=globalSettingsConfig.customFields.biddingNotificationEmail
+            const bidListnerEmail=globalSettingsConfig.customFields.productNotificationEmail
             const variantName=iv.translations[0].name
             const sellerName=existing.product.customFields.sellerName || "SellerName"
             const businessName=existing.product.customFields.sellerBusinessName || "BusinessName"

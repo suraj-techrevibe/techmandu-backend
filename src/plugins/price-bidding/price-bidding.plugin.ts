@@ -1,4 +1,4 @@
-import { EventBus, LanguageCode, PluginCommonModule, ProductVariantEvent, TransactionalConnection, Type, VendurePlugin } from '@vendure/core';
+import { EventBus, GlobalSettingsService, LanguageCode, PluginCommonModule, ProductVariant, ProductVariantEvent, TransactionalConnection, Type, VendurePlugin } from '@vendure/core';
 import { AdminUiExtension } from '@vendure/ui-devkit/compiler';
 import * as path from 'path';
 
@@ -10,11 +10,11 @@ import { BiddingHistoryService } from './services/bidding-history.service';
 import { PluginInitOptions } from './types';
 import { OnApplicationBootstrap } from '@nestjs/common';
 import { filter } from 'rxjs/operators';
+import { ProductCreatedEvent } from './events/product-created-event';
 declare module '@vendure/core/dist/entity/custom-entity-fields' {
 
     interface CustomGlobalSettingsFields {
-
-        biddingNotificationEmail: string;
+        productNotificationEmail: string;
     }
 }
 
@@ -24,7 +24,7 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
     providers: [{ provide: PRICE_BIDDING_PLUGIN_OPTIONS, useFactory: () => PriceBiddingPlugin.options }, BiddingHistoryService],
     configuration: config => {
         config.customFields.GlobalSettings.push({
-            name: 'biddingNotificationEmail',
+            name: 'productNotificationEmail',
             type: 'string',
             label: [{ languageCode: LanguageCode.en, value: 'Bidding Notification Email' }],
             description: [
@@ -49,6 +49,7 @@ export class PriceBiddingPlugin implements OnApplicationBootstrap {
   constructor(
     private eventBus: EventBus,
     private connection: TransactionalConnection,
+    private globalSettingsService: GlobalSettingsService
 ) {}
 
     static init(options: PluginInitOptions): Type<PriceBiddingPlugin> {
@@ -57,25 +58,41 @@ export class PriceBiddingPlugin implements OnApplicationBootstrap {
     }
 
     onApplicationBootstrap() {
-    // this.eventBus
-    //   .ofType(ProductVariantEvent)
-    //   .pipe(
-    //     filter(event => event.type === "created" ),
-    //   )
-    //   .subscribe(async (event) => {
-    //     console.log("Product Variant Create Event")
-    //     event.entity.map(async(entity)=>{
-
-    //         await this.connection.getRepository(event.ctx, BiddingHistory).save({
-    //             variantId: entity.id as number,
-    //             initialPrice: 0,
-    //             finalPrice: entity.price,
-    //             isVerified: false,
-    //           })
-    //     })
+    this.eventBus
+      .ofType(ProductVariantEvent)
+      .pipe(
+        filter(event => event.type === "created" ),
+      )
+      .subscribe(async (event) => {
+        console.log("Product Variant Create Event")
+        event.entity.map(async(entity)=>{
+            const variant= await this.connection.getRepository(event.ctx,ProductVariant).findOne({
+                where:{id:entity.id},
+                relations:['channels']
+            })
+           const sellerChannel = variant?.channels.find(channel => channel.id !== 1);   
+            if(sellerChannel){
+            const globalSettingsConfig = await this.globalSettingsService.getSettings(event.ctx);
+            const adminEmail = globalSettingsConfig.customFields.productNotificationEmail
+            await this.eventBus.publish(new ProductCreatedEvent(
+                event.ctx,
+                entity.id as string,
+                entity.productId as string,
+                entity.name,
+                entity.sku,
+                sellerChannel?.customFields.sellerName || "SellerName",
+                sellerChannel?.customFields.sellerBusinessName || "BusinessName",
+                adminEmail
+            ));
+            }
+            else{
+                console.log("Skipping email for default channel product variant creation")
+            }
+            
+        })
          
 
-    // });
+    });
 
     }
 
