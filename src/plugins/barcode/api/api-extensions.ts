@@ -6,6 +6,10 @@ const barcodeAdminApiExtensions = gql`
     serialCode: String!
     requestToken: String!
   }
+  extend input AddItemToDraftOrderInput {
+  serialCode: [String]
+ }
+  
   type posOrderResponse {
     success: Boolean!
     message: String!

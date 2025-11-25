@@ -1,5 +1,3 @@
-// src/plugins/your-plugin/ui/components/scan-product.dialog.ts
-
 import { Component } from '@angular/core';
 import {
     DataService,
@@ -24,15 +22,21 @@ const SEARCH_PRODUCT_BY_SERIAL = gql`
     }
 `;
 
+// mutation now accepts serialCode array
 const ADD_ITEM_TO_DRAFT_ORDER = gql`
     mutation AddItemToDraftOrder(
         $orderId: ID!
         $productVariantId: ID!
         $quantity: Int!
+        $serialCode: [String!]!
     ) {
         addItemToDraftOrder(
             orderId: $orderId
-            input: { productVariantId: $productVariantId, quantity: $quantity }
+            input: {
+                productVariantId: $productVariantId
+                quantity: $quantity
+                serialCode: $serialCode
+            }
         ) {
             __typename
             ... on Order {
@@ -76,9 +80,10 @@ interface AddItemToDraftOrderResponse {
     addItemToDraftOrder: AddItemResult;
 }
 
+/** Each scan row = 1 variant + the serial code that matched */
 interface PendingItem {
     variant: VariantSummary;
-    quantity: number;
+    serialCode: string;
 }
 
 @Component({
@@ -156,9 +161,10 @@ interface PendingItem {
                     <div>Image</div>
                     <div>Product name</div>
                     <div>SKU</div>
-                    <div>Quantity</div>
+                    <div>Serial code</div>
                     <div>Stock</div>
-                    <div class="sp-cell-right">Remove</div>
+                    <!-- empty header, just for alignment -->
+                    <div class="sp-actions-header"></div>
                 </div>
 
                 <div
@@ -181,13 +187,9 @@ interface PendingItem {
                         {{ item.variant.sku }}
                     </div>
 
-                    <div class="sp-qty-cell">
-                        <input
-                            type="number"
-                            min="1"
-                            class="form-control form-control-sm sp-qty-input"
-                            [(ngModel)]="item.quantity"
-                        />
+                    <!-- Serial code column -->
+                    <div class="sp-serial-cell">
+                        {{ item.serialCode }}
                     </div>
 
                     <div class="sp-stock-cell">
@@ -209,13 +211,14 @@ interface PendingItem {
                         </span>
                     </div>
 
-                    <div class="sp-cell-right">
+                    <div class="sp-cell-right sp-actions-cell">
                         <button
                             type="button"
-                            class="btn btn-link sp-remove-btn"
+                            class="btn btn-icon sp-remove-btn"
                             (click)="removeItem(i)"
+                            title="Remove"
                         >
-                            Remove
+                            <clr-icon shape="trash"></clr-icon>
                         </button>
                     </div>
                 </div>
@@ -320,7 +323,8 @@ interface PendingItem {
 
         .sp-row {
             display: grid;
-            grid-template-columns: 72px 2fr 1.2fr 110px 120px 80px;
+            /* last column wider so the icon doesn't get clipped */
+            grid-template-columns: 72px 2fr 1.2fr 1.4fr 110px 90px;
             align-items: center;
             padding: 0.6rem 0.9rem;
             column-gap: 0.75rem;
@@ -355,15 +359,6 @@ interface PendingItem {
             color: #374151;
         }
 
-        .sp-qty-cell {
-            display: flex;
-            align-items: center;
-        }
-
-        .sp-qty-input {
-            max-width: 80px;
-        }
-
         .sp-stock-cell .badge {
             font-size: 0.75rem;
             padding: 0.25rem 0.5rem;
@@ -373,9 +368,28 @@ interface PendingItem {
             text-align: right;
         }
 
-        .sp-remove-btn {
-            padding: 0;
-            font-size: 0.85rem;
+        .sp-actions-header {
+            text-align: center;
+        }
+
+        .sp-actions-cell {
+            text-align: center;
+        }
+
+        .sp-remove-btn.btn-icon {
+            padding: 0.15rem;
+            border-radius: 999px;
+            border: 1px solid transparent;
+        }
+
+        .sp-remove-btn.btn-icon clr-icon {
+            width: 16px;
+            height: 16px;
+        }
+
+        .sp-remove-btn.btn-icon:hover {
+            border-color: #fecaca;
+            background: #fef2f2;
         }
 
         .sp-footer {
@@ -387,7 +401,7 @@ interface PendingItem {
 
         @media (max-width: 900px) {
             .sp-row {
-                grid-template-columns: 60px 1.7fr 1fr 90px 110px 70px;
+                grid-template-columns: 60px 1.7fr 1fr 1.2fr 100px 80px;
             }
         }
     `],
@@ -424,8 +438,24 @@ export class ScanProductDialogComponent implements Dialog {
 
     onBarcodeScanned(code: string) {
         this.scanning = false;
-        this.serialCode = code;
-        this.searchProduct(code);
+        const normalized = code.trim();
+        if (!normalized) {
+            return;
+        }
+
+        // block duplicate serial codes
+        const exists = this.items.some(
+            i => i.serialCode.toLowerCase() === normalized.toLowerCase(),
+        );
+        if (exists) {
+            this.errorMessage = 'This serial code has already been added.';
+            this.notificationService.error(this.errorMessage);
+            this.debugSerialCode = normalized; // keep it visible if it was manual
+            return;
+        }
+
+        this.serialCode = normalized;
+        this.searchProduct(normalized);
     }
 
     manualSearch() {
@@ -450,7 +480,8 @@ export class ScanProductDialogComponent implements Dialog {
                         this.errorMessage = 'No product found for this barcode.';
                         return;
                     }
-                    this.addOrIncrementItem(searchProductVariantBySerialCode);
+                    // add a row for THIS serial code
+                    this.addScanRow(searchProductVariantBySerialCode, code);
                     this.debugSerialCode = '';
                 },
                 error: err => {
@@ -461,20 +492,16 @@ export class ScanProductDialogComponent implements Dialog {
             });
     }
 
-    private addOrIncrementItem(variant: VariantSummary) {
-        const existing = this.items.find(i => i.variant.id === variant.id);
-        if (existing) {
-            existing.quantity += 1;
-            this.items = [...this.items];
-        } else {
-            this.items = [...this.items, { variant, quantity: 1 }];
-        }
+    /** Each scan is its own row, even for the same variant */
+    private addScanRow(variant: VariantSummary, serialCode: string) {
+        this.items = [...this.items, { variant, serialCode }];
     }
 
     removeItem(index: number) {
         this.items = this.items.filter((_, i) => i !== index);
     }
 
+    // group by productVariant and send serialCode[] + quantity
     async addAllToOrder() {
         if (!this.items.length) return;
 
@@ -482,17 +509,42 @@ export class ScanProductDialogComponent implements Dialog {
         this.errorMessage = null;
 
         try {
+            // Group items by variant.id
+            const groupedByVariant = new Map<
+                string,
+                { variant: VariantSummary; serialCodes: string[] }
+            >();
+
             for (const item of this.items) {
-                const quantity = Math.max(1, Number(item.quantity) || 1);
+                const existing = groupedByVariant.get(item.variant.id);
+                if (existing) {
+                    existing.serialCodes.push(item.serialCode);
+                } else {
+                    groupedByVariant.set(item.variant.id, {
+                        variant: item.variant,
+                        serialCodes: [item.serialCode],
+                    });
+                }
+            }
+
+            // One mutation per variant
+            for (const [variantId, group] of groupedByVariant.entries()) {
+                const quantity = group.serialCodes.length;
 
                 const { addItemToDraftOrder } = await lastValueFrom(
                     this.dataService.mutate<
                         AddItemToDraftOrderResponse,
-                        { orderId: string; productVariantId: string; quantity: number }
+                        {
+                            orderId: string;
+                            productVariantId: string;
+                            quantity: number;
+                            serialCode: string[];
+                        }
                     >(ADD_ITEM_TO_DRAFT_ORDER, {
                         orderId: this.orderId,
-                        productVariantId: item.variant.id,
+                        productVariantId: variantId,
                         quantity,
+                        serialCode: group.serialCodes,
                     }),
                 );
 
