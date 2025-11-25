@@ -22,7 +22,7 @@ const SEARCH_PRODUCT_BY_SERIAL = gql`
     }
 `;
 
-// 🔹 CHANGED: mutation now accepts serialCode array
+// mutation now accepts serialCode array
 const ADD_ITEM_TO_DRAFT_ORDER = gql`
     mutation AddItemToDraftOrder(
         $orderId: ID!
@@ -163,7 +163,8 @@ interface PendingItem {
                     <div>SKU</div>
                     <div>Serial code</div>
                     <div>Stock</div>
-                    <div class="sp-cell-right">Remove</div>
+                    <!-- empty header, just for alignment -->
+                    <div class="sp-actions-header"></div>
                 </div>
 
                 <div
@@ -210,13 +211,14 @@ interface PendingItem {
                         </span>
                     </div>
 
-                    <div class="sp-cell-right">
+                    <div class="sp-cell-right sp-actions-cell">
                         <button
                             type="button"
-                            class="btn btn-link sp-remove-btn"
+                            class="btn btn-icon sp-remove-btn"
                             (click)="removeItem(i)"
+                            title="Remove"
                         >
-                            Remove
+                            <clr-icon shape="trash"></clr-icon>
                         </button>
                     </div>
                 </div>
@@ -321,7 +323,8 @@ interface PendingItem {
 
         .sp-row {
             display: grid;
-            grid-template-columns: 72px 2fr 1.2fr 1.4fr 120px 80px;
+            /* last column wider so the icon doesn't get clipped */
+            grid-template-columns: 72px 2fr 1.2fr 1.4fr 110px 90px;
             align-items: center;
             padding: 0.6rem 0.9rem;
             column-gap: 0.75rem;
@@ -365,9 +368,28 @@ interface PendingItem {
             text-align: right;
         }
 
-        .sp-remove-btn {
-            padding: 0;
-            font-size: 0.85rem;
+        .sp-actions-header {
+            text-align: center;
+        }
+
+        .sp-actions-cell {
+            text-align: center;
+        }
+
+        .sp-remove-btn.btn-icon {
+            padding: 0.15rem;
+            border-radius: 999px;
+            border: 1px solid transparent;
+        }
+
+        .sp-remove-btn.btn-icon clr-icon {
+            width: 16px;
+            height: 16px;
+        }
+
+        .sp-remove-btn.btn-icon:hover {
+            border-color: #fecaca;
+            background: #fef2f2;
         }
 
         .sp-footer {
@@ -379,7 +401,7 @@ interface PendingItem {
 
         @media (max-width: 900px) {
             .sp-row {
-                grid-template-columns: 60px 1.7fr 1fr 1.2fr 110px 70px;
+                grid-template-columns: 60px 1.7fr 1fr 1.2fr 100px 80px;
             }
         }
     `],
@@ -416,8 +438,24 @@ export class ScanProductDialogComponent implements Dialog {
 
     onBarcodeScanned(code: string) {
         this.scanning = false;
-        this.serialCode = code;
-        this.searchProduct(code);
+        const normalized = code.trim();
+        if (!normalized) {
+            return;
+        }
+
+        // block duplicate serial codes
+        const exists = this.items.some(
+            i => i.serialCode.toLowerCase() === normalized.toLowerCase(),
+        );
+        if (exists) {
+            this.errorMessage = 'This serial code has already been added.';
+            this.notificationService.error(this.errorMessage);
+            this.debugSerialCode = normalized; // keep it visible if it was manual
+            return;
+        }
+
+        this.serialCode = normalized;
+        this.searchProduct(normalized);
     }
 
     manualSearch() {
@@ -463,7 +501,7 @@ export class ScanProductDialogComponent implements Dialog {
         this.items = this.items.filter((_, i) => i !== index);
     }
 
-    // 🔹 CHANGED: group by productVariant and send serialCode[] + quantity
+    // group by productVariant and send serialCode[] + quantity
     async addAllToOrder() {
         if (!this.items.length) return;
 

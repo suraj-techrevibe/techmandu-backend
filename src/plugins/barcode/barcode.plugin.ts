@@ -34,7 +34,7 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
             type: 'string',
             list: true,
             nullable: true,
-            unique:true,
+            unique:false,
             label: [{ languageCode: LanguageCode.en, value: 'Variant Serial Code' }],
             ui:{
                 // component: 'variant-serial-code-control'
@@ -79,8 +79,11 @@ export class BarcodePlugin implements OnApplicationBootstrap {
       .subscribe((event) => {
         // If lines contains variants with serial codes, remove them from the product variant custom fields
         event.order.lines.forEach(async line => {
+            console.log('Order Line:', line.id);
+
             const serialCodes: string[] = line.customFields?.serialCodes ?? [];
             if (serialCodes.length > 0) {
+                console.log(serialCodes)
                 const productVariant = line.productVariant;
                 const updatedVariantSerialCodes:any = productVariant.customFields?.variantSerialCode ?? [];
                 const newVariantSerialCodes = updatedVariantSerialCodes.filter((code:any) => !serialCodes.includes(code));
@@ -92,7 +95,7 @@ export class BarcodePlugin implements OnApplicationBootstrap {
                 }])
 
             }
-    });
+        });
         });
     }
 
