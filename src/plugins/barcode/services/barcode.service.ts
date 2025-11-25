@@ -15,6 +15,7 @@ import {
 import { BARCODE_PLUGIN_OPTIONS } from '../constants';
 import { PluginInitOptions } from '../types';
 import { error } from 'console';
+import { ArrayContains } from "typeorm"
 
 @Injectable()
 export class BarcodeService {
@@ -74,14 +75,15 @@ export class BarcodeService {
         ctx: RequestContext,
         serialCode: string
     ){
-        const variant = await this.connection.getRepository(ctx, ProductVariant).findOne({
-            relations: ['product'],
-            where: {
-                customFields: {
-                    variantSerialCode: serialCode
-                }
-            }
-        });
+        const variant = await this.connection
+    .getRepository(ctx, ProductVariant)
+    .createQueryBuilder('variant')
+    .leftJoinAndSelect('variant.product', 'product')
+    .where(`(variant.customFields.variantSerialCode)::jsonb @> :code`, {
+        code: JSON.stringify([serialCode]),
+    })
+    .getOne();
+
         if(variant){
             return variant;
         }
