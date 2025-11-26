@@ -84,7 +84,7 @@ export class SellerRegistrationService {
         
         return this.listQueryBuilder
             .build(SellerRegistration, options, {
-                relations:uniqueRelations,
+                relations: uniqueRelations,
                 ctx,
             })
             .getManyAndCount()
@@ -111,54 +111,54 @@ export class SellerRegistrationService {
         });
     }
 
+   
+    async legacyCreate(
+        ctx: RequestContext,
+        input: any,
+    ) {
+        try {
+            const repo = this.connection.getRepository(ctx, SellerRegistration);
 
-async legacyCreate(
-  ctx: RequestContext,
-  input: any,
-) {
-  try {
-    const repo = this.connection.getRepository(ctx, SellerRegistration);
+            const normalized: CreateSellerRegistrationInput = {
+                ...input,
+                panNo: input.panNo?.trim(),
+                businessName: input.businessName?.trim(),
+                businessRegistrationNo: input.businessRegistrationNo?.trim(),
+                address: input.address?.trim(),
+                ownerName: input.ownerName?.trim(),
+                phone: input.phone?.trim(),
+                email: input.email?.trim(),
+                isVerified: false,
+            };
 
-    const normalized: CreateSellerRegistrationInput = {
-      ...input,
-      panNo: input.panNo?.trim(),
-      businessName: input.businessName?.trim(),
-      businessRegistrationNo: input.businessRegistrationNo?.trim(),
-      address: input.address?.trim(),
-      ownerName: input.ownerName?.trim(),
-      phone: input.phone?.trim(),
-      email: input.email?.trim(),
-      isVerified: false,
-    };
+            if (!normalized.email || !normalized.businessName || !normalized.panNo) {
+                return new InternalServerError('Missing required fields: email, businessName, panNo');
+            }
 
-    if (!normalized.email || !normalized.businessName || !normalized.panNo) {
-      return new InternalServerError('Missing required fields: email, businessName, panNo');
+            const existingEmail = await repo.findOne({
+                where: { email: normalized.email, isVerified: true },
+            });
+            if (existingEmail) {
+                return new InternalServerError(`${normalized.email} already exists`);
+            }
+
+            const existingBusiness = await repo.findOne({
+                where: { businessName: normalized.businessName, isVerified: true },
+            });
+            if (existingBusiness) {
+                return new InternalServerError(`${normalized.businessName} already exists`);
+            }
+            const entity = repo.create(normalized);
+            const saved = await repo.save(entity);
+            const created = await this.findOne(ctx, saved.id);
+            if (!created) {
+                return new InternalServerError('Could not load the created SellerRegistration');
+            }
+            return created;
+        } catch (err: any) {
+            return new InternalServerError(`Error creating seller registration: ${err?.message ?? String(err)}`);
+        }
     }
-
-    const existingEmail = await repo.findOne({
-      where: { email: normalized.email, isVerified: true },
-    });
-    if (existingEmail) {
-      return new InternalServerError(`${normalized.email} already exists`);
-    }
-
-    const existingBusiness = await repo.findOne({
-      where: { businessName: normalized.businessName, isVerified: true },
-    });
-    if (existingBusiness) {
-      return new InternalServerError(`${normalized.businessName} already exists`);
-    }
-    const entity = repo.create(normalized);
-    const saved = await repo.save(entity);
-    const created = await this.findOne(ctx, saved.id);
-    if (!created) {
-      return new InternalServerError('Could not load the created SellerRegistration');
-    }
-    return created;
-  } catch (err: any) {
-    return new InternalServerError(`Error creating seller registration: ${err?.message ?? String(err)}`);
-  }
-}
 
     async create(
         ctx: RequestContext,
@@ -167,7 +167,7 @@ async legacyCreate(
         try {
             const repo = this.connection.getRepository(ctx, SellerRegistration);
             
-            const { panPhoto,documents, ...otherInputs } = input;
+            const { panPhoto, documents, ...otherInputs } = input;
             const normalizedInputs = {
                 panNo: otherInputs.panNo?.trim(),
                 businessName: otherInputs.businessName?.trim(),
@@ -228,6 +228,7 @@ async legacyCreate(
 
     async verify(ctx: RequestContext, id: ID): Promise<{ message: string; success: boolean }> {
         const entity = await this.connection.getEntityOrThrow(ctx, SellerRegistration, id);
+        
         if (entity.isVerified) {
             try {
                 const tempPassword = nanoid(8);
@@ -240,9 +241,7 @@ async legacyCreate(
                 });
 
                 const users = await this.connection.getRepository(adminCtx, User).find({
-                    where: {
-                        identifier: entity.email
-                    },
+                    where: { identifier: entity.email },
                     relations: ["authenticationMethods"],
                 });
 
@@ -251,14 +250,12 @@ async legacyCreate(
 
                 for (const userInstance of users) {
                     if (found) break; 
-
                     const admin = await this.administratorService.findOneByUserId(ctx, userInstance.id);
                     if (admin) {
                         user = userInstance;
                         found = true;
                     }
                 }
-
 
                 if (!user) {
                     throw new InternalServerError("Cannot create seller - invalid administrator");
@@ -269,22 +266,10 @@ async legacyCreate(
                     throw new InternalServerError("User does not have native authentication method");
                 }
 
-                // First verify current state
-                const currentAuth = await this.connection
-                    .getRepository(adminCtx, NativeAuthenticationMethod)
-                    .findOne({
-                        where: { id: nativeAuthMethod.id },
-                        select: ["passwordHash"],
-                    });
-
-
-                // Update the password
-                const result = await this.connection
+                await this.connection
                     .getRepository(adminCtx, NativeAuthenticationMethod)
                     .update({ id: nativeAuthMethod.id }, { passwordHash: hashedPw });
 
-
-                // Verify the update worked
                 const updatedAuth = await this.connection
                     .getRepository(adminCtx, NativeAuthenticationMethod)
                     .findOne({
@@ -292,8 +277,6 @@ async legacyCreate(
                         select: ["passwordHash"],
                     });
 
-
-                // Test the new password
                 const passwordValid = await this.passwordCipher.check(tempPassword, updatedAuth?.passwordHash || '');
 
                 if (!passwordValid) {
@@ -324,10 +307,13 @@ async legacyCreate(
                 };
             }
         }
+        
         try {
+           
             entity.isVerified = true;
             await this.connection.getRepository(ctx, SellerRegistration).save(entity);
             
+         
             const superAdminCtx = await this.getSuperAdminContext(ctx);
             const existingAdmin = await this.connection
                 .getRepository(superAdminCtx, Administrator)
@@ -338,14 +324,15 @@ async legacyCreate(
             if (existingAdmin) {
                 throw new InternalServerError("Cannot create seller - This email address already exists ");
             }
+            
+           
             const channel = await this.createSellerChannelRoleAdmin(
                 superAdminCtx,
                 entity
             );
             
             return {
-                message:
-                    'Seller registration verified successfully - Seller creation email sent successfully',
+                message: 'Seller verified successfully',
                 success: true,
             };
         } catch (e: any) {
@@ -356,7 +343,7 @@ async legacyCreate(
         }
     }
 
-     private async createSellerChannelRoleAdmin(
+    private async createSellerChannelRoleAdmin(
         ctx: RequestContext,
         entity: SellerRegistration
     ) {
@@ -370,33 +357,26 @@ async legacyCreate(
 
         while (channelExists) {
             tempToken = nanoid(8);
-
             const channel = await this.connection.getRepository(ctx, Channel).findOne({
                 where: { token: tempToken },
             });
             channelExists = !!channel;
         }
-
         const channel = await this.channelService.create(ctx, {
             code: shopCode,
             sellerId: seller.id,
-
             token: tempToken,
             currencyCode: defaultChannel.defaultCurrencyCode,
             defaultLanguageCode: defaultChannel.defaultLanguageCode,
             defaultCurrencyCode: CurrencyCode.NPR,
-
             pricesIncludeTax: defaultChannel.pricesIncludeTax,
             defaultShippingZoneId: defaultChannel.defaultShippingZone.id,
             defaultTaxZoneId: defaultChannel.defaultTaxZone.id,
-
             customFields: {
-                // email: input.seller.emailAddress,
-                // phoneNumber: input.seller.phoneNumber,
-
-                // firstName: input.seller.firstName,
-                // lastName: input.seller.lastName,
-                // ShopName: input.seller.phone,
+               
+                sellerBusinessName: entity.businessName,
+                sellerName: entity.ownerName,
+             
             },
         });
 
@@ -407,7 +387,6 @@ async legacyCreate(
         const parts = entity.ownerName.trim().split(/\s+/);
 
         let firstName = "";
-        let middleName = "";
         let lastName = "";
 
         if (parts.length === 1) {
@@ -417,7 +396,6 @@ async legacyCreate(
         } else if (parts.length > 2) {
             firstName = parts[0];
             lastName = parts[parts.length - 1];
-            middleName = parts.slice(1, -1).join(" "); // everything in between
         }
         const administrator = await this.administratorService.create(ctx, {
             firstName,
@@ -460,7 +438,6 @@ async legacyCreate(
         return channel;
     }
 
-
     private async getSuperAdminContext(
         ctx: RequestContext
     ): Promise<RequestContext> {
@@ -477,7 +454,6 @@ async legacyCreate(
             throw new InternalServerError("Super admin not found");
         }
 
-        // Ensure all roles have proper channels arrays
         if (superAdminUser.roles) {
             for (const role of superAdminUser.roles) {
                 if (!role.channels) {
