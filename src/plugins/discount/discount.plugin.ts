@@ -11,7 +11,6 @@ import {
 } from '@vendure/core';
 import { gql } from 'graphql-tag';
 import { ProductVariantPricesResolver } from './api/resolver/shop-prices.resolver';
-import { SearchResultPricesResolver } from './api/resolver/search-result-price.resolver';
 
 declare module '@vendure/core/dist/entity/custom-entity-fields' {
     interface CustomProductVariantPriceFields {
@@ -131,7 +130,7 @@ export class CustomOrderItemPriceCalculationStrategy implements OrderItemPriceCa
         return config;
     },
     shopApiExtensions: {
-        resolvers: [ProductVariantPricesResolver,SearchResultPricesResolver],
+        resolvers: [ProductVariantPricesResolver],
         schema: gql`
             type ProductVariantPrice {
                 currencyCode: String!
@@ -139,10 +138,6 @@ export class CustomOrderItemPriceCalculationStrategy implements OrderItemPriceCa
                 price: Money!
                 discountPrice: Money!
                 isDefault: Boolean!
-            }
-                
-            extend type SearchResult {
-                prices: [ProductVariantPrice!]!
             }
 
             extend type ProductVariant {
