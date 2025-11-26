@@ -291,7 +291,6 @@ export class SellerRegistrationService {
                         entity.email,
                         tempPassword,
                         `${process.env.SERVER_URL}admin`,
-                        entity 
                     )
                 );
 
@@ -434,7 +433,6 @@ export class SellerRegistrationService {
                 entity.email,
                 tempPassword,
                 `${process.env.SERVER_URL}admin`,
-                entity
             )
         );
         return channel;
