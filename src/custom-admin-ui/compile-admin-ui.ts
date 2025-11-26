@@ -14,6 +14,7 @@ import { LoyaltyPointsPlugin } from '../plugins/loyalty-points/loyalty-points.pl
 import { AdminRolesPlugin } from '../plugins/admin-roles/admin-roles.plugin';
 import { StockMonitoringPlugin } from '@pinelab/vendure-plugin-stock-monitoring';
 import { BarcodePlugin } from '../plugins/barcode/barcode.plugin';
+import { PriceBiddingPlugin } from '../plugins/price-bidding/price-bidding.plugin';
 
 const ROOT_DIR =
   process.env.APP_ENV === 'dev'
@@ -57,6 +58,7 @@ export function customAdminUi(options: {
         AdminRolesPlugin.ui,
         StockMonitoringPlugin.ui,
         BarcodePlugin.ui,
+        PriceBiddingPlugin.ui,
         setBranding({
           // The small logo appears in the top left of the screen
           //smallLogoPath: path.join(__dirname, "images/maipic-ai.png"),
