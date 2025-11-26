@@ -19,7 +19,9 @@ const khaltiPaymentHandler = new PaymentMethodHandler({
     },
   ],
   args: {
-    secretKey: { type: "string" },
+    secretKey: {
+       type: "string",
+       },
   },
 
   createPayment: async (
@@ -30,34 +32,44 @@ const khaltiPaymentHandler = new PaymentMethodHandler({
     metadata
   ): Promise<CreatePaymentResult> => {
     try {
-      console.log("hereee");
       const { data } = await axios.post(
         "https://a.khalti.com/api/v2/epayment/initiate/",
         {
-          return_url: `https://itlinx-store.hyperce.io/payment/callback`,
+          return_url: `https://techmandu.hyperce.io/payment/callback`,
           website_url: "https://staging.ordernow.com.np",
           amount: amount,
           purchase_order_id: order.code,
           purchase_order_name: `Order #${order.id}`,
           customer_info: {
-            name: "Customer Name",
-            email: "customer@example.com",
-            phone: "9800000000",
+            name: `${order.customer?.firstName} ${order.customer?.lastName}` || "Techmandu customer",
+            email: order.customer?.emailAddress || "customer@example.com",
+            phone: order.customer?.phoneNumber || "9800000000",
           },
           product_details: [
-            {
-              identity: "product_id",
-              name: "Product Name",
-              total_price: amount,
-              quantity: 1,
-              unit_price: amount,
-            },
+            ...order.lines.map((line) => ({
+              identity: line.productVariant.sku || line.productVariant.id,
+              name: line.productVariant.translations[0].name,
+              total_price: line.listPrice,
+              quantity: line.quantity,
+              unit_price: line.listPrice / line.quantity,
+            })),
+            ...(order.shipping > 0
+              ? [
+                  {
+                    identity: "shipping",
+                    name: "Shipping Cost",
+                    total_price: order.shipping,
+                    quantity: 1,
+                    unit_price: order.shipping,
+                  },
+                ]
+              : []),
           ],
-          merchant_username: "merchant_name",
+          merchant_username: "techmandu_merchant",
         },
         {
           headers: {
-            Authorization: `key live_secret_key_68791341fdd94846a146f0457ff7b455`,
+            Authorization: `key ${args.secretKey}`,
             "Content-Type": "application/json",
           },
         }
@@ -100,7 +112,7 @@ const khaltiPaymentHandler = new PaymentMethodHandler({
         },
         {
           headers: {
-            Authorization: `key live_secret_key_68791341fdd94846a146f0457ff7b455`,
+            Authorization: `key ${args.secretKey}`,
             "Content-Type": "application/json",
           },
         }
@@ -137,7 +149,7 @@ const khaltiPaymentHandler = new PaymentMethodHandler({
         },
         {
           headers: {
-            Authorization: `key live_secret_key_68791341fdd94846a146f0457ff7b455`,
+            Authorization: `key ${args.secretKey}`,
             "Content-Type": "application/json",
           },
         }

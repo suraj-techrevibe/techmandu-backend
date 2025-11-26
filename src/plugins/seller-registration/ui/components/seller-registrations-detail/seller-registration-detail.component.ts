@@ -17,6 +17,8 @@ type SellerRegistration = {
   phone: string;
   email: string;
   isVerified: boolean;
+  panPhoto: { id: string, preview: string };
+  documents: { id: string, preview: string, name: string, source: string }[];
 };
 
 @Component({
@@ -45,6 +47,18 @@ export class SellerRegistrationDetailComponent implements OnInit {
         phone
         email
         isVerified
+        panPhoto { 
+                id
+                preview
+                source
+            }
+                documents { 
+                id 
+                preview 
+                source 
+                name 
+                type 
+            }
       }
     }
   `;

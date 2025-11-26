@@ -13,6 +13,8 @@ const sellerRegistrationAdminApiExtensions = gql`
     phone: String!
     email: String!
     isVerified: Boolean!
+    panPhoto: Asset
+    documents: [Asset!]!
   }
 
   input SellerRegistrationListOptions

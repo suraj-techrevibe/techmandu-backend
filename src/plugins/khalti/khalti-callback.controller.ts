@@ -7,6 +7,9 @@ import {
   TransactionalConnection,
   OrderService,
   Payment,
+  RequestContext,
+  Ctx,
+  Order,
 } from "@vendure/core";
 
 @Controller("payment")
@@ -14,13 +17,13 @@ export class PaymentController {
   constructor(
     private connection: TransactionalConnection,
     private reqService: RequestContextService,
-    private orderService: OrderService
+    private orderService: OrderService,
   ) {}
 
   @Get("callback")
-  async handleCallback(@Req() req: Request, @Res() res: Response) {
-    console.log("hi");
+  async handleCallback(@Req() req: Request, @Res() res: Response,@Ctx() ctx: RequestContext ) {
     const paymentResponse = req.query;
+    const purchase_order_id = req.query
 
     try {
       const { data } = await axios.post(
@@ -38,7 +41,14 @@ export class PaymentController {
 
       if (data.status === "Completed") {
         // Get order by purchase_order_id (order code)
-
+        console.log("Here")
+        const response =  await this.connection.getRepository(ctx, Order).update(
+                        { code:data.purchase_order_id },
+                        {
+                            state: 'PaymentSettled',
+                        },
+                    );
+        
         res.status(200).json({
           status: true,
           message: "payment Successful",

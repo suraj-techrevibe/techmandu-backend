@@ -87,7 +87,7 @@ const fundamentalPermissions = [
     Permission.UpdateStockLocation,
     Permission.DeleteStockLocation,
 
-    Permission.ReadSystem,
+    // Permission.ReadSystem,
 
     Permission.CreateZone,
     Permission.ReadZone,
@@ -108,8 +108,11 @@ const fundamentalPermissions = [
     Permission.UpdateCustomerGroup,
     Permission.DeleteCustomerGroup,
     Permission.ReadCustomerGroup,
-
-
+    
+    Permission.ReadPromotion,
+    Permission.CreatePromotion,
+    Permission.UpdatePromotion,
+    Permission.DeletePromotion,
 
 ];
 
