@@ -16,6 +16,10 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
     interface CustomGlobalSettingsFields {
         productNotificationEmail: string;
     }
+
+    interface CustomProductVariantFields {
+        currentBidPrice: number;
+    }
 }
 
 
@@ -34,6 +38,17 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
                 },
             ],
         });
+        config.customFields.ProductVariant.push({
+            name: 'currentBidPrice',
+            type: 'float',
+            label: [{ languageCode: LanguageCode.en, value: 'Current Bid Price' }],
+            description: [
+                {
+                    languageCode: LanguageCode.en,
+                    value: 'The current highest bid price for this product variant.',
+                },
+            ],
+        }); 
         return config;
     },
     compatibility: '^3.0.0',

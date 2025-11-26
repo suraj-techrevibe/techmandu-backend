@@ -43,7 +43,7 @@ const biddingHistoryAdminApiExtensions = gql`
     # createBiddingHistory(input: CreateBiddingHistoryInput!): BiddingHistory!
     # updateBiddingHistory(input: UpdateBiddingHistoryInput!): BiddingHistory!
     # deleteBiddingHistory(id: ID!): DeletionResponse!
-    updateBidding(id:ID!, isAccepted:Boolean!,newProposedPrice:Int): Boolean!
+    updateBidding(id:ID!, isAccepted:Boolean!,newProposedPrice:Int, enableVariant:Boolean!): Boolean!
   }
 `;
 export const adminApiExtensions = gql`

@@ -9,8 +9,18 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import gql from 'graphql-tag';
 
 const UPDATE_BIDDING = gql`
-  mutation UpdateBidding($id: ID!, $isAccepted: Boolean!, $newProposedPrice: Int) {
-    updateBidding(id: $id, isAccepted: $isAccepted, newProposedPrice: $newProposedPrice)
+  mutation UpdateBidding(
+    $id: ID!
+    $isAccepted: Boolean!
+    $newProposedPrice: Int
+    $enableVariant: Boolean!
+  ) {
+    updateBidding(
+      id: $id
+      isAccepted: $isAccepted
+      newProposedPrice: $newProposedPrice
+      enableVariant: $enableVariant
+    )
   }
 `;
 
@@ -53,6 +63,15 @@ const UPDATE_BIDDING = gql`
           </vdr-form-field>
         </div>
 
+        <!-- Enable Variant Toggle -->
+        <vdr-form-field label="Enable this product variant" class="mt-4">
+          <input
+            type="checkbox"
+            class="form-control"
+            formControlName="enableVariant"
+          />
+        </vdr-form-field>
+
       </form>
     </div>
 
@@ -69,6 +88,7 @@ export class UpdateBiddingDialogComponent implements Dialog<boolean> {
   form = new FormGroup({
     isAccepted: new FormControl(false),
     newProposedPrice: new FormControl(null),
+    enableVariant: new FormControl(true), // default checked TRUE
   });
 
   resolveWith!: (result?: boolean) => void;
@@ -80,13 +100,15 @@ export class UpdateBiddingDialogComponent implements Dialog<boolean> {
   ) {}
 
   submit() {
-    const { isAccepted, newProposedPrice } = this.form.value;
+    const { isAccepted, newProposedPrice, enableVariant } = this.form.value;
 
     this.dataService
       .mutate<{ updateBidding: boolean }>(UPDATE_BIDDING, {
         id: this.item.id,
         isAccepted,
-        newProposedPrice: !isAccepted && newProposedPrice ? Number(newProposedPrice) : null,
+        newProposedPrice:
+          !isAccepted && newProposedPrice ? Number(newProposedPrice) : null,
+        enableVariant, // always send
       })
       .subscribe({
         next: ({ updateBidding }) => {

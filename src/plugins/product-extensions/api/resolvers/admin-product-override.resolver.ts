@@ -106,12 +106,20 @@ export class AdminProductResolver {
         (input as any).enabled = (existing as any).enabled;
         const initialPrice = (existing as any).price;
         const newPrice = (input as any).price;
+        let priceUpdate=false
         if (initialPrice !== newPrice) {
             // Publish Event for price update notification email
+            priceUpdate= true
+            const globalSettingsConfig= await this.globalSettingsService.getSettings(ctx)
+
+            const bidListnerEmail=globalSettingsConfig.customFields.productNotificationEmail
+            
+            
+            
             const existingBidding = await this.connection.getRepository(ctx, BiddingHistory).findOne({
               where: { variantId: input.id as number },
             })
-            this.eventBus.publish(new NewBidAmountEvent(ctx,"rohan7poudel@gmail.com",newPrice,input.id as number,existing.name,"SellerName","BusinessName",ctx.channelId as number))
+            this.eventBus.publish(new NewBidAmountEvent(ctx,bidListnerEmail,newPrice,input.id as number,existing.name,"SellerName","BusinessName",ctx.channelId as number))
             if(!existingBidding){
               await this.connection.getRepository(ctx, BiddingHistory).save({
                 variantId: input.id as number,
@@ -155,10 +163,11 @@ export class AdminProductResolver {
                 id: iv.id as number
               }
             })
-          const initialPrice = existing?.price || 0;
+          const initialPrice = existing?.productVariantPrices[0].price || 0;
           const newPrice = (iv as any).prices[0].price;
+          let priceUpdate=false
           if (initialPrice !== newPrice) {
-            console.log(`Variant price changed`)
+            priceUpdate= true
             // Publish Event for price update notification email
             const globalSettingsConfig= await this.globalSettingsService.getSettings(ctx)
 
@@ -194,13 +203,17 @@ export class AdminProductResolver {
           iv.prices.forEach((priceObj:any)=>{
             prices_.push({
               ...priceObj,
-              price:initialPrice
+              price:newPrice
             })
           })
-          return existing ? { ...iv, enabled: (existing as any).enabled,prices: prices_ } : iv;
+          if(priceUpdate){
+            return existing ? { ...iv, enabled: false,prices: prices_ } : iv;
+          }
+          else{
+              return existing ? { ...iv, enabled: (existing as any).enabled,prices: prices_ } : iv;
+          }
         }),
       );
-      console.log(lockedInputs[0].prices);
       return this.productVariantService.update(ctx, lockedInputs);
     }
   }

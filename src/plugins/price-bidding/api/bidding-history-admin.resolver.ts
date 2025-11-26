@@ -20,6 +20,7 @@ interface CreateBiddingHistoryInput {
     initialPrice: number;
     finalPrice: number;
     isVerified: boolean;
+
     // Define the input fields here
 }
 interface UpdateBiddingHistoryInput {
@@ -60,9 +61,9 @@ export class BiddingHistoryAdminResolver {
     @Allow(Permission.SuperAdmin)
     async updateBidding(
         @Ctx() ctx: RequestContext,
-        @Args() args: { id: ID; isAccepted: boolean; newProposedPrice?: number },
+        @Args() args: { id: ID; isAccepted: boolean; newProposedPrice?: number, enableVariant?: boolean },
     ): Promise<boolean> {
-        return this.biddingHistoryService.updateBidding(ctx, args.id, args.isAccepted, args.newProposedPrice);
+        return this.biddingHistoryService.updateBidding(ctx, args.id, args.isAccepted, args.newProposedPrice, args.enableVariant);
     }
 
 
