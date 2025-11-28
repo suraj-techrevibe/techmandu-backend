@@ -82,8 +82,21 @@ export class AdminProductResolver {
     if (ctx.activeUserId === 1) {
       return this.productVariantService.create(ctx, input);
     } else {
-      const locked = input.map(iv => ({ ...iv, enabled: false,price:0}));
-      return this.productVariantService.create(ctx, locked);
+      const locked = input.map(iv => ({ ...iv, enabled: false}));
+      
+      const variant = await this.productVariantService.create(ctx, locked);
+      for (const v of variant) {
+        await this.connection.getRepository(ctx, BiddingHistory).save({
+                variantId: v.id as number,
+                initialPrice: 0,
+                finalPrice: v.price,
+                isVerified: false,
+              })
+      }
+        
+      return variant;
+      
+      
     }
   }
 
