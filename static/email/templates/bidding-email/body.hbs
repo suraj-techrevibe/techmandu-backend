@@ -1,4 +1,4 @@
-{{> header title="New Bid Received" }}
+{{> header title=emailTitle }}
 <mj-body background-color="#ffffff">
 
   <mj-section padding-bottom="20px">
@@ -6,11 +6,17 @@
       align="center"
       font-size="24px"
       font-weight="bold"
-      color="#000000"
+      color="{{#if isAccepted}}#28a745{{else}}#dc3545{{/if}}"
       line-height="1.5"
       padding="0"
     >
-      <strong>New Bid Received</strong>
+      <strong>
+        {{#if isAccepted}}
+          Bid Accepted!
+        {{else}}
+          Bid Rejected
+        {{/if}}
+      </strong>
     </mj-text>
   </mj-section>
 
@@ -18,8 +24,13 @@
 
   <mj-section padding-bottom="10px">
     <mj-text font-size="18px" color="#000000" line-height="1.5" padding="0">
-      <strong>Hey,</strong><br/><br/>
-      A new bid has been placed on one of your products. Here are the details:
+      <strong>Hello {{ sellerName }},</strong><br/><br/>
+
+      {{#if isAccepted}}
+        Congratulations! Your bid for <strong>{{ productName }}</strong> has been <strong>ACCEPTED</strong>.
+      {{else}}
+        We appreciate your interest. Unfortunately, your bid for <strong>{{ productName }}</strong> has been <strong>REJECTED</strong>.
+      {{/if}}
     </mj-text>
   </mj-section>
 
@@ -34,25 +45,20 @@
         <strong>Bid Amount:</strong> {{ bidAmount }}
       </mj-text>
 
-      <mj-text font-size="16px" color="#000000" line-height="1.8" padding="5px 0">
-        <strong>Seller Name:</strong> {{ sellerName }}
+       <mj-text font-size="16px" color="#000000" line-height="1.8" padding="5px 0">
+        <strong>Status:</strong>
+        <span style="color: {{#if isAccepted}}#28a745{{else}}#dc3545{{/if}};">
+            {{#if isAccepted}}Accepted{{else}}Rejected{{/if}}
+        </span>
       </mj-text>
 
       <mj-text font-size="16px" color="#000000" line-height="1.8" padding="5px 0">
         <strong>Business Name:</strong> {{ businessName }}
       </mj-text>
 
-      <!-- Optional: show productId if needed for reference -->
-      <!--
-      <mj-text font-size="14px" color="#555555" line-height="1.6" padding="5px 0">
-        <strong>Product ID:</strong> {{ productId }}
-      </mj-text>
-      -->
-
     </mj-column>
   </mj-section>
 
-  <!-- If you have a dashboard URL, you can pass it as a template var like `bidDashboardUrl` -->
   <mj-section padding-bottom="20px">
     <mj-column>
       <mj-button
@@ -66,14 +72,14 @@
         padding="20px 0"
         href="{{ bidDashboardUrl }}"
       >
-        View Bid Details
+        View Details
       </mj-button>
     </mj-column>
   </mj-section>
 
   <mj-section padding-bottom="20px">
     <mj-text font-size="16px" color="#000000" line-height="1.6" padding="0">
-      If you weren’t expecting this bid or think this was a mistake, you can review it from your dashboard.<br/><br/>
+      If you have any questions regarding this decision, please contact our support team.<br/><br/>
       <strong>Thank you,<br/>Techmandu Team</strong>
     </mj-text>
   </mj-section>

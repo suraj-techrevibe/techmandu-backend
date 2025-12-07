@@ -62,6 +62,7 @@ import { StockMonitoringPlugin } from '@pinelab/vendure-plugin-stock-monitoring'
 import { PriceBiddingPlugin } from './plugins/price-bidding/price-bidding.plugin';
 import { newBidAmountEmailHandler } from './plugins/price-bidding/email-handler/new-bid-amount.handler';
 import { productCreatedEmailHandler } from './plugins/price-bidding/email-handler/product-created.handler';
+import { OrderTrackingPlugin } from './plugins/order-tracking/order-tracking.plugin';
 
 const IS_DEV = process.env.APP_ENV === 'dev';
 const UI_DEV = process.env.UI_ENV === 'dev';
@@ -325,5 +326,6 @@ export const config: VendureConfig = {
       uiTab: 'My Admin UI Tab',
     }),
       PriceBiddingPlugin.init({}),
+      OrderTrackingPlugin,
 ],
 };

@@ -1,9 +1,10 @@
 import {
     DeepPartial,
     HasCustomFields,
-    VendureEntity
+    VendureEntity,
+    User
 } from '@vendure/core';
-import { Column, Entity } from 'typeorm';
+import { Column, Entity,ManyToOne,JoinColumn } from 'typeorm';
 
 @Entity()
 export class BiddingHistory extends VendureEntity {
@@ -22,4 +23,8 @@ export class BiddingHistory extends VendureEntity {
 
     @Column({ default: false })
     isVerified: boolean;
+
+    @ManyToOne(() => User)
+    @JoinColumn()
+    user: User; 
 }
