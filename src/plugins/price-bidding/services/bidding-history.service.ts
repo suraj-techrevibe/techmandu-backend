@@ -11,19 +11,20 @@ import {
     RequestContextService,
     TransactionalConnection,
     assertFound,
-    patchEntity
+    patchEntity,
+    EventBus,
+    translateDeep
 } from '@vendure/core';
 import { PRICE_BIDDING_PLUGIN_OPTIONS } from '../constants';
 import { BiddingHistory } from '../entities/bidding-history.entity';
 import { PluginInitOptions } from '../types';
-
-// These can be replaced by generated types if you set up code generation
+import { BiddingStatusEvent } from '../events/bidding-status.event'; 
 interface CreateBiddingHistoryInput {
     variantId: number;
     initialPrice: number;
     finalPrice: number;
     isVerified: boolean;
-    // Define the input fields here
+   
 }
 interface UpdateBiddingHistoryInput {
     id: ID;
@@ -31,17 +32,18 @@ interface UpdateBiddingHistoryInput {
     initialPrice?: number;
     finalPrice?: number;
     isVerified?: boolean;
-    // Define the input fields here
+  
 }
 
 @Injectable()
 export class BiddingHistoryService {
     constructor(
         private connection: TransactionalConnection,
-        private listQueryBuilder: ListQueryBuilder, @Inject(PRICE_BIDDING_PLUGIN_OPTIONS) private options: PluginInitOptions,
+        private listQueryBuilder: ListQueryBuilder,
+        @Inject(PRICE_BIDDING_PLUGIN_OPTIONS) private options: PluginInitOptions,
         private productVariantService: ProductVariantService,
         private requestContextService: RequestContextService,
-
+        private eventBus: EventBus, 
     ) { }
 
     findAll(
@@ -53,14 +55,14 @@ export class BiddingHistoryService {
             .build(BiddingHistory, options, {
                 relations,
                 ctx,
-            }
-            ).getManyAndCount().then(([items, totalItems]) => {
+            })
+            .getManyAndCount()
+            .then(([items, totalItems]) => {
                 return {
                     items,
                     totalItems,
                 }
-            }
-            );
+            });
     }
 
     findOne(
@@ -110,8 +112,14 @@ export class BiddingHistoryService {
         newProposedPrice?: number,
         enableVariant?: boolean
     ): Promise<boolean> {
+        const entity = await this.connection.getRepository(ctx, BiddingHistory).findOne({
+             where: { id },
+        });
 
-        const entity = await this.connection.getEntityOrThrow(ctx, BiddingHistory, id);
+        if (!entity) {
+             throw new Error('BiddingHistory not found');
+        }
+        
         let priceToSet = 0;
         if (isAccepted) {
             priceToSet = entity.finalPrice;
@@ -131,7 +139,7 @@ export class BiddingHistoryService {
         const variantInstance = await this.connection
             .getRepository(ctx, ProductVariant)
             .findOne({
-                relations: ['channels'],
+                relations: ['channels', 'product','product.translations', 'translations'],
                 where: {
                     id: entity.variantId as number,
                 },
@@ -140,6 +148,13 @@ export class BiddingHistoryService {
         if (!variantInstance) {
             throw new Error(`ProductVariant ${entity.variantId} not found`);
         }
+        const translatedVariant = translateDeep(variantInstance, ctx.languageCode);
+        this.eventBus.publish(new BiddingStatusEvent(
+            ctx,
+            entity,
+            translatedVariant,
+            isAccepted ? 'accepted' : 'rejected'
+        ));
 
         let newCtx: RequestContext[] = []
         for (const channel of variantInstance.channels) {
@@ -160,6 +175,7 @@ export class BiddingHistoryService {
                 }]
             }])
         })
+        
         await this.connection.getRepository(ctx, BiddingHistory).delete({
             id: id
         })
