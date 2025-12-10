@@ -221,6 +221,36 @@ export const config: VendureConfig = {
         ],
         defaultValue: 0,
       },
+      {
+        name: "specification",
+        type: "struct",
+        list: true,
+        label: [{ languageCode: LanguageCode.en, value: "Specification" }],
+        fields: [
+          {
+            name: "key",
+            type: "string",
+            label: [{ languageCode: LanguageCode.en, value: "Key" }],
+          },
+          {
+            name: "value",
+            type: "string",
+            label: [{ languageCode: LanguageCode.en, value: "Value" }],
+          },
+        ],
+      },
+      {
+        name: "return",
+        type: "text",
+        ui: { component: "rich-text-editor" },
+        label: [{ languageCode: LanguageCode.en, value: "Return Policy" }],
+        description: [
+          {
+            languageCode: LanguageCode.en,
+            value: "Return policy details",
+          },
+        ],
+      },
     ],
     GlobalSettings: [
       {
