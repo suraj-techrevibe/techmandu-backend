@@ -242,7 +242,7 @@ export const config: VendureConfig = {
       {
         name: "return",
         type: "text",
-        ui: { component: "rich-text-editor" },
+        ui: { component: "rich-text-form-input" },
         label: [{ languageCode: LanguageCode.en, value: "Return Policy" }],
         description: [
           {
