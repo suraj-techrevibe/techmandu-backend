@@ -16,7 +16,7 @@ export type Scalars = {
   Float: { input: number; output: number; }
   DateTime: { input: any; output: any; }
   JSON: { input: any; output: any; }
-  Money: { input: any; output: any; }
+  Money: { input: number; output: number; }
   Upload: { input: any; output: any; }
 };
 
@@ -98,8 +98,6 @@ export type Administrator = Node & {
 };
 
 export type AdministratorFilterParameter = {
-  _and?: InputMaybe<Array<AdministratorFilterParameter>>;
-  _or?: InputMaybe<Array<AdministratorFilterParameter>>;
   createdAt?: InputMaybe<DateOperators>;
   emailAddress?: InputMaybe<StringOperators>;
   firstName?: InputMaybe<StringOperators>;
@@ -117,7 +115,7 @@ export type AdministratorList = PaginatedList & {
 export type AdministratorListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<AdministratorFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -133,12 +131,6 @@ export type AdministratorPaymentInput = {
 };
 
 export type AdministratorRefundInput = {
-  /**
-   * The amount to be refunded to this particular Payment. This was introduced in
-   * v2.2.0 as the preferred way to specify the refund amount. The `lines`, `shipping` and `adjustment`
-   * fields will be removed in a future version.
-   */
-  amount?: InputMaybe<Scalars['Money']['input']>;
   paymentId: Scalars['ID']['input'];
   reason?: InputMaybe<Scalars['String']['input']>;
 };
@@ -155,7 +147,6 @@ export type AdministratorSortParameter = {
 export type Allocation = Node & StockMovement & {
   __typename?: 'Allocation';
   createdAt: Scalars['DateTime']['output'];
-  customFields?: Maybe<Scalars['JSON']['output']>;
   id: Scalars['ID']['output'];
   orderLine: OrderLine;
   productVariant: ProductVariant;
@@ -170,75 +161,6 @@ export type AlreadyRefundedError = ErrorResult & {
   errorCode: ErrorCode;
   message: Scalars['String']['output'];
   refundId: Scalars['ID']['output'];
-};
-
-export type Application = Node & {
-  __typename?: 'Application';
-  appliedFor?: Maybe<Scalars['String']['output']>;
-  assets: Array<Asset>;
-  career: Career;
-  contactNumber: Scalars['String']['output'];
-  createdAt: Scalars['DateTime']['output'];
-  desireSalary: Scalars['String']['output'];
-  email: Scalars['String']['output'];
-  fullName: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
-  status: JobStatus;
-  updatedAt: Scalars['DateTime']['output'];
-};
-
-export type ApplicationFilterParameter = {
-  _and?: InputMaybe<Array<ApplicationFilterParameter>>;
-  _or?: InputMaybe<Array<ApplicationFilterParameter>>;
-  appliedFor?: InputMaybe<StringOperators>;
-  contactNumber?: InputMaybe<StringOperators>;
-  createdAt?: InputMaybe<DateOperators>;
-  desireSalary?: InputMaybe<StringOperators>;
-  email?: InputMaybe<StringOperators>;
-  fullName?: InputMaybe<StringOperators>;
-  id?: InputMaybe<IdOperators>;
-  status?: InputMaybe<StringOperators>;
-  updatedAt?: InputMaybe<DateOperators>;
-};
-
-export type ApplicationInput = {
-  appliedFor: Scalars['String']['input'];
-  careerID: Scalars['ID']['input'];
-  contactNumber: Scalars['String']['input'];
-  desireSalary: Scalars['String']['input'];
-  email: Scalars['String']['input'];
-  fullName: Scalars['String']['input'];
-  status?: InputMaybe<JobStatus>;
-};
-
-export type ApplicationList = PaginatedList & {
-  __typename?: 'ApplicationList';
-  items: Array<Application>;
-  totalItems: Scalars['Int']['output'];
-};
-
-export type ApplicationListOptions = {
-  /** Allows the results to be filtered */
-  filter?: InputMaybe<ApplicationFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
-  filterOperator?: InputMaybe<LogicalOperator>;
-  /** Skips the first n results, for use in pagination */
-  skip?: InputMaybe<Scalars['Int']['input']>;
-  /** Specifies which properties to sort the results by */
-  sort?: InputMaybe<ApplicationSortParameter>;
-  /** Takes n results, for use in pagination */
-  take?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type ApplicationSortParameter = {
-  appliedFor?: InputMaybe<SortOrder>;
-  contactNumber?: InputMaybe<SortOrder>;
-  createdAt?: InputMaybe<SortOrder>;
-  desireSalary?: InputMaybe<SortOrder>;
-  email?: InputMaybe<SortOrder>;
-  fullName?: InputMaybe<SortOrder>;
-  id?: InputMaybe<SortOrder>;
-  updatedAt?: InputMaybe<SortOrder>;
 };
 
 export type ApplyCouponCodeResult = CouponCodeExpiredError | CouponCodeInvalidError | CouponCodeLimitError | Order;
@@ -262,8 +184,6 @@ export type Asset = Node & {
 };
 
 export type AssetFilterParameter = {
-  _and?: InputMaybe<Array<AssetFilterParameter>>;
-  _or?: InputMaybe<Array<AssetFilterParameter>>;
   createdAt?: InputMaybe<DateOperators>;
   fileSize?: InputMaybe<NumberOperators>;
   height?: InputMaybe<NumberOperators>;
@@ -286,7 +206,7 @@ export type AssetList = PaginatedList & {
 export type AssetListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<AssetFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -320,11 +240,6 @@ export enum AssetType {
 export type AssignAssetsToChannelInput = {
   assetIds: Array<Scalars['ID']['input']>;
   channelId: Scalars['ID']['input'];
-};
-
-export type AssignAssetsToTeamMemberInput = {
-  assetId: Scalars['ID']['input'];
-  teamMemberId: Scalars['ID']['input'];
 };
 
 export type AssignCollectionsToChannelInput = {
@@ -392,7 +307,6 @@ export type BooleanCustomFieldConfig = CustomField & {
   name: Scalars['String']['output'];
   nullable?: Maybe<Scalars['Boolean']['output']>;
   readonly?: Maybe<Scalars['Boolean']['output']>;
-  requiresPermission?: Maybe<Array<Permission>>;
   type: Scalars['String']['output'];
   ui?: Maybe<Scalars['JSON']['output']>;
 };
@@ -406,16 +320,6 @@ export type BooleanListOperators = {
 export type BooleanOperators = {
   eq?: InputMaybe<Scalars['Boolean']['input']>;
   isNull?: InputMaybe<Scalars['Boolean']['input']>;
-};
-
-export type BooleanStructFieldConfig = StructField & {
-  __typename?: 'BooleanStructFieldConfig';
-  description?: Maybe<Array<LocalizedString>>;
-  label?: Maybe<Array<LocalizedString>>;
-  list: Scalars['Boolean']['output'];
-  name: Scalars['String']['output'];
-  type: Scalars['String']['output'];
-  ui?: Maybe<Scalars['JSON']['output']>;
 };
 
 /** Returned if an attempting to cancel lines from an Order which is still active */
@@ -451,111 +355,12 @@ export type CancelPaymentResult = CancelPaymentError | Payment | PaymentStateTra
 export type Cancellation = Node & StockMovement & {
   __typename?: 'Cancellation';
   createdAt: Scalars['DateTime']['output'];
-  customFields?: Maybe<Scalars['JSON']['output']>;
   id: Scalars['ID']['output'];
   orderLine: OrderLine;
   productVariant: ProductVariant;
   quantity: Scalars['Int']['output'];
   type: StockMovementType;
   updatedAt: Scalars['DateTime']['output'];
-};
-
-export type Career = Node & {
-  __typename?: 'Career';
-  address: Scalars['String']['output'];
-  companyBenefits: Scalars['String']['output'];
-  createdAt: Scalars['DateTime']['output'];
-  deadline: Scalars['String']['output'];
-  description: Scalars['String']['output'];
-  employmentType: EmploymentType;
-  hiringUrgency: HiringUrgencyType;
-  id: Scalars['ID']['output'];
-  isActive: Scalars['Boolean']['output'];
-  level: LevelType;
-  mode: ModeType;
-  qualifications: Scalars['String']['output'];
-  responsibilities: Scalars['String']['output'];
-  salary?: Maybe<Scalars['String']['output']>;
-  slug: Scalars['String']['output'];
-  title: Scalars['String']['output'];
-  updatedAt: Scalars['DateTime']['output'];
-  vacancies: Scalars['Int']['output'];
-};
-
-export type CareerFilterParameter = {
-  _and?: InputMaybe<Array<CareerFilterParameter>>;
-  _or?: InputMaybe<Array<CareerFilterParameter>>;
-  address?: InputMaybe<StringOperators>;
-  companyBenefits?: InputMaybe<StringOperators>;
-  createdAt?: InputMaybe<DateOperators>;
-  deadline?: InputMaybe<StringOperators>;
-  description?: InputMaybe<StringOperators>;
-  employmentType?: InputMaybe<StringOperators>;
-  hiringUrgency?: InputMaybe<StringOperators>;
-  id?: InputMaybe<IdOperators>;
-  isActive?: InputMaybe<BooleanOperators>;
-  level?: InputMaybe<StringOperators>;
-  mode?: InputMaybe<StringOperators>;
-  qualifications?: InputMaybe<StringOperators>;
-  responsibilities?: InputMaybe<StringOperators>;
-  salary?: InputMaybe<StringOperators>;
-  slug?: InputMaybe<StringOperators>;
-  title?: InputMaybe<StringOperators>;
-  updatedAt?: InputMaybe<DateOperators>;
-  vacancies?: InputMaybe<NumberOperators>;
-};
-
-export type CareerInput = {
-  address?: InputMaybe<Scalars['String']['input']>;
-  companyBenefits: Scalars['String']['input'];
-  deadline: Scalars['String']['input'];
-  description: Scalars['String']['input'];
-  employmentType: EmploymentType;
-  hiringUrgency: HiringUrgencyType;
-  isActive?: InputMaybe<Scalars['Boolean']['input']>;
-  level: LevelType;
-  mode: ModeType;
-  qualifications: Scalars['String']['input'];
-  responsibilities?: InputMaybe<Scalars['String']['input']>;
-  salary?: InputMaybe<Scalars['String']['input']>;
-  slug?: InputMaybe<Scalars['String']['input']>;
-  title: Scalars['String']['input'];
-  vacancies: Scalars['Int']['input'];
-};
-
-export type CareerList = PaginatedList & {
-  __typename?: 'CareerList';
-  items: Array<Career>;
-  totalItems: Scalars['Int']['output'];
-};
-
-export type CareerListOptions = {
-  /** Allows the results to be filtered */
-  filter?: InputMaybe<CareerFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
-  filterOperator?: InputMaybe<LogicalOperator>;
-  /** Skips the first n results, for use in pagination */
-  skip?: InputMaybe<Scalars['Int']['input']>;
-  /** Specifies which properties to sort the results by */
-  sort?: InputMaybe<CareerSortParameter>;
-  /** Takes n results, for use in pagination */
-  take?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type CareerSortParameter = {
-  address?: InputMaybe<SortOrder>;
-  companyBenefits?: InputMaybe<SortOrder>;
-  createdAt?: InputMaybe<SortOrder>;
-  deadline?: InputMaybe<SortOrder>;
-  description?: InputMaybe<SortOrder>;
-  id?: InputMaybe<SortOrder>;
-  qualifications?: InputMaybe<SortOrder>;
-  responsibilities?: InputMaybe<SortOrder>;
-  salary?: InputMaybe<SortOrder>;
-  slug?: InputMaybe<SortOrder>;
-  title?: InputMaybe<SortOrder>;
-  updatedAt?: InputMaybe<SortOrder>;
-  vacancies?: InputMaybe<SortOrder>;
 };
 
 export type Channel = Node & {
@@ -595,8 +400,6 @@ export type ChannelDefaultLanguageError = ErrorResult & {
 };
 
 export type ChannelFilterParameter = {
-  _and?: InputMaybe<Array<ChannelFilterParameter>>;
-  _or?: InputMaybe<Array<ChannelFilterParameter>>;
   code?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   currencyCode?: InputMaybe<StringOperators>;
@@ -619,7 +422,7 @@ export type ChannelList = PaginatedList & {
 export type ChannelListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<ChannelFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -675,8 +478,6 @@ export type CollectionBreadcrumb = {
 };
 
 export type CollectionFilterParameter = {
-  _and?: InputMaybe<Array<CollectionFilterParameter>>;
-  _or?: InputMaybe<Array<CollectionFilterParameter>>;
   createdAt?: InputMaybe<DateOperators>;
   description?: InputMaybe<StringOperators>;
   id?: InputMaybe<IdOperators>;
@@ -699,7 +500,7 @@ export type CollectionList = PaginatedList & {
 export type CollectionListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<CollectionFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -784,101 +585,6 @@ export type ConfigurableOperationInput = {
   code: Scalars['String']['input'];
 };
 
-export type Contact = Node & {
-  __typename?: 'Contact';
-  channelID?: Maybe<Scalars['String']['output']>;
-  company?: Maybe<Scalars['String']['output']>;
-  country?: Maybe<Scalars['String']['output']>;
-  createdAt: Scalars['DateTime']['output'];
-  email: Scalars['String']['output'];
-  from?: Maybe<Scalars['String']['output']>;
-  fullName: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
-  message?: Maybe<Scalars['String']['output']>;
-  phone?: Maybe<Scalars['String']['output']>;
-  updatedAt: Scalars['DateTime']['output'];
-};
-
-export type ContactAddInput = {
-  channelID?: InputMaybe<Scalars['String']['input']>;
-  company?: InputMaybe<Scalars['String']['input']>;
-  country?: InputMaybe<Scalars['String']['input']>;
-  email: Scalars['String']['input'];
-  from?: InputMaybe<Scalars['String']['input']>;
-  fullName: Scalars['String']['input'];
-  message?: InputMaybe<Scalars['String']['input']>;
-  phone?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type ContactFilterParameter = {
-  _and?: InputMaybe<Array<ContactFilterParameter>>;
-  _or?: InputMaybe<Array<ContactFilterParameter>>;
-  channelID?: InputMaybe<StringOperators>;
-  company?: InputMaybe<StringOperators>;
-  country?: InputMaybe<StringOperators>;
-  createdAt?: InputMaybe<DateOperators>;
-  email?: InputMaybe<StringOperators>;
-  from?: InputMaybe<StringOperators>;
-  fullName?: InputMaybe<StringOperators>;
-  id?: InputMaybe<IdOperators>;
-  message?: InputMaybe<StringOperators>;
-  phone?: InputMaybe<StringOperators>;
-  updatedAt?: InputMaybe<DateOperators>;
-};
-
-export type ContactList = PaginatedList & {
-  __typename?: 'ContactList';
-  items: Array<Contact>;
-  totalItems: Scalars['Int']['output'];
-};
-
-export type ContactListOptions = {
-  /** Allows the results to be filtered */
-  filter?: InputMaybe<ContactFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
-  filterOperator?: InputMaybe<LogicalOperator>;
-  /** Skips the first n results, for use in pagination */
-  skip?: InputMaybe<Scalars['Int']['input']>;
-  /** Specifies which properties to sort the results by */
-  sort?: InputMaybe<ContactSortParameter>;
-  /** Takes n results, for use in pagination */
-  take?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type ContactSortParameter = {
-  channelID?: InputMaybe<SortOrder>;
-  company?: InputMaybe<SortOrder>;
-  country?: InputMaybe<SortOrder>;
-  createdAt?: InputMaybe<SortOrder>;
-  email?: InputMaybe<SortOrder>;
-  from?: InputMaybe<SortOrder>;
-  fullName?: InputMaybe<SortOrder>;
-  id?: InputMaybe<SortOrder>;
-  message?: InputMaybe<SortOrder>;
-  phone?: InputMaybe<SortOrder>;
-  updatedAt?: InputMaybe<SortOrder>;
-};
-
-export type ContactUpdateInput = {
-  company?: InputMaybe<Scalars['String']['input']>;
-  country?: InputMaybe<Scalars['String']['input']>;
-  email?: InputMaybe<Scalars['String']['input']>;
-  from?: InputMaybe<Scalars['String']['input']>;
-  fullName?: InputMaybe<Scalars['String']['input']>;
-  id: Scalars['ID']['input'];
-  message?: InputMaybe<Scalars['String']['input']>;
-  phone?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type ContactUpdateInputFromBlock = {
-  email?: InputMaybe<Scalars['String']['input']>;
-  fullName?: InputMaybe<Scalars['String']['input']>;
-  id: Scalars['ID']['input'];
-  message?: InputMaybe<Scalars['String']['input']>;
-  phone?: InputMaybe<Scalars['String']['input']>;
-  plan?: InputMaybe<Scalars['String']['input']>;
-};
-
 export type Coordinate = {
   __typename?: 'Coordinate';
   x: Scalars['Float']['output'];
@@ -890,12 +596,6 @@ export type CoordinateInput = {
   y: Scalars['Float']['input'];
 };
 
-/**
- * A Country of the world which your shop operates in.
- *
- * The `code` field is typically a 2-character ISO code such as "GB", "US", "DE" etc. This code is used in certain inputs such as
- * `UpdateAddressInput` and `CreateAddressInput` to specify the country.
- */
 export type Country = Node & Region & {
   __typename?: 'Country';
   code: Scalars['String']['output'];
@@ -913,8 +613,6 @@ export type Country = Node & Region & {
 };
 
 export type CountryFilterParameter = {
-  _and?: InputMaybe<Array<CountryFilterParameter>>;
-  _or?: InputMaybe<Array<CountryFilterParameter>>;
   code?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   enabled?: InputMaybe<BooleanOperators>;
@@ -935,7 +633,7 @@ export type CountryList = PaginatedList & {
 export type CountryListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<CountryFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -987,13 +685,6 @@ export type CouponCodeLimitError = ErrorResult & {
   message: Scalars['String']['output'];
 };
 
-/**
- * Input used to create an Address.
- *
- * The countryCode must correspond to a `code` property of a Country that has been defined in the
- * Vendure server. The `code` property is typically a 2-character ISO code such as "GB", "US", "DE" etc.
- * If an invalid code is passed, the mutation will fail.
- */
 export type CreateAddressInput = {
   city?: InputMaybe<Scalars['String']['input']>;
   company?: InputMaybe<Scalars['String']['input']>;
@@ -1070,10 +761,6 @@ export type CreateCountryInput = {
   translations: Array<CountryTranslationInput>;
 };
 
-export type CreateCustomerCustomFieldsInput = {
-  favoritesIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-};
-
 export type CreateCustomerGroupInput = {
   customFields?: InputMaybe<Scalars['JSON']['input']>;
   customerIds?: InputMaybe<Array<Scalars['ID']['input']>>;
@@ -1081,7 +768,7 @@ export type CreateCustomerGroupInput = {
 };
 
 export type CreateCustomerInput = {
-  customFields?: InputMaybe<CreateCustomerCustomFieldsInput>;
+  customFields?: InputMaybe<Scalars['JSON']['input']>;
   emailAddress: Scalars['String']['input'];
   firstName: Scalars['String']['input'];
   lastName: Scalars['String']['input'];
@@ -1124,23 +811,6 @@ export type CreateGroupOptionInput = {
   translations: Array<ProductOptionGroupTranslationInput>;
 };
 
-export type CreateHyperclicksContactInput = {
-  company?: InputMaybe<Scalars['String']['input']>;
-  email: Scalars['String']['input'];
-  fullName: Scalars['String']['input'];
-  message?: InputMaybe<Scalars['String']['input']>;
-  phone: Scalars['String']['input'];
-};
-
-export type CreatePageInput = {
-  content: Scalars['String']['input'];
-  metaDescription?: InputMaybe<Scalars['String']['input']>;
-  metaTags?: InputMaybe<Scalars['String']['input']>;
-  metaTitle?: InputMaybe<Scalars['String']['input']>;
-  name: Scalars['String']['input'];
-  slug: Scalars['String']['input'];
-};
-
 export type CreatePaymentMethodInput = {
   checker?: InputMaybe<ConfigurableOperationInput>;
   code: Scalars['String']['input'];
@@ -1151,11 +821,9 @@ export type CreatePaymentMethodInput = {
 };
 
 export type CreateProductCustomFieldsInput = {
-  crossSellIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   featuredReviewId?: InputMaybe<Scalars['ID']['input']>;
   reviewCount?: InputMaybe<Scalars['Float']['input']>;
   reviewRating?: InputMaybe<Scalars['Float']['input']>;
-  upSellIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type CreateProductInput = {
@@ -1189,7 +857,6 @@ export type CreateProductVariantInput = {
   optionIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   outOfStockThreshold?: InputMaybe<Scalars['Int']['input']>;
   price?: InputMaybe<Scalars['Money']['input']>;
-  prices?: InputMaybe<Array<InputMaybe<CreateProductVariantPriceInput>>>;
   productId: Scalars['ID']['input'];
   sku: Scalars['String']['input'];
   stockLevels?: InputMaybe<Array<StockLevelInput>>;
@@ -1206,12 +873,6 @@ export type CreateProductVariantOptionInput = {
   translations: Array<ProductOptionTranslationInput>;
 };
 
-export type CreateProductVariantPriceInput = {
-  currencyCode: CurrencyCode;
-  customFields?: InputMaybe<Scalars['JSON']['input']>;
-  price: Scalars['Money']['input'];
-};
-
 export type CreatePromotionInput = {
   actions: Array<ConfigurableOperationInput>;
   conditions: Array<ConfigurableOperationInput>;
@@ -1222,7 +883,6 @@ export type CreatePromotionInput = {
   perCustomerUsageLimit?: InputMaybe<Scalars['Int']['input']>;
   startsAt?: InputMaybe<Scalars['DateTime']['input']>;
   translations: Array<PromotionTranslationInput>;
-  usageLimit?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type CreatePromotionResult = MissingConditionsError | Promotion;
@@ -1232,20 +892,6 @@ export type CreateProvinceInput = {
   customFields?: InputMaybe<Scalars['JSON']['input']>;
   enabled: Scalars['Boolean']['input'];
   translations: Array<ProvinceTranslationInput>;
-};
-
-export type CreateReferralInput = {
-  comments?: InputMaybe<Scalars['String']['input']>;
-  email: Scalars['String']['input'];
-  firstName: Scalars['String']['input'];
-  interestedProduct?: InputMaybe<Array<Scalars['String']['input']>>;
-  lastName: Scalars['String']['input'];
-  phone?: InputMaybe<Scalars['String']['input']>;
-  refereeCompany?: InputMaybe<Scalars['String']['input']>;
-  refereeEmail: Scalars['String']['input'];
-  refereeFirstName: Scalars['String']['input'];
-  refereeLastName: Scalars['String']['input'];
-  refereePhone?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CreateRoleInput = {
@@ -1293,19 +939,6 @@ export type CreateTaxRateInput = {
   name: Scalars['String']['input'];
   value: Scalars['Float']['input'];
   zoneId: Scalars['ID']['input'];
-};
-
-export type CreateTeamInput = {
-  name: Scalars['String']['input'];
-};
-
-export type CreateTeamMemberInput = {
-  asset?: InputMaybe<Scalars['Upload']['input']>;
-  links?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  name: Scalars['String']['input'];
-  position?: InputMaybe<Scalars['String']['input']>;
-  role: Scalars['String']['input'];
-  teamId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type CreateZoneInput = {
@@ -1660,17 +1293,12 @@ export type CustomField = {
   name: Scalars['String']['output'];
   nullable?: Maybe<Scalars['Boolean']['output']>;
   readonly?: Maybe<Scalars['Boolean']['output']>;
-  requiresPermission?: Maybe<Array<Permission>>;
   type: Scalars['String']['output'];
   ui?: Maybe<Scalars['JSON']['output']>;
 };
 
-export type CustomFieldConfig = BooleanCustomFieldConfig | DateTimeCustomFieldConfig | FloatCustomFieldConfig | IntCustomFieldConfig | LocaleStringCustomFieldConfig | LocaleTextCustomFieldConfig | RelationCustomFieldConfig | StringCustomFieldConfig | StructCustomFieldConfig | TextCustomFieldConfig;
+export type CustomFieldConfig = BooleanCustomFieldConfig | DateTimeCustomFieldConfig | FloatCustomFieldConfig | IntCustomFieldConfig | LocaleStringCustomFieldConfig | LocaleTextCustomFieldConfig | RelationCustomFieldConfig | StringCustomFieldConfig | TextCustomFieldConfig;
 
-/**
- * This type is deprecated in v2.2 in favor of the EntityCustomFields type,
- * which allows custom fields to be defined on user-supplied entities.
- */
 export type CustomFields = {
   __typename?: 'CustomFields';
   Address: Array<CustomFieldConfig>;
@@ -1684,26 +1312,18 @@ export type CustomFields = {
   FacetValue: Array<CustomFieldConfig>;
   Fulfillment: Array<CustomFieldConfig>;
   GlobalSettings: Array<CustomFieldConfig>;
-  HistoryEntry: Array<CustomFieldConfig>;
   Order: Array<CustomFieldConfig>;
   OrderLine: Array<CustomFieldConfig>;
-  Payment: Array<CustomFieldConfig>;
   PaymentMethod: Array<CustomFieldConfig>;
   Product: Array<CustomFieldConfig>;
   ProductOption: Array<CustomFieldConfig>;
   ProductOptionGroup: Array<CustomFieldConfig>;
   ProductVariant: Array<CustomFieldConfig>;
-  ProductVariantPrice: Array<CustomFieldConfig>;
   Promotion: Array<CustomFieldConfig>;
-  Refund: Array<CustomFieldConfig>;
   Region: Array<CustomFieldConfig>;
   Seller: Array<CustomFieldConfig>;
-  Session: Array<CustomFieldConfig>;
-  ShippingLine: Array<CustomFieldConfig>;
   ShippingMethod: Array<CustomFieldConfig>;
-  StockLevel: Array<CustomFieldConfig>;
   StockLocation: Array<CustomFieldConfig>;
-  StockMovement: Array<CustomFieldConfig>;
   TaxCategory: Array<CustomFieldConfig>;
   TaxRate: Array<CustomFieldConfig>;
   User: Array<CustomFieldConfig>;
@@ -1714,7 +1334,7 @@ export type Customer = Node & {
   __typename?: 'Customer';
   addresses?: Maybe<Array<Address>>;
   createdAt: Scalars['DateTime']['output'];
-  customFields?: Maybe<CustomerCustomFields>;
+  customFields?: Maybe<Scalars['JSON']['output']>;
   emailAddress: Scalars['String']['output'];
   firstName: Scalars['String']['output'];
   groups: Array<CustomerGroup>;
@@ -1738,15 +1358,7 @@ export type CustomerOrdersArgs = {
   options?: InputMaybe<OrderListOptions>;
 };
 
-export type CustomerCustomFields = {
-  __typename?: 'CustomerCustomFields';
-  favorites?: Maybe<Array<Product>>;
-  stripeCustomerId?: Maybe<Scalars['String']['output']>;
-};
-
 export type CustomerFilterParameter = {
-  _and?: InputMaybe<Array<CustomerFilterParameter>>;
-  _or?: InputMaybe<Array<CustomerFilterParameter>>;
   createdAt?: InputMaybe<DateOperators>;
   emailAddress?: InputMaybe<StringOperators>;
   firstName?: InputMaybe<StringOperators>;
@@ -1754,7 +1366,6 @@ export type CustomerFilterParameter = {
   lastName?: InputMaybe<StringOperators>;
   phoneNumber?: InputMaybe<StringOperators>;
   postalCode?: InputMaybe<StringOperators>;
-  stripeCustomerId?: InputMaybe<StringOperators>;
   title?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
 };
@@ -1775,8 +1386,6 @@ export type CustomerGroupCustomersArgs = {
 };
 
 export type CustomerGroupFilterParameter = {
-  _and?: InputMaybe<Array<CustomerGroupFilterParameter>>;
-  _or?: InputMaybe<Array<CustomerGroupFilterParameter>>;
   createdAt?: InputMaybe<DateOperators>;
   id?: InputMaybe<IdOperators>;
   name?: InputMaybe<StringOperators>;
@@ -1792,7 +1401,7 @@ export type CustomerGroupList = PaginatedList & {
 export type CustomerGroupListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<CustomerGroupFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -1818,7 +1427,7 @@ export type CustomerList = PaginatedList & {
 export type CustomerListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<CustomerFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -1835,7 +1444,6 @@ export type CustomerSortParameter = {
   id?: InputMaybe<SortOrder>;
   lastName?: InputMaybe<SortOrder>;
   phoneNumber?: InputMaybe<SortOrder>;
-  stripeCustomerId?: InputMaybe<SortOrder>;
   title?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
 };
@@ -1874,24 +1482,6 @@ export type DateTimeCustomFieldConfig = CustomField & {
   name: Scalars['String']['output'];
   nullable?: Maybe<Scalars['Boolean']['output']>;
   readonly?: Maybe<Scalars['Boolean']['output']>;
-  requiresPermission?: Maybe<Array<Permission>>;
-  step?: Maybe<Scalars['Int']['output']>;
-  type: Scalars['String']['output'];
-  ui?: Maybe<Scalars['JSON']['output']>;
-};
-
-/**
- * Expects the same validation formats as the `<input type="datetime-local">` HTML element.
- * See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/datetime-local#Additional_attributes
- */
-export type DateTimeStructFieldConfig = StructField & {
-  __typename?: 'DateTimeStructFieldConfig';
-  description?: Maybe<Array<LocalizedString>>;
-  label?: Maybe<Array<LocalizedString>>;
-  list: Scalars['Boolean']['output'];
-  max?: Maybe<Scalars['String']['output']>;
-  min?: Maybe<Scalars['String']['output']>;
-  name: Scalars['String']['output'];
   step?: Maybe<Scalars['Int']['output']>;
   type: Scalars['String']['output'];
   ui?: Maybe<Scalars['JSON']['output']>;
@@ -1936,26 +1526,6 @@ export type Discount = {
   type: AdjustmentType;
 };
 
-export type DuplicateEntityError = ErrorResult & {
-  __typename?: 'DuplicateEntityError';
-  duplicationError: Scalars['String']['output'];
-  errorCode: ErrorCode;
-  message: Scalars['String']['output'];
-};
-
-export type DuplicateEntityInput = {
-  duplicatorInput: ConfigurableOperationInput;
-  entityId: Scalars['ID']['input'];
-  entityName: Scalars['String']['input'];
-};
-
-export type DuplicateEntityResult = DuplicateEntityError | DuplicateEntitySuccess;
-
-export type DuplicateEntitySuccess = {
-  __typename?: 'DuplicateEntitySuccess';
-  newEntityId: Scalars['ID']['output'];
-};
-
 /** Returned when attempting to create a Customer with an email address already registered to an existing User. */
 export type EmailAddressConflictError = ErrorResult & {
   __typename?: 'EmailAddressConflictError';
@@ -1963,33 +1533,11 @@ export type EmailAddressConflictError = ErrorResult & {
   message: Scalars['String']['output'];
 };
 
-export enum EmploymentType {
-  Full_Time = 'Full_Time',
-  Part_Time = 'Part_Time',
-  Project_Based = 'Project_Based',
-  Task_Based = 'Task_Based'
-}
-
 /** Returned if no OrderLines have been specified for the operation */
 export type EmptyOrderLineSelectionError = ErrorResult & {
   __typename?: 'EmptyOrderLineSelectionError';
   errorCode: ErrorCode;
   message: Scalars['String']['output'];
-};
-
-export type EntityCustomFields = {
-  __typename?: 'EntityCustomFields';
-  customFields: Array<CustomFieldConfig>;
-  entityName: Scalars['String']['output'];
-};
-
-export type EntityDuplicatorDefinition = {
-  __typename?: 'EntityDuplicatorDefinition';
-  args: Array<ConfigArgDefinition>;
-  code: Scalars['String']['output'];
-  description: Scalars['String']['output'];
-  forEntities: Array<Scalars['String']['output']>;
-  requiresPermission: Array<Permission>;
 };
 
 export enum ErrorCode {
@@ -2001,7 +1549,6 @@ export enum ErrorCode {
   COUPON_CODE_INVALID_ERROR = 'COUPON_CODE_INVALID_ERROR',
   COUPON_CODE_LIMIT_ERROR = 'COUPON_CODE_LIMIT_ERROR',
   CREATE_FULFILLMENT_ERROR = 'CREATE_FULFILLMENT_ERROR',
-  DUPLICATE_ENTITY_ERROR = 'DUPLICATE_ENTITY_ERROR',
   EMAIL_ADDRESS_CONFLICT_ERROR = 'EMAIL_ADDRESS_CONFLICT_ERROR',
   EMPTY_ORDER_LINE_SELECTION_ERROR = 'EMPTY_ORDER_LINE_SELECTION_ERROR',
   FACET_IN_USE_ERROR = 'FACET_IN_USE_ERROR',
@@ -2023,7 +1570,6 @@ export enum ErrorCode {
   NOTHING_TO_REFUND_ERROR = 'NOTHING_TO_REFUND_ERROR',
   NO_ACTIVE_ORDER_ERROR = 'NO_ACTIVE_ORDER_ERROR',
   NO_CHANGES_SPECIFIED_ERROR = 'NO_CHANGES_SPECIFIED_ERROR',
-  ORDER_INTERCEPTOR_ERROR = 'ORDER_INTERCEPTOR_ERROR',
   ORDER_LIMIT_ERROR = 'ORDER_LIMIT_ERROR',
   ORDER_MODIFICATION_ERROR = 'ORDER_MODIFICATION_ERROR',
   ORDER_MODIFICATION_STATE_ERROR = 'ORDER_MODIFICATION_STATE_ERROR',
@@ -2033,7 +1579,6 @@ export enum ErrorCode {
   PAYMENT_STATE_TRANSITION_ERROR = 'PAYMENT_STATE_TRANSITION_ERROR',
   PRODUCT_OPTION_IN_USE_ERROR = 'PRODUCT_OPTION_IN_USE_ERROR',
   QUANTITY_TOO_GREAT_ERROR = 'QUANTITY_TOO_GREAT_ERROR',
-  REFUND_AMOUNT_ERROR = 'REFUND_AMOUNT_ERROR',
   REFUND_ORDER_STATE_ERROR = 'REFUND_ORDER_STATE_ERROR',
   REFUND_PAYMENT_ID_MISSING_ERROR = 'REFUND_PAYMENT_ID_MISSING_ERROR',
   REFUND_STATE_TRANSITION_ERROR = 'REFUND_STATE_TRANSITION_ERROR',
@@ -2057,19 +1602,10 @@ export type Facet = Node & {
   name: Scalars['String']['output'];
   translations: Array<FacetTranslation>;
   updatedAt: Scalars['DateTime']['output'];
-  /** Returns a paginated, sortable, filterable list of the Facet's values. Added in v2.1.0. */
-  valueList: FacetValueList;
   values: Array<FacetValue>;
 };
 
-
-export type FacetValueListArgs = {
-  options?: InputMaybe<FacetValueListOptions>;
-};
-
 export type FacetFilterParameter = {
-  _and?: InputMaybe<Array<FacetFilterParameter>>;
-  _or?: InputMaybe<Array<FacetFilterParameter>>;
   code?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   id?: InputMaybe<IdOperators>;
@@ -2097,7 +1633,7 @@ export type FacetList = PaginatedList & {
 export type FacetListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<FacetFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -2137,7 +1673,6 @@ export type FacetValue = Node & {
   createdAt: Scalars['DateTime']['output'];
   customFields?: Maybe<Scalars['JSON']['output']>;
   facet: Facet;
-  facetId: Scalars['ID']['output'];
   id: Scalars['ID']['output'];
   languageCode: LanguageCode;
   name: Scalars['String']['output'];
@@ -2159,11 +1694,8 @@ export type FacetValueFilterInput = {
 };
 
 export type FacetValueFilterParameter = {
-  _and?: InputMaybe<Array<FacetValueFilterParameter>>;
-  _or?: InputMaybe<Array<FacetValueFilterParameter>>;
   code?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
-  facetId?: InputMaybe<IdOperators>;
   id?: InputMaybe<IdOperators>;
   languageCode?: InputMaybe<StringOperators>;
   name?: InputMaybe<StringOperators>;
@@ -2179,7 +1711,7 @@ export type FacetValueList = PaginatedList & {
 export type FacetValueListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<FacetValueFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -2202,7 +1734,6 @@ export type FacetValueResult = {
 export type FacetValueSortParameter = {
   code?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
-  facetId?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
   name?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
@@ -2235,20 +1766,6 @@ export type FloatCustomFieldConfig = CustomField & {
   name: Scalars['String']['output'];
   nullable?: Maybe<Scalars['Boolean']['output']>;
   readonly?: Maybe<Scalars['Boolean']['output']>;
-  requiresPermission?: Maybe<Array<Permission>>;
-  step?: Maybe<Scalars['Float']['output']>;
-  type: Scalars['String']['output'];
-  ui?: Maybe<Scalars['JSON']['output']>;
-};
-
-export type FloatStructFieldConfig = StructField & {
-  __typename?: 'FloatStructFieldConfig';
-  description?: Maybe<Array<LocalizedString>>;
-  label?: Maybe<Array<LocalizedString>>;
-  list: Scalars['Boolean']['output'];
-  max?: Maybe<Scalars['Float']['output']>;
-  min?: Maybe<Scalars['Float']['output']>;
-  name: Scalars['String']['output'];
   step?: Maybe<Scalars['Float']['output']>;
   type: Scalars['String']['output'];
   ui?: Maybe<Scalars['JSON']['output']>;
@@ -2319,17 +1836,10 @@ export type GuestCheckoutError = ErrorResult & {
   message: Scalars['String']['output'];
 };
 
-export enum HiringUrgencyType {
-  ASAP = 'ASAP',
-  Flexible = 'Flexible',
-  Urgent = 'Urgent'
-}
-
 export type HistoryEntry = Node & {
   __typename?: 'HistoryEntry';
   administrator?: Maybe<Administrator>;
   createdAt: Scalars['DateTime']['output'];
-  customFields?: Maybe<Scalars['JSON']['output']>;
   data: Scalars['JSON']['output'];
   id: Scalars['ID']['output'];
   isPublic: Scalars['Boolean']['output'];
@@ -2338,8 +1848,6 @@ export type HistoryEntry = Node & {
 };
 
 export type HistoryEntryFilterParameter = {
-  _and?: InputMaybe<Array<HistoryEntryFilterParameter>>;
-  _or?: InputMaybe<Array<HistoryEntryFilterParameter>>;
   createdAt?: InputMaybe<DateOperators>;
   id?: InputMaybe<IdOperators>;
   isPublic?: InputMaybe<BooleanOperators>;
@@ -2356,7 +1864,7 @@ export type HistoryEntryList = PaginatedList & {
 export type HistoryEntryListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<HistoryEntryFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -2390,7 +1898,6 @@ export enum HistoryEntryType {
   ORDER_CANCELLATION = 'ORDER_CANCELLATION',
   ORDER_COUPON_APPLIED = 'ORDER_COUPON_APPLIED',
   ORDER_COUPON_REMOVED = 'ORDER_COUPON_REMOVED',
-  ORDER_CUSTOMER_UPDATED = 'ORDER_CUSTOMER_UPDATED',
   ORDER_FULFILLMENT = 'ORDER_FULFILLMENT',
   ORDER_FULFILLMENT_TRANSITION = 'ORDER_FULFILLMENT_TRANSITION',
   ORDER_MODIFIED = 'ORDER_MODIFIED',
@@ -2399,57 +1906,6 @@ export enum HistoryEntryType {
   ORDER_REFUND_TRANSITION = 'ORDER_REFUND_TRANSITION',
   ORDER_STATE_TRANSITION = 'ORDER_STATE_TRANSITION'
 }
-
-export type HyperclicksContact = Node & {
-  __typename?: 'HyperclicksContact';
-  company?: Maybe<Scalars['String']['output']>;
-  createdAt: Scalars['DateTime']['output'];
-  email: Scalars['String']['output'];
-  fullName: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
-  message?: Maybe<Scalars['String']['output']>;
-  phone: Scalars['String']['output'];
-  updatedAt: Scalars['DateTime']['output'];
-};
-
-export type HyperclicksContactFilterParameter = {
-  _and?: InputMaybe<Array<HyperclicksContactFilterParameter>>;
-  _or?: InputMaybe<Array<HyperclicksContactFilterParameter>>;
-  company?: InputMaybe<StringOperators>;
-  createdAt?: InputMaybe<DateOperators>;
-  email?: InputMaybe<StringOperators>;
-  fullName?: InputMaybe<StringOperators>;
-  id?: InputMaybe<IdOperators>;
-  message?: InputMaybe<StringOperators>;
-  phone?: InputMaybe<StringOperators>;
-  updatedAt?: InputMaybe<DateOperators>;
-};
-
-export type HyperclicksContactList = PaginatedList & {
-  __typename?: 'HyperclicksContactList';
-  items: Array<HyperclicksContact>;
-  totalItems: Scalars['Int']['output'];
-};
-
-export type HyperclicksContactListOptions = {
-  filter?: InputMaybe<HyperclicksContactFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
-  filterOperator?: InputMaybe<LogicalOperator>;
-  skip?: InputMaybe<Scalars['Int']['input']>;
-  sort?: InputMaybe<HyperclicksContactSortParameter>;
-  take?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type HyperclicksContactSortParameter = {
-  company?: InputMaybe<SortOrder>;
-  createdAt?: InputMaybe<SortOrder>;
-  email?: InputMaybe<SortOrder>;
-  fullName?: InputMaybe<SortOrder>;
-  id?: InputMaybe<SortOrder>;
-  message?: InputMaybe<SortOrder>;
-  phone?: InputMaybe<SortOrder>;
-  updatedAt?: InputMaybe<SortOrder>;
-};
 
 /** Operators for filtering on a list of ID fields */
 export type IdListOperators = {
@@ -2463,76 +1919,6 @@ export type IdOperators = {
   isNull?: InputMaybe<Scalars['Boolean']['input']>;
   notEq?: InputMaybe<Scalars['String']['input']>;
   notIn?: InputMaybe<Array<Scalars['String']['input']>>;
-};
-
-export type IdeaContact = Node & {
-  __typename?: 'IdeaContact';
-  createdAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  idea: Scalars['String']['output'];
-  message: Scalars['String']['output'];
-  name: Scalars['String']['output'];
-  registered: Scalars['Boolean']['output'];
-  team: Scalars['Boolean']['output'];
-  updatedAt: Scalars['DateTime']['output'];
-};
-
-export type IdeaContactAddInput = {
-  idea: Scalars['String']['input'];
-  message: Scalars['String']['input'];
-  name: Scalars['String']['input'];
-  registered: Scalars['Boolean']['input'];
-  team: Scalars['Boolean']['input'];
-};
-
-export type IdeaContactFilterParameter = {
-  _and?: InputMaybe<Array<IdeaContactFilterParameter>>;
-  _or?: InputMaybe<Array<IdeaContactFilterParameter>>;
-  createdAt?: InputMaybe<DateOperators>;
-  id?: InputMaybe<IdOperators>;
-  idea?: InputMaybe<StringOperators>;
-  message?: InputMaybe<StringOperators>;
-  name?: InputMaybe<StringOperators>;
-  registered?: InputMaybe<BooleanOperators>;
-  team?: InputMaybe<BooleanOperators>;
-  updatedAt?: InputMaybe<DateOperators>;
-};
-
-export type IdeaContactList = PaginatedList & {
-  __typename?: 'IdeaContactList';
-  items: Array<IdeaContact>;
-  totalItems: Scalars['Int']['output'];
-};
-
-export type IdeaContactListOptions = {
-  /** Allows the results to be filtered */
-  filter?: InputMaybe<IdeaContactFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
-  filterOperator?: InputMaybe<LogicalOperator>;
-  /** Skips the first n results, for use in pagination */
-  skip?: InputMaybe<Scalars['Int']['input']>;
-  /** Specifies which properties to sort the results by */
-  sort?: InputMaybe<IdeaContactSortParameter>;
-  /** Takes n results, for use in pagination */
-  take?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type IdeaContactSortParameter = {
-  createdAt?: InputMaybe<SortOrder>;
-  id?: InputMaybe<SortOrder>;
-  idea?: InputMaybe<SortOrder>;
-  message?: InputMaybe<SortOrder>;
-  name?: InputMaybe<SortOrder>;
-  updatedAt?: InputMaybe<SortOrder>;
-};
-
-export type IdeaContactUpdateInput = {
-  id: Scalars['ID']['input'];
-  idea?: InputMaybe<Scalars['String']['input']>;
-  message?: InputMaybe<Scalars['String']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  registered?: InputMaybe<Scalars['Boolean']['input']>;
-  team?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type ImportInfo = {
@@ -2582,20 +1968,6 @@ export type IntCustomFieldConfig = CustomField & {
   name: Scalars['String']['output'];
   nullable?: Maybe<Scalars['Boolean']['output']>;
   readonly?: Maybe<Scalars['Boolean']['output']>;
-  requiresPermission?: Maybe<Array<Permission>>;
-  step?: Maybe<Scalars['Int']['output']>;
-  type: Scalars['String']['output'];
-  ui?: Maybe<Scalars['JSON']['output']>;
-};
-
-export type IntStructFieldConfig = StructField & {
-  __typename?: 'IntStructFieldConfig';
-  description?: Maybe<Array<LocalizedString>>;
-  label?: Maybe<Array<LocalizedString>>;
-  list: Scalars['Boolean']['output'];
-  max?: Maybe<Scalars['Int']['output']>;
-  min?: Maybe<Scalars['Int']['output']>;
-  name: Scalars['String']['output'];
   step?: Maybe<Scalars['Int']['output']>;
   type: Scalars['String']['output'];
   ui?: Maybe<Scalars['JSON']['output']>;
@@ -2648,8 +2020,6 @@ export type JobBufferSize = {
 };
 
 export type JobFilterParameter = {
-  _and?: InputMaybe<Array<JobFilterParameter>>;
-  _or?: InputMaybe<Array<JobFilterParameter>>;
   attempts?: InputMaybe<NumberOperators>;
   createdAt?: InputMaybe<DateOperators>;
   duration?: InputMaybe<NumberOperators>;
@@ -2672,7 +2042,7 @@ export type JobList = PaginatedList & {
 export type JobListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<JobFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -2713,13 +2083,6 @@ export enum JobState {
   PENDING = 'PENDING',
   RETRYING = 'RETRYING',
   RUNNING = 'RUNNING'
-}
-
-export enum JobStatus {
-  Accepted = 'Accepted',
-  Pending = 'Pending',
-  Rejected = 'Rejected',
-  Reviewed = 'Reviewed'
 }
 
 /**
@@ -3056,14 +2419,6 @@ export type LanguageNotAvailableError = ErrorResult & {
   message: Scalars['String']['output'];
 };
 
-export enum LevelType {
-  Intern = 'Intern',
-  Junior_level = 'Junior_level',
-  Mid_level = 'Mid_level',
-  Senior_level = 'Senior_level',
-  Trainee = 'Trainee'
-}
-
 export type LocaleStringCustomFieldConfig = CustomField & {
   __typename?: 'LocaleStringCustomFieldConfig';
   description?: Maybe<Array<LocalizedString>>;
@@ -3075,7 +2430,6 @@ export type LocaleStringCustomFieldConfig = CustomField & {
   nullable?: Maybe<Scalars['Boolean']['output']>;
   pattern?: Maybe<Scalars['String']['output']>;
   readonly?: Maybe<Scalars['Boolean']['output']>;
-  requiresPermission?: Maybe<Array<Permission>>;
   type: Scalars['String']['output'];
   ui?: Maybe<Scalars['JSON']['output']>;
 };
@@ -3089,7 +2443,6 @@ export type LocaleTextCustomFieldConfig = CustomField & {
   name: Scalars['String']['output'];
   nullable?: Maybe<Scalars['Boolean']['output']>;
   readonly?: Maybe<Scalars['Boolean']['output']>;
-  requiresPermission?: Maybe<Array<Permission>>;
   type: Scalars['String']['output'];
   ui?: Maybe<Scalars['JSON']['output']>;
 };
@@ -3167,12 +2520,6 @@ export type MissingConditionsError = ErrorResult & {
   message: Scalars['String']['output'];
 };
 
-export enum ModeType {
-  Hybrid = 'Hybrid',
-  Onsite = 'Onsite',
-  Remote = 'Remote'
-}
-
 export type ModifyOrderInput = {
   addItems?: InputMaybe<Array<AddItemInput>>;
   adjustOrderLines?: InputMaybe<Array<OrderLineInput>>;
@@ -3181,14 +2528,7 @@ export type ModifyOrderInput = {
   note?: InputMaybe<Scalars['String']['input']>;
   options?: InputMaybe<ModifyOrderOptions>;
   orderId: Scalars['ID']['input'];
-  /**
-   * Deprecated in v2.2.0. Use `refunds` instead to allow multiple refunds to be
-   * applied in the case that multiple payment methods have been used on the order.
-   */
   refund?: InputMaybe<AdministratorRefundInput>;
-  refunds?: InputMaybe<Array<AdministratorRefundInput>>;
-  /** Added in v2.2 */
-  shippingMethodIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   surcharges?: InputMaybe<Array<SurchargeInput>>;
   updateBillingAddress?: InputMaybe<UpdateOrderAddressInput>;
   updateShippingAddress?: InputMaybe<UpdateOrderAddressInput>;
@@ -3199,7 +2539,7 @@ export type ModifyOrderOptions = {
   recalculateShipping?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
-export type ModifyOrderResult = CouponCodeExpiredError | CouponCodeInvalidError | CouponCodeLimitError | IneligibleShippingMethodError | InsufficientStockError | NegativeQuantityError | NoChangesSpecifiedError | Order | OrderLimitError | OrderModificationStateError | PaymentMethodMissingError | RefundPaymentIdMissingError;
+export type ModifyOrderResult = CouponCodeExpiredError | CouponCodeInvalidError | CouponCodeLimitError | InsufficientStockError | NegativeQuantityError | NoChangesSpecifiedError | Order | OrderLimitError | OrderModificationStateError | PaymentMethodMissingError | RefundPaymentIdMissingError;
 
 export type MoveCollectionInput = {
   collectionId: Scalars['ID']['input'];
@@ -3216,12 +2556,9 @@ export type MultipleOrderError = ErrorResult & {
 
 export type Mutation = {
   __typename?: 'Mutation';
-  addContact: Contact;
-  addContactFromBlock: OnBlock;
   /** Add Customers to a CustomerGroup */
   addCustomersToGroup: CustomerGroup;
   addFulfillmentToOrder: AddFulfillmentToOrderResult;
-  addIdeaContact: IdeaContact;
   /** Adds an item to the draft Order. */
   addItemToDraftOrder: UpdateOrderItemsResult;
   /**
@@ -3240,8 +2577,6 @@ export type Mutation = {
   addNoteToOrder: Order;
   /** Add an OptionGroup to a Product */
   addOptionGroupToProduct: Product;
-  addQuote: Quote;
-  addSubscriber: Subscriber;
   /** Adjusts a draft OrderLine. If custom fields are defined on the OrderLine entity, a third argument 'customFields' of type `OrderLineCustomFieldsInput` will be available. */
   adjustDraftOrderLine: UpdateOrderItemsResult;
   /** Applies the given coupon code to the draft Order */
@@ -3249,7 +2584,6 @@ export type Mutation = {
   approveProductReview?: Maybe<ProductReview>;
   /** Assign assets to channel */
   assignAssetsToChannel: Array<Asset>;
-  assignAssetsToTeamMember: TeamMember;
   /** Assigns Collections to the specified Channel */
   assignCollectionsToChannel: Array<Collection>;
   /** Assigns Facets to the specified Channel */
@@ -3277,7 +2611,6 @@ export type Mutation = {
   createAdministrator: Administrator;
   /** Create a new Asset */
   createAssets: Array<CreateAssetResult>;
-  createCareer: Career;
   /** Create a new Channel */
   createChannel: CreateChannelResult;
   /** Create a new Collection */
@@ -3296,8 +2629,6 @@ export type Mutation = {
   createFacet: Facet;
   /** Create one or more FacetValues */
   createFacetValues: Array<FacetValue>;
-  createHyperclicksContact: HyperclicksContact;
-  createPage: Page;
   /** Create existing PaymentMethod */
   createPaymentMethod: PaymentMethod;
   /** Create a new Product */
@@ -3311,7 +2642,6 @@ export type Mutation = {
   createPromotion: CreatePromotionResult;
   /** Create a new Province */
   createProvince: Province;
-  createReferral: Referral;
   /** Create a new Role */
   createRole: Role;
   /** Create a new Seller */
@@ -3325,24 +2655,16 @@ export type Mutation = {
   createTaxCategory: TaxCategory;
   /** Create a new TaxRate */
   createTaxRate: TaxRate;
-  createTeam: Team;
-  createTeamMember: TeamMember;
   /** Create a new Zone */
   createZone: Zone;
   /** Delete an Administrator */
   deleteAdministrator: DeletionResponse;
   /** Delete multiple Administrators */
   deleteAdministrators: Array<DeletionResponse>;
-  deleteAllContacts: Scalars['Boolean']['output'];
-  deleteAllContactsFromBlock: Scalars['Boolean']['output'];
-  deleteAllIdeaContacts: Scalars['Boolean']['output'];
-  deleteAllQuotes: Scalars['Boolean']['output'];
-  deleteApplication: DeletionResponse;
   /** Delete an Asset */
   deleteAsset: DeletionResponse;
   /** Delete multiple Assets */
   deleteAssets: DeletionResponse;
-  deleteCareer: DeletionResponse;
   /** Delete a Channel */
   deleteChannel: DeletionResponse;
   /** Delete multiple Channels */
@@ -3351,7 +2673,6 @@ export type Mutation = {
   deleteCollection: DeletionResponse;
   /** Delete multiple Collections and all of their descendants */
   deleteCollections: Array<DeletionResponse>;
-  deleteContacts: DeletionResponse;
   /** Delete multiple Countries */
   deleteCountries: Array<DeletionResponse>;
   /** Delete a Country */
@@ -3375,9 +2696,7 @@ export type Mutation = {
   deleteFacetValues: Array<DeletionResponse>;
   /** Delete multiple existing Facets */
   deleteFacets: Array<DeletionResponse>;
-  deleteHyperclicksContact: DeletionResponse;
   deleteOrderNote: DeletionResponse;
-  deletePage: DeletionResponse;
   /** Delete a PaymentMethod */
   deletePaymentMethod: DeletionResponse;
   /** Delete multiple PaymentMethods */
@@ -3386,7 +2705,6 @@ export type Mutation = {
   deleteProduct: DeletionResponse;
   /** Delete a ProductOption */
   deleteProductOption: DeletionResponse;
-  deleteProductReview: DeletionResponse;
   /** Delete a ProductVariant */
   deleteProductVariant: DeletionResponse;
   /** Delete multiple ProductVariants */
@@ -3397,7 +2715,6 @@ export type Mutation = {
   deletePromotions: Array<DeletionResponse>;
   /** Delete a Province */
   deleteProvince: DeletionResponse;
-  deleteReferral: DeletionResponse;
   /** Delete an existing Role */
   deleteRole: DeletionResponse;
   /** Delete multiple Roles */
@@ -3410,14 +2727,8 @@ export type Mutation = {
   deleteShippingMethod: DeletionResponse;
   /** Delete multiple ShippingMethods */
   deleteShippingMethods: Array<DeletionResponse>;
-  deleteSingleContact: DeletionResponse;
-  deleteSingleContactFromBlock: DeletionResponse;
-  deleteSingleIdeaContact: DeletionResponse;
-  deleteSingleQuote: DeletionResponse;
   deleteStockLocation: DeletionResponse;
   deleteStockLocations: Array<DeletionResponse>;
-  deleteSubscriber: DeletionResponse;
-  deleteSubscribers: Scalars['Boolean']['output'];
   /** Delete an existing Tag */
   deleteTag: DeletionResponse;
   /** Deletes multiple TaxCategories */
@@ -3428,26 +2739,13 @@ export type Mutation = {
   deleteTaxRate: DeletionResponse;
   /** Delete multiple TaxRates */
   deleteTaxRates: Array<DeletionResponse>;
-  deleteTeam: DeletionResponse;
-  deleteTeamMember: DeletionResponse;
   /** Delete a Zone */
   deleteZone: DeletionResponse;
   /** Delete a Zone */
   deleteZones: Array<DeletionResponse>;
-  /**
-   * Duplicate an existing entity using a specific EntityDuplicator.
-   * Since v2.2.0.
-   */
-  duplicateEntity: DuplicateEntityResult;
   flushBufferedJobs: Success;
-  generateRandomProducts: Job;
   importProducts?: Maybe<ImportInfo>;
-  /**
-   * Authenticates the user using the native authentication strategy. This mutation is an alias for authenticate({ native: { ... }})
-   *
-   * The `rememberMe` option applies when using cookie-based sessions, and if `true` it will set the maxAge of the session cookie
-   * to 1 year.
-   */
+  /** Authenticates the user using the native authentication strategy. This mutation is an alias for `authenticate({ native: { ... }})` */
   login: NativeAuthenticationResult;
   logout: Success;
   /**
@@ -3504,31 +2802,21 @@ export type Mutation = {
   /** Sets the shipping method by id, which can be obtained with the `eligibleShippingMethodsForDraftOrder` query */
   setDraftOrderShippingMethod: SetOrderShippingMethodResult;
   setOrderCustomFields?: Maybe<Order>;
-  /** Allows a different Customer to be assigned to an Order. Added in v2.2.0. */
-  setOrderCustomer?: Maybe<Order>;
   settlePayment: SettlePaymentResult;
   settleRefund: SettleRefundResult;
   transitionFulfillmentToState: TransitionFulfillmentToStateResult;
   transitionOrderToState?: Maybe<TransitionOrderToStateResult>;
   transitionPaymentToState: TransitionPaymentToStateResult;
-  /** Unsets the billing address for a draft Order */
-  unsetDraftOrderBillingAddress: Order;
-  /** Unsets the shipping address for a draft Order */
-  unsetDraftOrderShippingAddress: Order;
   /** Update the active (currently logged-in) Administrator */
   updateActiveAdministrator: Administrator;
   /** Update an existing Administrator */
   updateAdministrator: Administrator;
-  updateApplicationStatus: Application;
   /** Update an existing Asset */
   updateAsset: Asset;
-  updateCareer: Career;
   /** Update an existing Channel */
   updateChannel: UpdateChannelResult;
   /** Update an existing Collection */
   updateCollection: Collection;
-  updateContact: Contact;
-  updateContactFromBlock: OnBlock;
   /** Update an existing Country */
   updateCountry: Country;
   /** Update an existing Customer */
@@ -3543,10 +2831,7 @@ export type Mutation = {
   /** Update one or more FacetValues */
   updateFacetValues: Array<FacetValue>;
   updateGlobalSettings: UpdateGlobalSettingsResult;
-  updateHyperclicksContact: HyperclicksContact;
-  updateIdeaContact: IdeaContact;
   updateOrderNote: HistoryEntry;
-  updatePage: Page;
   /** Update an existing PaymentMethod */
   updatePaymentMethod: PaymentMethod;
   /** Update an existing Product */
@@ -3563,8 +2848,6 @@ export type Mutation = {
   updatePromotion: UpdatePromotionResult;
   /** Update an existing Province */
   updateProvince: Province;
-  updateQuote: Quote;
-  updateReferral: Referral;
   /** Update an existing Role */
   updateRole: Role;
   /** Update an existing Seller */
@@ -3572,28 +2855,14 @@ export type Mutation = {
   /** Update an existing ShippingMethod */
   updateShippingMethod: ShippingMethod;
   updateStockLocation: StockLocation;
-  updateSubscriber: Subscriber;
   /** Update an existing Tag */
   updateTag: Tag;
   /** Update an existing TaxCategory */
   updateTaxCategory: TaxCategory;
   /** Update an existing TaxRate */
   updateTaxRate: TaxRate;
-  updateTeam: Team;
-  updateTeamMember: TeamMember;
   /** Update an existing Zone */
   updateZone: Zone;
-  uploadRandomCustomers: Job;
-};
-
-
-export type MutationAddContactArgs = {
-  input: ContactAddInput;
-};
-
-
-export type MutationAddContactFromBlockArgs = {
-  input: OnBlockAddInput;
 };
 
 
@@ -3605,11 +2874,6 @@ export type MutationAddCustomersToGroupArgs = {
 
 export type MutationAddFulfillmentToOrderArgs = {
   input: FulfillOrderInput;
-};
-
-
-export type MutationAddIdeaContactArgs = {
-  input: IdeaContactAddInput;
 };
 
 
@@ -3646,16 +2910,6 @@ export type MutationAddOptionGroupToProductArgs = {
 };
 
 
-export type MutationAddQuoteArgs = {
-  input: QuoteAddInput;
-};
-
-
-export type MutationAddSubscriberArgs = {
-  input: SubscriberAddInput;
-};
-
-
 export type MutationAdjustDraftOrderLineArgs = {
   input: AdjustDraftOrderLineInput;
   orderId: Scalars['ID']['input'];
@@ -3675,11 +2929,6 @@ export type MutationApproveProductReviewArgs = {
 
 export type MutationAssignAssetsToChannelArgs = {
   input: AssignAssetsToChannelInput;
-};
-
-
-export type MutationAssignAssetsToTeamMemberArgs = {
-  input: AssignAssetsToTeamMemberInput;
 };
 
 
@@ -3760,11 +3009,6 @@ export type MutationCreateAssetsArgs = {
 };
 
 
-export type MutationCreateCareerArgs = {
-  data: CareerInput;
-};
-
-
 export type MutationCreateChannelArgs = {
   input: CreateChannelInput;
 };
@@ -3807,16 +3051,6 @@ export type MutationCreateFacetValuesArgs = {
 };
 
 
-export type MutationCreateHyperclicksContactArgs = {
-  input: CreateHyperclicksContactInput;
-};
-
-
-export type MutationCreatePageArgs = {
-  input: CreatePageInput;
-};
-
-
 export type MutationCreatePaymentMethodArgs = {
   input: CreatePaymentMethodInput;
 };
@@ -3849,11 +3083,6 @@ export type MutationCreatePromotionArgs = {
 
 export type MutationCreateProvinceArgs = {
   input: CreateProvinceInput;
-};
-
-
-export type MutationCreateReferralArgs = {
-  input: CreateReferralInput;
 };
 
 
@@ -3892,16 +3121,6 @@ export type MutationCreateTaxRateArgs = {
 };
 
 
-export type MutationCreateTeamArgs = {
-  input: CreateTeamInput;
-};
-
-
-export type MutationCreateTeamMemberArgs = {
-  input: CreateTeamMemberInput;
-};
-
-
 export type MutationCreateZoneArgs = {
   input: CreateZoneInput;
 };
@@ -3917,11 +3136,6 @@ export type MutationDeleteAdministratorsArgs = {
 };
 
 
-export type MutationDeleteApplicationArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type MutationDeleteAssetArgs = {
   input: DeleteAssetInput;
 };
@@ -3929,11 +3143,6 @@ export type MutationDeleteAssetArgs = {
 
 export type MutationDeleteAssetsArgs = {
   input: DeleteAssetsInput;
-};
-
-
-export type MutationDeleteCareerArgs = {
-  id: Scalars['ID']['input'];
 };
 
 
@@ -3953,11 +3162,6 @@ export type MutationDeleteCollectionArgs = {
 
 
 export type MutationDeleteCollectionsArgs = {
-  ids: Array<Scalars['ID']['input']>;
-};
-
-
-export type MutationDeleteContactsArgs = {
   ids: Array<Scalars['ID']['input']>;
 };
 
@@ -4025,17 +3229,7 @@ export type MutationDeleteFacetsArgs = {
 };
 
 
-export type MutationDeleteHyperclicksContactArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type MutationDeleteOrderNoteArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationDeletePageArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -4058,11 +3252,6 @@ export type MutationDeleteProductArgs = {
 
 
 export type MutationDeleteProductOptionArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationDeleteProductReviewArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -4097,11 +3286,6 @@ export type MutationDeleteProvinceArgs = {
 };
 
 
-export type MutationDeleteReferralArgs = {
-  ids: Array<Scalars['ID']['input']>;
-};
-
-
 export type MutationDeleteRoleArgs = {
   id: Scalars['ID']['input'];
 };
@@ -4132,26 +3316,6 @@ export type MutationDeleteShippingMethodsArgs = {
 };
 
 
-export type MutationDeleteSingleContactArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationDeleteSingleContactFromBlockArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationDeleteSingleIdeaContactArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationDeleteSingleQuoteArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type MutationDeleteStockLocationArgs = {
   input: DeleteStockLocationInput;
 };
@@ -4159,11 +3323,6 @@ export type MutationDeleteStockLocationArgs = {
 
 export type MutationDeleteStockLocationsArgs = {
   input: Array<DeleteStockLocationInput>;
-};
-
-
-export type MutationDeleteSubscriberArgs = {
-  id: Scalars['ID']['input'];
 };
 
 
@@ -4192,16 +3351,6 @@ export type MutationDeleteTaxRatesArgs = {
 };
 
 
-export type MutationDeleteTeamArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationDeleteTeamMemberArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type MutationDeleteZoneArgs = {
   id: Scalars['ID']['input'];
 };
@@ -4212,19 +3361,8 @@ export type MutationDeleteZonesArgs = {
 };
 
 
-export type MutationDuplicateEntityArgs = {
-  input: DuplicateEntityInput;
-};
-
-
 export type MutationFlushBufferedJobsArgs = {
   bufferIds?: InputMaybe<Array<Scalars['String']['input']>>;
-};
-
-
-export type MutationGenerateRandomProductsArgs = {
-  skip?: InputMaybe<Scalars['Int']['input']>;
-  take: Scalars['Int']['input'];
 };
 
 
@@ -4373,11 +3511,6 @@ export type MutationSetOrderCustomFieldsArgs = {
 };
 
 
-export type MutationSetOrderCustomerArgs = {
-  input: SetOrderCustomerInput;
-};
-
-
 export type MutationSettlePaymentArgs = {
   id: Scalars['ID']['input'];
 };
@@ -4406,16 +3539,6 @@ export type MutationTransitionPaymentToStateArgs = {
 };
 
 
-export type MutationUnsetDraftOrderBillingAddressArgs = {
-  orderId: Scalars['ID']['input'];
-};
-
-
-export type MutationUnsetDraftOrderShippingAddressArgs = {
-  orderId: Scalars['ID']['input'];
-};
-
-
 export type MutationUpdateActiveAdministratorArgs = {
   input: UpdateActiveAdministratorInput;
 };
@@ -4426,20 +3549,8 @@ export type MutationUpdateAdministratorArgs = {
 };
 
 
-export type MutationUpdateApplicationStatusArgs = {
-  applicationId: Scalars['ID']['input'];
-  status: JobStatus;
-};
-
-
 export type MutationUpdateAssetArgs = {
   input: UpdateAssetInput;
-};
-
-
-export type MutationUpdateCareerArgs = {
-  data: CareerInput;
-  id: Scalars['ID']['input'];
 };
 
 
@@ -4450,16 +3561,6 @@ export type MutationUpdateChannelArgs = {
 
 export type MutationUpdateCollectionArgs = {
   input: UpdateCollectionInput;
-};
-
-
-export type MutationUpdateContactArgs = {
-  input: ContactUpdateInput;
-};
-
-
-export type MutationUpdateContactFromBlockArgs = {
-  input: ContactUpdateInputFromBlock;
 };
 
 
@@ -4503,23 +3604,8 @@ export type MutationUpdateGlobalSettingsArgs = {
 };
 
 
-export type MutationUpdateHyperclicksContactArgs = {
-  input: UpdateHyperclicksContactInput;
-};
-
-
-export type MutationUpdateIdeaContactArgs = {
-  input: IdeaContactUpdateInput;
-};
-
-
 export type MutationUpdateOrderNoteArgs = {
   input: UpdateOrderNoteInput;
-};
-
-
-export type MutationUpdatePageArgs = {
-  input: UpdatePageInput;
 };
 
 
@@ -4568,16 +3654,6 @@ export type MutationUpdateProvinceArgs = {
 };
 
 
-export type MutationUpdateQuoteArgs = {
-  input: QuoteUpdateInput;
-};
-
-
-export type MutationUpdateReferralArgs = {
-  input: UpdateReferralInput;
-};
-
-
 export type MutationUpdateRoleArgs = {
   input: UpdateRoleInput;
 };
@@ -4598,11 +3674,6 @@ export type MutationUpdateStockLocationArgs = {
 };
 
 
-export type MutationUpdateSubscriberArgs = {
-  input: SubscriberUpdateInput;
-};
-
-
 export type MutationUpdateTagArgs = {
   input: UpdateTagInput;
 };
@@ -4618,23 +3689,8 @@ export type MutationUpdateTaxRateArgs = {
 };
 
 
-export type MutationUpdateTeamArgs = {
-  input: UpdateTeamInput;
-};
-
-
-export type MutationUpdateTeamMemberArgs = {
-  input: UpdateTeamMemberInput;
-};
-
-
 export type MutationUpdateZoneArgs = {
   input: UpdateZoneInput;
-};
-
-
-export type MutationUploadRandomCustomersArgs = {
-  take: Scalars['Int']['input'];
 };
 
 export type NativeAuthInput = {
@@ -4705,76 +3761,6 @@ export type NumberOperators = {
 export type NumberRange = {
   end: Scalars['Float']['input'];
   start: Scalars['Float']['input'];
-};
-
-export type OnBlock = Node & {
-  __typename?: 'OnBlock';
-  channelID?: Maybe<Scalars['String']['output']>;
-  createdAt: Scalars['DateTime']['output'];
-  email: Scalars['String']['output'];
-  fullName: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
-  links?: Maybe<Scalars['String']['output']>;
-  message?: Maybe<Scalars['String']['output']>;
-  phone?: Maybe<Scalars['String']['output']>;
-  plan: Plan;
-  updatedAt: Scalars['DateTime']['output'];
-};
-
-export type OnBlockAddInput = {
-  channelID?: InputMaybe<Scalars['String']['input']>;
-  email: Scalars['String']['input'];
-  fullName: Scalars['String']['input'];
-  links?: InputMaybe<Scalars['String']['input']>;
-  message?: InputMaybe<Scalars['String']['input']>;
-  phone?: InputMaybe<Scalars['String']['input']>;
-  plan: Scalars['String']['input'];
-};
-
-export type OnBlockFilterParameter = {
-  _and?: InputMaybe<Array<OnBlockFilterParameter>>;
-  _or?: InputMaybe<Array<OnBlockFilterParameter>>;
-  channelID?: InputMaybe<StringOperators>;
-  createdAt?: InputMaybe<DateOperators>;
-  email?: InputMaybe<StringOperators>;
-  fullName?: InputMaybe<StringOperators>;
-  id?: InputMaybe<IdOperators>;
-  links?: InputMaybe<StringOperators>;
-  message?: InputMaybe<StringOperators>;
-  phone?: InputMaybe<StringOperators>;
-  plan?: InputMaybe<StringOperators>;
-  updatedAt?: InputMaybe<DateOperators>;
-};
-
-export type OnBlockList = PaginatedList & {
-  __typename?: 'OnBlockList';
-  items: Array<OnBlock>;
-  totalItems: Scalars['Int']['output'];
-};
-
-export type OnBlockListOptions = {
-  /** Allows the results to be filtered */
-  filter?: InputMaybe<OnBlockFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
-  filterOperator?: InputMaybe<LogicalOperator>;
-  /** Skips the first n results, for use in pagination */
-  skip?: InputMaybe<Scalars['Int']['input']>;
-  /** Specifies which properties to sort the results by */
-  sort?: InputMaybe<OnBlockSortParameter>;
-  /** Takes n results, for use in pagination */
-  take?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type OnBlockSortParameter = {
-  channelID?: InputMaybe<SortOrder>;
-  createdAt?: InputMaybe<SortOrder>;
-  email?: InputMaybe<SortOrder>;
-  fullName?: InputMaybe<SortOrder>;
-  id?: InputMaybe<SortOrder>;
-  links?: InputMaybe<SortOrder>;
-  message?: InputMaybe<SortOrder>;
-  phone?: InputMaybe<SortOrder>;
-  updatedAt?: InputMaybe<SortOrder>;
 };
 
 export type Order = Node & {
@@ -4862,8 +3848,6 @@ export type OrderAddress = {
 };
 
 export type OrderFilterParameter = {
-  _and?: InputMaybe<Array<OrderFilterParameter>>;
-  _or?: InputMaybe<Array<OrderFilterParameter>>;
   active?: InputMaybe<BooleanOperators>;
   aggregateOrderId?: InputMaybe<IdOperators>;
   code?: InputMaybe<StringOperators>;
@@ -4883,14 +3867,6 @@ export type OrderFilterParameter = {
   transactionId?: InputMaybe<StringOperators>;
   type?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
-};
-
-/** Returned when an order operation is rejected by an OrderInterceptor method. */
-export type OrderInterceptorError = ErrorResult & {
-  __typename?: 'OrderInterceptorError';
-  errorCode: ErrorCode;
-  interceptorError: Scalars['String']['output'];
-  message: Scalars['String']['output'];
 };
 
 /** Returned when the maximum order size limit has been reached. */
@@ -4950,7 +3926,6 @@ export type OrderLine = Node & {
   proratedUnitPrice: Scalars['Money']['output'];
   /** The proratedUnitPrice including tax */
   proratedUnitPriceWithTax: Scalars['Money']['output'];
-  /** The quantity of items purchased */
   quantity: Scalars['Int']['output'];
   taxLines: Array<TaxLine>;
   taxRate: Scalars['Float']['output'];
@@ -4979,7 +3954,7 @@ export type OrderList = PaginatedList & {
 export type OrderListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<OrderFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -5083,64 +4058,6 @@ export enum OrderType {
   Seller = 'Seller'
 }
 
-export type Page = Node & {
-  __typename?: 'Page';
-  content: Scalars['String']['output'];
-  createdAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  metaDescription?: Maybe<Scalars['String']['output']>;
-  metaTags?: Maybe<Scalars['String']['output']>;
-  metaTitle?: Maybe<Scalars['String']['output']>;
-  name: Scalars['String']['output'];
-  slug: Scalars['String']['output'];
-  updatedAt: Scalars['DateTime']['output'];
-};
-
-export type PageFilterParameter = {
-  _and?: InputMaybe<Array<PageFilterParameter>>;
-  _or?: InputMaybe<Array<PageFilterParameter>>;
-  content?: InputMaybe<StringOperators>;
-  createdAt?: InputMaybe<DateOperators>;
-  id?: InputMaybe<IdOperators>;
-  metaDescription?: InputMaybe<StringOperators>;
-  metaTags?: InputMaybe<StringOperators>;
-  metaTitle?: InputMaybe<StringOperators>;
-  name?: InputMaybe<StringOperators>;
-  slug?: InputMaybe<StringOperators>;
-  updatedAt?: InputMaybe<DateOperators>;
-};
-
-export type PageList = PaginatedList & {
-  __typename?: 'PageList';
-  items: Array<Page>;
-  totalItems: Scalars['Int']['output'];
-};
-
-export type PageListOptions = {
-  /** Allows the results to be filtered */
-  filter?: InputMaybe<PageFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
-  filterOperator?: InputMaybe<LogicalOperator>;
-  /** Skips the first n results, for use in pagination */
-  skip?: InputMaybe<Scalars['Int']['input']>;
-  /** Specifies which properties to sort the results by */
-  sort?: InputMaybe<PageSortParameter>;
-  /** Takes n results, for use in pagination */
-  take?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type PageSortParameter = {
-  content?: InputMaybe<SortOrder>;
-  createdAt?: InputMaybe<SortOrder>;
-  id?: InputMaybe<SortOrder>;
-  metaDescription?: InputMaybe<SortOrder>;
-  metaTags?: InputMaybe<SortOrder>;
-  metaTitle?: InputMaybe<SortOrder>;
-  name?: InputMaybe<SortOrder>;
-  slug?: InputMaybe<SortOrder>;
-  updatedAt?: InputMaybe<SortOrder>;
-};
-
 export type PaginatedList = {
   items: Array<Node>;
   totalItems: Scalars['Int']['output'];
@@ -5150,7 +4067,6 @@ export type Payment = Node & {
   __typename?: 'Payment';
   amount: Scalars['Money']['output'];
   createdAt: Scalars['DateTime']['output'];
-  customFields?: Maybe<Scalars['JSON']['output']>;
   errorMessage?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   metadata?: Maybe<Scalars['JSON']['output']>;
@@ -5178,8 +4094,6 @@ export type PaymentMethod = Node & {
 };
 
 export type PaymentMethodFilterParameter = {
-  _and?: InputMaybe<Array<PaymentMethodFilterParameter>>;
-  _or?: InputMaybe<Array<PaymentMethodFilterParameter>>;
   code?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   description?: InputMaybe<StringOperators>;
@@ -5198,7 +4112,7 @@ export type PaymentMethodList = PaginatedList & {
 export type PaymentMethodListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<PaymentMethodFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -5326,12 +4240,8 @@ export enum Permission {
   CreateCustomerGroup = 'CreateCustomerGroup',
   /** Grants permission to create Facet */
   CreateFacet = 'CreateFacet',
-  /** Grants permission to create Jobs */
-  CreateJobs = 'CreateJobs',
   /** Grants permission to create Order */
   CreateOrder = 'CreateOrder',
-  /** Grants permission to create Pages */
-  CreatePages = 'CreatePages',
   /** Grants permission to create PaymentMethod */
   CreatePaymentMethod = 'CreatePaymentMethod',
   /** Grants permission to create Product */
@@ -5354,8 +4264,6 @@ export enum Permission {
   CreateTaxCategory = 'CreateTaxCategory',
   /** Grants permission to create TaxRate */
   CreateTaxRate = 'CreateTaxRate',
-  /** Grants permission to create Teams */
-  CreateTeams = 'CreateTeams',
   /** Grants permission to create Zone */
   CreateZone = 'CreateZone',
   /** Grants permission to delete Administrator */
@@ -5376,12 +4284,8 @@ export enum Permission {
   DeleteCustomerGroup = 'DeleteCustomerGroup',
   /** Grants permission to delete Facet */
   DeleteFacet = 'DeleteFacet',
-  /** Grants permission to delete Jobs */
-  DeleteJobs = 'DeleteJobs',
   /** Grants permission to delete Order */
   DeleteOrder = 'DeleteOrder',
-  /** Grants permission to delete Pages */
-  DeletePages = 'DeletePages',
   /** Grants permission to delete PaymentMethod */
   DeletePaymentMethod = 'DeletePaymentMethod',
   /** Grants permission to delete Product */
@@ -5404,8 +4308,6 @@ export enum Permission {
   DeleteTaxCategory = 'DeleteTaxCategory',
   /** Grants permission to delete TaxRate */
   DeleteTaxRate = 'DeleteTaxRate',
-  /** Grants permission to delete Teams */
-  DeleteTeams = 'DeleteTeams',
   /** Grants permission to delete Zone */
   DeleteZone = 'DeleteZone',
   /** Owner means the user owns this entity, e.g. a Customer's own Order */
@@ -5430,12 +4332,8 @@ export enum Permission {
   ReadCustomerGroup = 'ReadCustomerGroup',
   /** Grants permission to read Facet */
   ReadFacet = 'ReadFacet',
-  /** Grants permission to read Jobs */
-  ReadJobs = 'ReadJobs',
   /** Grants permission to read Order */
   ReadOrder = 'ReadOrder',
-  /** Grants permission to read Pages */
-  ReadPages = 'ReadPages',
   /** Grants permission to read PaymentMethod */
   ReadPaymentMethod = 'ReadPaymentMethod',
   /** Grants permission to read Product */
@@ -5458,8 +4356,6 @@ export enum Permission {
   ReadTaxCategory = 'ReadTaxCategory',
   /** Grants permission to read TaxRate */
   ReadTaxRate = 'ReadTaxRate',
-  /** Grants permission to read Teams */
-  ReadTeams = 'ReadTeams',
   /** Grants permission to read Zone */
   ReadZone = 'ReadZone',
   /** SuperAdmin has unrestricted access to all operations */
@@ -5484,12 +4380,8 @@ export enum Permission {
   UpdateFacet = 'UpdateFacet',
   /** Grants permission to update GlobalSettings */
   UpdateGlobalSettings = 'UpdateGlobalSettings',
-  /** Grants permission to update Jobs */
-  UpdateJobs = 'UpdateJobs',
   /** Grants permission to update Order */
   UpdateOrder = 'UpdateOrder',
-  /** Grants permission to update Pages */
-  UpdatePages = 'UpdatePages',
   /** Grants permission to update PaymentMethod */
   UpdatePaymentMethod = 'UpdatePaymentMethod',
   /** Grants permission to update Product */
@@ -5512,8 +4404,6 @@ export enum Permission {
   UpdateTaxCategory = 'UpdateTaxCategory',
   /** Grants permission to update TaxRate */
   UpdateTaxRate = 'UpdateTaxRate',
-  /** Grants permission to update Teams */
-  UpdateTeams = 'UpdateTeams',
   /** Grants permission to update Zone */
   UpdateZone = 'UpdateZone'
 }
@@ -5524,12 +4414,6 @@ export type PermissionDefinition = {
   description: Scalars['String']['output'];
   name: Scalars['String']['output'];
 };
-
-export enum Plan {
-  Advanced = 'Advanced',
-  Basic = 'Basic',
-  Premium = 'Premium'
-}
 
 export type PreviewCollectionVariantsInput = {
   filters: Array<ConfigurableOperationInput>;
@@ -5582,16 +4466,12 @@ export type ProductVariantListArgs = {
 
 export type ProductCustomFields = {
   __typename?: 'ProductCustomFields';
-  crossSell?: Maybe<Array<Product>>;
   featuredReview?: Maybe<ProductReview>;
   reviewCount?: Maybe<Scalars['Float']['output']>;
   reviewRating?: Maybe<Scalars['Float']['output']>;
-  upSell?: Maybe<Array<Product>>;
 };
 
 export type ProductFilterParameter = {
-  _and?: InputMaybe<Array<ProductFilterParameter>>;
-  _or?: InputMaybe<Array<ProductFilterParameter>>;
   createdAt?: InputMaybe<DateOperators>;
   description?: InputMaybe<StringOperators>;
   enabled?: InputMaybe<BooleanOperators>;
@@ -5601,7 +4481,6 @@ export type ProductFilterParameter = {
   name?: InputMaybe<StringOperators>;
   reviewCount?: InputMaybe<NumberOperators>;
   reviewRating?: InputMaybe<NumberOperators>;
-  sku?: InputMaybe<StringOperators>;
   slug?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
 };
@@ -5615,7 +4494,7 @@ export type ProductList = PaginatedList & {
 export type ProductListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<ProductFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -5696,8 +4575,8 @@ export type ProductReview = Node & {
   __typename?: 'ProductReview';
   author?: Maybe<Customer>;
   authorLocation?: Maybe<Scalars['String']['output']>;
-  authorName?: Maybe<Scalars['String']['output']>;
-  body: Scalars['String']['output'];
+  authorName: Scalars['String']['output'];
+  body?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['DateTime']['output'];
   downvotes: Scalars['Int']['output'];
   id: Scalars['ID']['output'];
@@ -5707,14 +4586,12 @@ export type ProductReview = Node & {
   response?: Maybe<Scalars['String']['output']>;
   responseCreatedAt?: Maybe<Scalars['DateTime']['output']>;
   state: Scalars['String']['output'];
-  summary?: Maybe<Scalars['String']['output']>;
+  summary: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
   upvotes: Scalars['Int']['output'];
 };
 
 export type ProductReviewFilterParameter = {
-  _and?: InputMaybe<Array<ProductReviewFilterParameter>>;
-  _or?: InputMaybe<Array<ProductReviewFilterParameter>>;
   authorLocation?: InputMaybe<StringOperators>;
   authorName?: InputMaybe<StringOperators>;
   body?: InputMaybe<StringOperators>;
@@ -5745,7 +4622,7 @@ export type ProductReviewList = PaginatedList & {
 export type ProductReviewListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<ProductReviewFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -5845,8 +4722,6 @@ export type ProductVariantStockMovementsArgs = {
 };
 
 export type ProductVariantFilterParameter = {
-  _and?: InputMaybe<Array<ProductVariantFilterParameter>>;
-  _or?: InputMaybe<Array<ProductVariantFilterParameter>>;
   createdAt?: InputMaybe<DateOperators>;
   currencyCode?: InputMaybe<StringOperators>;
   enabled?: InputMaybe<BooleanOperators>;
@@ -5876,7 +4751,7 @@ export type ProductVariantList = PaginatedList & {
 export type ProductVariantListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<ProductVariantFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -5889,8 +4764,17 @@ export type ProductVariantListOptions = {
 export type ProductVariantPrice = {
   __typename?: 'ProductVariantPrice';
   currencyCode: CurrencyCode;
-  customFields?: Maybe<Scalars['JSON']['output']>;
-  price: Scalars['Money']['output'];
+  price: Scalars['Int']['output'];
+};
+
+/**
+ * Used to set up update the price of a ProductVariant in a particular Channel.
+ * If the `delete` flag is `true`, the price will be deleted for the given Channel.
+ */
+export type ProductVariantPriceInput = {
+  currencyCode: CurrencyCode;
+  delete?: InputMaybe<Scalars['Boolean']['input']>;
+  price: Scalars['Money']['input'];
 };
 
 export type ProductVariantSortParameter = {
@@ -5940,12 +4824,9 @@ export type Promotion = Node & {
   startsAt?: Maybe<Scalars['DateTime']['output']>;
   translations: Array<PromotionTranslation>;
   updatedAt: Scalars['DateTime']['output'];
-  usageLimit?: Maybe<Scalars['Int']['output']>;
 };
 
 export type PromotionFilterParameter = {
-  _and?: InputMaybe<Array<PromotionFilterParameter>>;
-  _or?: InputMaybe<Array<PromotionFilterParameter>>;
   couponCode?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   description?: InputMaybe<StringOperators>;
@@ -5956,7 +4837,6 @@ export type PromotionFilterParameter = {
   perCustomerUsageLimit?: InputMaybe<NumberOperators>;
   startsAt?: InputMaybe<DateOperators>;
   updatedAt?: InputMaybe<DateOperators>;
-  usageLimit?: InputMaybe<NumberOperators>;
 };
 
 export type PromotionList = PaginatedList & {
@@ -5968,7 +4848,7 @@ export type PromotionList = PaginatedList & {
 export type PromotionListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<PromotionFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -5988,7 +4868,6 @@ export type PromotionSortParameter = {
   perCustomerUsageLimit?: InputMaybe<SortOrder>;
   startsAt?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
-  usageLimit?: InputMaybe<SortOrder>;
 };
 
 export type PromotionTranslation = {
@@ -6026,8 +4905,6 @@ export type Province = Node & Region & {
 };
 
 export type ProvinceFilterParameter = {
-  _and?: InputMaybe<Array<ProvinceFilterParameter>>;
-  _or?: InputMaybe<Array<ProvinceFilterParameter>>;
   code?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   enabled?: InputMaybe<BooleanOperators>;
@@ -6048,7 +4925,7 @@ export type ProvinceList = PaginatedList & {
 export type ProvinceListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<ProvinceFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -6084,8 +4961,6 @@ export type QuantityTooGreatError = ErrorResult & {
 
 export type Query = {
   __typename?: 'Query';
-  Quote?: Maybe<Quote>;
-  Quotes: QuoteList;
   activeAdministrator?: Maybe<Administrator>;
   activeChannel: Channel;
   administrator?: Maybe<Administrator>;
@@ -6100,10 +4975,6 @@ export type Query = {
   collection?: Maybe<Collection>;
   collectionFilters: Array<ConfigurableOperationDefinition>;
   collections: CollectionList;
-  contact?: Maybe<Contact>;
-  contactByIdFromBlock?: Maybe<OnBlock>;
-  contacts: ContactList;
-  contactsFromBlock: OnBlockList;
   countries: CountryList;
   country?: Maybe<Country>;
   customer?: Maybe<Customer>;
@@ -6112,21 +4983,11 @@ export type Query = {
   customers: CustomerList;
   /** Returns a list of eligible shipping methods for the draft Order */
   eligibleShippingMethodsForDraftOrder: Array<ShippingMethodQuote>;
-  /** Returns all configured EntityDuplicators. */
-  entityDuplicators: Array<EntityDuplicatorDefinition>;
   facet?: Maybe<Facet>;
   facetValues: FacetValueList;
   facets: FacetList;
   fulfillmentHandlers: Array<ConfigurableOperationDefinition>;
-  getApplicationsByCareer: ApplicationList;
-  getCareerById: Career;
-  getCareerBySlug: Career;
-  getCareers: CareerList;
   globalSettings: GlobalSettings;
-  hyperclicksContact?: Maybe<HyperclicksContact>;
-  hyperclicksContacts: HyperclicksContactList;
-  ideaContact?: Maybe<IdeaContact>;
-  ideaContacts: IdeaContactList;
   job?: Maybe<Job>;
   jobBufferSize: Array<JobBufferSize>;
   jobQueues: Array<JobQueue>;
@@ -6137,8 +4998,6 @@ export type Query = {
   metricSummary: Array<MetricSummary>;
   order?: Maybe<Order>;
   orders: OrderList;
-  page: Page;
-  pages: PageList;
   paymentMethod?: Maybe<PaymentMethod>;
   paymentMethodEligibilityCheckers: Array<ConfigurableOperationDefinition>;
   paymentMethodHandlers: Array<ConfigurableOperationDefinition>;
@@ -6164,8 +5023,6 @@ export type Query = {
   promotions: PromotionList;
   province?: Maybe<Province>;
   provinces: ProvinceList;
-  referral?: Maybe<Referral>;
-  referrals: ReferralList;
   role?: Maybe<Role>;
   roles: RoleList;
   search: SearchResponse;
@@ -6177,33 +5034,16 @@ export type Query = {
   shippingMethods: ShippingMethodList;
   stockLocation?: Maybe<StockLocation>;
   stockLocations: StockLocationList;
-  subscriber?: Maybe<Subscriber>;
-  subscribers: SubscriberList;
   tag: Tag;
   tags: TagList;
   taxCategories: TaxCategoryList;
   taxCategory?: Maybe<TaxCategory>;
   taxRate?: Maybe<TaxRate>;
   taxRates: TaxRateList;
-  team?: Maybe<Team>;
-  teamMember?: Maybe<TeamMember>;
-  teamMembers: TeamMemberList;
-  teams: TeamList;
   testEligibleShippingMethods: Array<ShippingMethodQuote>;
   testShippingMethod: TestShippingMethodResult;
-  updateStockOfAllVariant: Array<ProductVariant>;
   zone?: Maybe<Zone>;
   zones: ZoneList;
-};
-
-
-export type QueryQuoteArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryQuotesArgs = {
-  options?: InputMaybe<QuoteListOptions>;
 };
 
 
@@ -6245,26 +5085,6 @@ export type QueryCollectionArgs = {
 
 export type QueryCollectionsArgs = {
   options?: InputMaybe<CollectionListOptions>;
-};
-
-
-export type QueryContactArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryContactByIdFromBlockArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryContactsArgs = {
-  options?: InputMaybe<ContactListOptions>;
-};
-
-
-export type QueryContactsFromBlockArgs = {
-  options?: InputMaybe<OnBlockListOptions>;
 };
 
 
@@ -6318,47 +5138,6 @@ export type QueryFacetsArgs = {
 };
 
 
-export type QueryGetApplicationsByCareerArgs = {
-  careerId: Scalars['ID']['input'];
-  options?: InputMaybe<ApplicationListOptions>;
-};
-
-
-export type QueryGetCareerByIdArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryGetCareerBySlugArgs = {
-  slug: Scalars['String']['input'];
-};
-
-
-export type QueryGetCareersArgs = {
-  options?: InputMaybe<CareerListOptions>;
-};
-
-
-export type QueryHyperclicksContactArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryHyperclicksContactsArgs = {
-  options?: InputMaybe<HyperclicksContactListOptions>;
-};
-
-
-export type QueryIdeaContactArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryIdeaContactsArgs = {
-  options?: InputMaybe<IdeaContactListOptions>;
-};
-
-
 export type QueryJobArgs = {
   jobId: Scalars['ID']['input'];
 };
@@ -6391,16 +5170,6 @@ export type QueryOrderArgs = {
 
 export type QueryOrdersArgs = {
   options?: InputMaybe<OrderListOptions>;
-};
-
-
-export type QueryPageArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryPagesArgs = {
-  options?: InputMaybe<PageListOptions>;
 };
 
 
@@ -6482,16 +5251,6 @@ export type QueryProvincesArgs = {
 };
 
 
-export type QueryReferralArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryReferralsArgs = {
-  options?: InputMaybe<ReferralListOptions>;
-};
-
-
 export type QueryRoleArgs = {
   id: Scalars['ID']['input'];
 };
@@ -6537,16 +5296,6 @@ export type QueryStockLocationsArgs = {
 };
 
 
-export type QuerySubscriberArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QuerySubscribersArgs = {
-  options?: InputMaybe<SubscriberListOptions>;
-};
-
-
 export type QueryTagArgs = {
   id: Scalars['ID']['input'];
 };
@@ -6577,26 +5326,6 @@ export type QueryTaxRatesArgs = {
 };
 
 
-export type QueryTeamArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryTeamMemberArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryTeamMembersArgs = {
-  options?: InputMaybe<TeamMemberListOptions>;
-};
-
-
-export type QueryTeamsArgs = {
-  options?: InputMaybe<TeamListOptions>;
-};
-
-
 export type QueryTestEligibleShippingMethodsArgs = {
   input: TestEligibleShippingMethodsInput;
 };
@@ -6604,11 +5333,6 @@ export type QueryTestEligibleShippingMethodsArgs = {
 
 export type QueryTestShippingMethodArgs = {
   input: TestShippingMethodInput;
-};
-
-
-export type QueryUpdateStockOfAllVariantArgs = {
-  amount?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -6621,188 +5345,10 @@ export type QueryZonesArgs = {
   options?: InputMaybe<ZoneListOptions>;
 };
 
-export type Quote = Node & {
-  __typename?: 'Quote';
-  advancedFeatures: Scalars['String']['output'];
-  brandingRequirements: Scalars['String']['output'];
-  businessGoal: Scalars['String']['output'];
-  company: Scalars['String']['output'];
-  competitors: Scalars['String']['output'];
-  createdAt: Scalars['DateTime']['output'];
-  ecommercePlatform: Scalars['String']['output'];
-  email: Scalars['String']['output'];
-  fullName: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
-  otherInfo: Scalars['String']['output'];
-  phone: Scalars['String']['output'];
-  startupInfo: Scalars['String']['output'];
-  targetCustomer: Scalars['String']['output'];
-  updatedAt: Scalars['DateTime']['output'];
-};
-
-export type QuoteAddInput = {
-  advancedFeatures?: InputMaybe<Scalars['String']['input']>;
-  brandingRequirements?: InputMaybe<Scalars['String']['input']>;
-  businessGoal: Scalars['String']['input'];
-  company?: InputMaybe<Scalars['String']['input']>;
-  competitors?: InputMaybe<Scalars['String']['input']>;
-  ecommercePlatform: Scalars['String']['input'];
-  email: Scalars['String']['input'];
-  fullName: Scalars['String']['input'];
-  otherInfo?: InputMaybe<Scalars['String']['input']>;
-  phone?: InputMaybe<Scalars['String']['input']>;
-  startupInfo?: InputMaybe<Scalars['String']['input']>;
-  targetCustomer?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type QuoteFilterParameter = {
-  _and?: InputMaybe<Array<QuoteFilterParameter>>;
-  _or?: InputMaybe<Array<QuoteFilterParameter>>;
-  advancedFeatures?: InputMaybe<StringOperators>;
-  brandingRequirements?: InputMaybe<StringOperators>;
-  businessGoal?: InputMaybe<StringOperators>;
-  company?: InputMaybe<StringOperators>;
-  competitors?: InputMaybe<StringOperators>;
-  createdAt?: InputMaybe<DateOperators>;
-  ecommercePlatform?: InputMaybe<StringOperators>;
-  email?: InputMaybe<StringOperators>;
-  fullName?: InputMaybe<StringOperators>;
-  id?: InputMaybe<IdOperators>;
-  otherInfo?: InputMaybe<StringOperators>;
-  phone?: InputMaybe<StringOperators>;
-  startupInfo?: InputMaybe<StringOperators>;
-  targetCustomer?: InputMaybe<StringOperators>;
-  updatedAt?: InputMaybe<DateOperators>;
-};
-
-export type QuoteList = PaginatedList & {
-  __typename?: 'QuoteList';
-  items: Array<Quote>;
-  totalItems: Scalars['Int']['output'];
-};
-
-export type QuoteListOptions = {
-  /** Allows the results to be filtered */
-  filter?: InputMaybe<QuoteFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
-  filterOperator?: InputMaybe<LogicalOperator>;
-  /** Skips the first n results, for use in pagination */
-  skip?: InputMaybe<Scalars['Int']['input']>;
-  /** Specifies which properties to sort the results by */
-  sort?: InputMaybe<QuoteSortParameter>;
-  /** Takes n results, for use in pagination */
-  take?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type QuoteSortParameter = {
-  advancedFeatures?: InputMaybe<SortOrder>;
-  brandingRequirements?: InputMaybe<SortOrder>;
-  businessGoal?: InputMaybe<SortOrder>;
-  company?: InputMaybe<SortOrder>;
-  competitors?: InputMaybe<SortOrder>;
-  createdAt?: InputMaybe<SortOrder>;
-  ecommercePlatform?: InputMaybe<SortOrder>;
-  email?: InputMaybe<SortOrder>;
-  fullName?: InputMaybe<SortOrder>;
-  id?: InputMaybe<SortOrder>;
-  otherInfo?: InputMaybe<SortOrder>;
-  phone?: InputMaybe<SortOrder>;
-  startupInfo?: InputMaybe<SortOrder>;
-  targetCustomer?: InputMaybe<SortOrder>;
-  updatedAt?: InputMaybe<SortOrder>;
-};
-
-export type QuoteUpdateInput = {
-  advancedFeatures?: InputMaybe<Scalars['String']['input']>;
-  brandingRequirements?: InputMaybe<Scalars['String']['input']>;
-  businessGoal: Scalars['String']['input'];
-  company?: InputMaybe<Scalars['String']['input']>;
-  competitors?: InputMaybe<Scalars['String']['input']>;
-  ecommercePlatform: Scalars['String']['input'];
-  email: Scalars['String']['input'];
-  fullName: Scalars['String']['input'];
-  id: Scalars['ID']['input'];
-  otherInfo?: InputMaybe<Scalars['String']['input']>;
-  phone?: InputMaybe<Scalars['String']['input']>;
-  startupInfo?: InputMaybe<Scalars['String']['input']>;
-  targetCustomer?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type Referral = Node & {
-  __typename?: 'Referral';
-  comments?: Maybe<Scalars['String']['output']>;
-  createdAt: Scalars['DateTime']['output'];
-  email: Scalars['String']['output'];
-  firstName: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
-  interestedProduct?: Maybe<Array<Scalars['String']['output']>>;
-  lastName: Scalars['String']['output'];
-  phone?: Maybe<Scalars['String']['output']>;
-  refereeCompany?: Maybe<Scalars['String']['output']>;
-  refereeEmail: Scalars['String']['output'];
-  refereeFirstName: Scalars['String']['output'];
-  refereeLastName: Scalars['String']['output'];
-  refereePhone?: Maybe<Scalars['String']['output']>;
-  updatedAt: Scalars['DateTime']['output'];
-};
-
-export type ReferralFilterParameter = {
-  _and?: InputMaybe<Array<ReferralFilterParameter>>;
-  _or?: InputMaybe<Array<ReferralFilterParameter>>;
-  comments?: InputMaybe<StringOperators>;
-  createdAt?: InputMaybe<DateOperators>;
-  email?: InputMaybe<StringOperators>;
-  firstName?: InputMaybe<StringOperators>;
-  id?: InputMaybe<IdOperators>;
-  lastName?: InputMaybe<StringOperators>;
-  phone?: InputMaybe<StringOperators>;
-  refereeCompany?: InputMaybe<StringOperators>;
-  refereeEmail?: InputMaybe<StringOperators>;
-  refereeFirstName?: InputMaybe<StringOperators>;
-  refereeLastName?: InputMaybe<StringOperators>;
-  refereePhone?: InputMaybe<StringOperators>;
-  updatedAt?: InputMaybe<DateOperators>;
-};
-
-export type ReferralList = PaginatedList & {
-  __typename?: 'ReferralList';
-  items: Array<Referral>;
-  totalItems: Scalars['Int']['output'];
-};
-
-export type ReferralListOptions = {
-  /** Allows the results to be filtered */
-  filter?: InputMaybe<ReferralFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
-  filterOperator?: InputMaybe<LogicalOperator>;
-  /** Skips the first n results, for use in pagination */
-  skip?: InputMaybe<Scalars['Int']['input']>;
-  /** Specifies which properties to sort the results by */
-  sort?: InputMaybe<ReferralSortParameter>;
-  take: Scalars['Int']['input'];
-};
-
-export type ReferralSortParameter = {
-  comments?: InputMaybe<SortOrder>;
-  createdAt?: InputMaybe<SortOrder>;
-  email?: InputMaybe<SortOrder>;
-  firstName?: InputMaybe<SortOrder>;
-  id?: InputMaybe<SortOrder>;
-  lastName?: InputMaybe<SortOrder>;
-  phone?: InputMaybe<SortOrder>;
-  refereeCompany?: InputMaybe<SortOrder>;
-  refereeEmail?: InputMaybe<SortOrder>;
-  refereeFirstName?: InputMaybe<SortOrder>;
-  refereeLastName?: InputMaybe<SortOrder>;
-  refereePhone?: InputMaybe<SortOrder>;
-  updatedAt?: InputMaybe<SortOrder>;
-};
-
 export type Refund = Node & {
   __typename?: 'Refund';
   adjustment: Scalars['Money']['output'];
   createdAt: Scalars['DateTime']['output'];
-  customFields?: Maybe<Scalars['JSON']['output']>;
   id: Scalars['ID']['output'];
   items: Scalars['Money']['output'];
   lines: Array<RefundLine>;
@@ -6817,14 +5363,6 @@ export type Refund = Node & {
   updatedAt: Scalars['DateTime']['output'];
 };
 
-/** Returned if `amount` is greater than the maximum un-refunded amount of the Payment */
-export type RefundAmountError = ErrorResult & {
-  __typename?: 'RefundAmountError';
-  errorCode: ErrorCode;
-  maximumRefundable: Scalars['Int']['output'];
-  message: Scalars['String']['output'];
-};
-
 export type RefundLine = {
   __typename?: 'RefundLine';
   orderLine: OrderLine;
@@ -6835,16 +5373,14 @@ export type RefundLine = {
 };
 
 export type RefundOrderInput = {
-  /**
-   * The amount to be refunded to this particular payment. This was introduced in v2.2.0 as the preferred way to specify the refund amount.
-   * Can be as much as the total amount of the payment minus the sum of all previous refunds.
-   */
-  amount?: InputMaybe<Scalars['Money']['input']>;
+  adjustment: Scalars['Money']['input'];
+  lines: Array<OrderLineInput>;
   paymentId: Scalars['ID']['input'];
   reason?: InputMaybe<Scalars['String']['input']>;
+  shipping: Scalars['Money']['input'];
 };
 
-export type RefundOrderResult = AlreadyRefundedError | MultipleOrderError | NothingToRefundError | OrderStateTransitionError | PaymentOrderMismatchError | QuantityTooGreatError | Refund | RefundAmountError | RefundOrderStateError | RefundStateTransitionError;
+export type RefundOrderResult = AlreadyRefundedError | MultipleOrderError | NothingToRefundError | OrderStateTransitionError | PaymentOrderMismatchError | QuantityTooGreatError | Refund | RefundOrderStateError | RefundStateTransitionError;
 
 /** Returned if an attempting to refund an Order which is not in the expected state */
 export type RefundOrderStateError = ErrorResult & {
@@ -6907,7 +5443,6 @@ export type RelationCustomFieldConfig = CustomField & {
   name: Scalars['String']['output'];
   nullable?: Maybe<Scalars['Boolean']['output']>;
   readonly?: Maybe<Scalars['Boolean']['output']>;
-  requiresPermission?: Maybe<Array<Permission>>;
   scalarFields: Array<Scalars['String']['output']>;
   type: Scalars['String']['output'];
   ui?: Maybe<Scalars['JSON']['output']>;
@@ -6916,7 +5451,6 @@ export type RelationCustomFieldConfig = CustomField & {
 export type Release = Node & StockMovement & {
   __typename?: 'Release';
   createdAt: Scalars['DateTime']['output'];
-  customFields?: Maybe<Scalars['JSON']['output']>;
   id: Scalars['ID']['output'];
   productVariant: ProductVariant;
   quantity: Scalars['Int']['output'];
@@ -6939,7 +5473,7 @@ export type RemoveFacetsFromChannelInput = {
 
 export type RemoveOptionGroupFromProductResult = Product | ProductOptionInUseError;
 
-export type RemoveOrderItemsResult = Order | OrderInterceptorError | OrderModificationError;
+export type RemoveOrderItemsResult = Order | OrderModificationError;
 
 export type RemovePaymentMethodsFromChannelInput = {
   channelId: Scalars['ID']['input'];
@@ -6974,7 +5508,6 @@ export type RemoveStockLocationsFromChannelInput = {
 export type Return = Node & StockMovement & {
   __typename?: 'Return';
   createdAt: Scalars['DateTime']['output'];
-  customFields?: Maybe<Scalars['JSON']['output']>;
   id: Scalars['ID']['output'];
   productVariant: ProductVariant;
   quantity: Scalars['Int']['output'];
@@ -6994,8 +5527,6 @@ export type Role = Node & {
 };
 
 export type RoleFilterParameter = {
-  _and?: InputMaybe<Array<RoleFilterParameter>>;
-  _or?: InputMaybe<Array<RoleFilterParameter>>;
   code?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   description?: InputMaybe<StringOperators>;
@@ -7012,7 +5543,7 @@ export type RoleList = PaginatedList & {
 export type RoleListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<RoleFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -7033,7 +5564,6 @@ export type RoleSortParameter = {
 export type Sale = Node & StockMovement & {
   __typename?: 'Sale';
   createdAt: Scalars['DateTime']['output'];
-  customFields?: Maybe<Scalars['JSON']['output']>;
   id: Scalars['ID']['output'];
   productVariant: ProductVariant;
   quantity: Scalars['Int']['output'];
@@ -7046,7 +5576,6 @@ export type SearchInput = {
   collectionSlug?: InputMaybe<Scalars['String']['input']>;
   facetValueFilters?: InputMaybe<Array<FacetValueFilterInput>>;
   groupByProduct?: InputMaybe<Scalars['Boolean']['input']>;
-  inStock?: InputMaybe<Scalars['Boolean']['input']>;
   skip?: InputMaybe<Scalars['Int']['input']>;
   sort?: InputMaybe<SearchResultSortParameter>;
   take?: InputMaybe<Scalars['Int']['input']>;
@@ -7077,7 +5606,6 @@ export type SearchResult = {
   enabled: Scalars['Boolean']['output'];
   facetIds: Array<Scalars['ID']['output']>;
   facetValueIds: Array<Scalars['ID']['output']>;
-  inStock: Scalars['Boolean']['output'];
   price: SearchResultPrice;
   priceWithTax: SearchResultPrice;
   productAsset?: Maybe<SearchResultAsset>;
@@ -7117,8 +5645,6 @@ export type Seller = Node & {
 };
 
 export type SellerFilterParameter = {
-  _and?: InputMaybe<Array<SellerFilterParameter>>;
-  _or?: InputMaybe<Array<SellerFilterParameter>>;
   createdAt?: InputMaybe<DateOperators>;
   id?: InputMaybe<IdOperators>;
   name?: InputMaybe<StringOperators>;
@@ -7134,7 +5660,7 @@ export type SellerList = PaginatedList & {
 export type SellerListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<SellerFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -7153,25 +5679,13 @@ export type SellerSortParameter = {
 
 export type ServerConfig = {
   __typename?: 'ServerConfig';
-  /**
-   * This field is deprecated in v2.2 in favor of the entityCustomFields field,
-   * which allows custom fields to be defined on user-supplies entities.
-   */
   customFieldConfig: CustomFields;
-  entityCustomFields: Array<EntityCustomFields>;
-  moneyStrategyPrecision: Scalars['Int']['output'];
   orderProcess: Array<OrderProcessState>;
   permissions: Array<PermissionDefinition>;
   permittedAssetTypes: Array<Scalars['String']['output']>;
 };
 
 export type SetCustomerForDraftOrderResult = EmailAddressConflictError | Order;
-
-export type SetOrderCustomerInput = {
-  customerId: Scalars['ID']['input'];
-  note?: InputMaybe<Scalars['String']['input']>;
-  orderId: Scalars['ID']['input'];
-};
 
 export type SetOrderShippingMethodResult = IneligibleShippingMethodError | NoActiveOrderError | Order | OrderModificationError;
 
@@ -7194,7 +5708,6 @@ export type SettleRefundResult = Refund | RefundStateTransitionError;
 
 export type ShippingLine = {
   __typename?: 'ShippingLine';
-  customFields?: Maybe<Scalars['JSON']['output']>;
   discountedPrice: Scalars['Money']['output'];
   discountedPriceWithTax: Scalars['Money']['output'];
   discounts: Array<Discount>;
@@ -7221,8 +5734,6 @@ export type ShippingMethod = Node & {
 };
 
 export type ShippingMethodFilterParameter = {
-  _and?: InputMaybe<Array<ShippingMethodFilterParameter>>;
-  _or?: InputMaybe<Array<ShippingMethodFilterParameter>>;
   code?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   description?: InputMaybe<StringOperators>;
@@ -7242,7 +5753,7 @@ export type ShippingMethodList = PaginatedList & {
 export type ShippingMethodListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<ShippingMethodFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -7307,7 +5818,6 @@ export enum SortOrder {
 export type StockAdjustment = Node & StockMovement & {
   __typename?: 'StockAdjustment';
   createdAt: Scalars['DateTime']['output'];
-  customFields?: Maybe<Scalars['JSON']['output']>;
   id: Scalars['ID']['output'];
   productVariant: ProductVariant;
   quantity: Scalars['Int']['output'];
@@ -7318,7 +5828,6 @@ export type StockAdjustment = Node & StockMovement & {
 export type StockLevel = Node & {
   __typename?: 'StockLevel';
   createdAt: Scalars['DateTime']['output'];
-  customFields?: Maybe<Scalars['JSON']['output']>;
   id: Scalars['ID']['output'];
   stockAllocated: Scalars['Int']['output'];
   stockLocation: StockLocation;
@@ -7343,8 +5852,6 @@ export type StockLocation = Node & {
 };
 
 export type StockLocationFilterParameter = {
-  _and?: InputMaybe<Array<StockLocationFilterParameter>>;
-  _or?: InputMaybe<Array<StockLocationFilterParameter>>;
   createdAt?: InputMaybe<DateOperators>;
   description?: InputMaybe<StringOperators>;
   id?: InputMaybe<IdOperators>;
@@ -7361,7 +5868,7 @@ export type StockLocationList = PaginatedList & {
 export type StockLocationListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<StockLocationFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -7423,7 +5930,6 @@ export type StringCustomFieldConfig = CustomField & {
   options?: Maybe<Array<StringFieldOption>>;
   pattern?: Maybe<Scalars['String']['output']>;
   readonly?: Maybe<Scalars['Boolean']['output']>;
-  requiresPermission?: Maybe<Array<Permission>>;
   type: Scalars['String']['output'];
   ui?: Maybe<Scalars['JSON']['output']>;
 };
@@ -7449,111 +5955,6 @@ export type StringOperators = {
   notEq?: InputMaybe<Scalars['String']['input']>;
   notIn?: InputMaybe<Array<Scalars['String']['input']>>;
   regex?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type StringStructFieldConfig = StructField & {
-  __typename?: 'StringStructFieldConfig';
-  description?: Maybe<Array<LocalizedString>>;
-  label?: Maybe<Array<LocalizedString>>;
-  length?: Maybe<Scalars['Int']['output']>;
-  list: Scalars['Boolean']['output'];
-  name: Scalars['String']['output'];
-  options?: Maybe<Array<StringFieldOption>>;
-  pattern?: Maybe<Scalars['String']['output']>;
-  type: Scalars['String']['output'];
-  ui?: Maybe<Scalars['JSON']['output']>;
-};
-
-export type StructCustomFieldConfig = CustomField & {
-  __typename?: 'StructCustomFieldConfig';
-  description?: Maybe<Array<LocalizedString>>;
-  fields: Array<StructFieldConfig>;
-  internal?: Maybe<Scalars['Boolean']['output']>;
-  label?: Maybe<Array<LocalizedString>>;
-  list: Scalars['Boolean']['output'];
-  name: Scalars['String']['output'];
-  nullable?: Maybe<Scalars['Boolean']['output']>;
-  readonly?: Maybe<Scalars['Boolean']['output']>;
-  requiresPermission?: Maybe<Array<Permission>>;
-  type: Scalars['String']['output'];
-  ui?: Maybe<Scalars['JSON']['output']>;
-};
-
-export type StructField = {
-  description?: Maybe<Array<LocalizedString>>;
-  label?: Maybe<Array<LocalizedString>>;
-  list?: Maybe<Scalars['Boolean']['output']>;
-  name: Scalars['String']['output'];
-  type: Scalars['String']['output'];
-  ui?: Maybe<Scalars['JSON']['output']>;
-};
-
-export type StructFieldConfig = BooleanStructFieldConfig | DateTimeStructFieldConfig | FloatStructFieldConfig | IntStructFieldConfig | StringStructFieldConfig | TextStructFieldConfig;
-
-export type Subscriber = Node & {
-  __typename?: 'Subscriber';
-  channelID?: Maybe<Scalars['String']['output']>;
-  createdAt: Scalars['DateTime']['output'];
-  email?: Maybe<Scalars['String']['output']>;
-  fullName: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
-  phone?: Maybe<Scalars['String']['output']>;
-  updatedAt: Scalars['DateTime']['output'];
-};
-
-export type SubscriberAddInput = {
-  channelID?: InputMaybe<Scalars['String']['input']>;
-  email?: InputMaybe<Scalars['String']['input']>;
-  fullName?: InputMaybe<Scalars['String']['input']>;
-  phone?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type SubscriberFilterParameter = {
-  _and?: InputMaybe<Array<SubscriberFilterParameter>>;
-  _or?: InputMaybe<Array<SubscriberFilterParameter>>;
-  channelID?: InputMaybe<StringOperators>;
-  createdAt?: InputMaybe<DateOperators>;
-  email?: InputMaybe<StringOperators>;
-  fullName?: InputMaybe<StringOperators>;
-  id?: InputMaybe<IdOperators>;
-  phone?: InputMaybe<StringOperators>;
-  updatedAt?: InputMaybe<DateOperators>;
-};
-
-export type SubscriberList = PaginatedList & {
-  __typename?: 'SubscriberList';
-  items: Array<Subscriber>;
-  totalItems: Scalars['Int']['output'];
-};
-
-export type SubscriberListOptions = {
-  /** Allows the results to be filtered */
-  filter?: InputMaybe<SubscriberFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
-  filterOperator?: InputMaybe<LogicalOperator>;
-  /** Skips the first n results, for use in pagination */
-  skip?: InputMaybe<Scalars['Int']['input']>;
-  /** Specifies which properties to sort the results by */
-  sort?: InputMaybe<SubscriberSortParameter>;
-  /** Takes n results, for use in pagination */
-  take?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type SubscriberSortParameter = {
-  channelID?: InputMaybe<SortOrder>;
-  createdAt?: InputMaybe<SortOrder>;
-  email?: InputMaybe<SortOrder>;
-  fullName?: InputMaybe<SortOrder>;
-  id?: InputMaybe<SortOrder>;
-  phone?: InputMaybe<SortOrder>;
-  updatedAt?: InputMaybe<SortOrder>;
-};
-
-export type SubscriberUpdateInput = {
-  email?: InputMaybe<Scalars['String']['input']>;
-  fullName?: InputMaybe<Scalars['String']['input']>;
-  id: Scalars['ID']['input'];
-  phone?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** Indicates that an operation succeeded, where we do not want to return any more specific information. */
@@ -7593,8 +5994,6 @@ export type Tag = Node & {
 };
 
 export type TagFilterParameter = {
-  _and?: InputMaybe<Array<TagFilterParameter>>;
-  _or?: InputMaybe<Array<TagFilterParameter>>;
   createdAt?: InputMaybe<DateOperators>;
   id?: InputMaybe<IdOperators>;
   updatedAt?: InputMaybe<DateOperators>;
@@ -7610,7 +6009,7 @@ export type TagList = PaginatedList & {
 export type TagListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<TagFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -7638,8 +6037,6 @@ export type TaxCategory = Node & {
 };
 
 export type TaxCategoryFilterParameter = {
-  _and?: InputMaybe<Array<TaxCategoryFilterParameter>>;
-  _or?: InputMaybe<Array<TaxCategoryFilterParameter>>;
   createdAt?: InputMaybe<DateOperators>;
   id?: InputMaybe<IdOperators>;
   isDefault?: InputMaybe<BooleanOperators>;
@@ -7656,7 +6053,7 @@ export type TaxCategoryList = PaginatedList & {
 export type TaxCategoryListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<TaxCategoryFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -7694,8 +6091,6 @@ export type TaxRate = Node & {
 };
 
 export type TaxRateFilterParameter = {
-  _and?: InputMaybe<Array<TaxRateFilterParameter>>;
-  _or?: InputMaybe<Array<TaxRateFilterParameter>>;
   createdAt?: InputMaybe<DateOperators>;
   enabled?: InputMaybe<BooleanOperators>;
   id?: InputMaybe<IdOperators>;
@@ -7713,7 +6108,7 @@ export type TaxRateList = PaginatedList & {
 export type TaxRateListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<TaxRateFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -7729,102 +6124,6 @@ export type TaxRateSortParameter = {
   name?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
   value?: InputMaybe<SortOrder>;
-};
-
-export type Team = Node & {
-  __typename?: 'Team';
-  createdAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  members?: Maybe<Array<TeamMember>>;
-  name: Scalars['String']['output'];
-  updatedAt: Scalars['DateTime']['output'];
-};
-
-export type TeamFilterParameter = {
-  _and?: InputMaybe<Array<TeamFilterParameter>>;
-  _or?: InputMaybe<Array<TeamFilterParameter>>;
-  createdAt?: InputMaybe<DateOperators>;
-  id?: InputMaybe<IdOperators>;
-  name?: InputMaybe<StringOperators>;
-  updatedAt?: InputMaybe<DateOperators>;
-};
-
-export type TeamList = PaginatedList & {
-  __typename?: 'TeamList';
-  items: Array<Team>;
-  totalItems: Scalars['Int']['output'];
-};
-
-export type TeamListOptions = {
-  /** Allows the results to be filtered */
-  filter?: InputMaybe<TeamFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
-  filterOperator?: InputMaybe<LogicalOperator>;
-  /** Skips the first n results, for use in pagination */
-  skip?: InputMaybe<Scalars['Int']['input']>;
-  /** Specifies which properties to sort the results by */
-  sort?: InputMaybe<TeamSortParameter>;
-  /** Takes n results, for use in pagination */
-  take?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type TeamMember = Node & {
-  __typename?: 'TeamMember';
-  asset?: Maybe<Asset>;
-  createdAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  links?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
-  name: Scalars['String']['output'];
-  position?: Maybe<Scalars['String']['output']>;
-  role: Scalars['String']['output'];
-  team?: Maybe<Team>;
-  updatedAt: Scalars['DateTime']['output'];
-};
-
-export type TeamMemberFilterParameter = {
-  _and?: InputMaybe<Array<TeamMemberFilterParameter>>;
-  _or?: InputMaybe<Array<TeamMemberFilterParameter>>;
-  createdAt?: InputMaybe<DateOperators>;
-  id?: InputMaybe<IdOperators>;
-  name?: InputMaybe<StringOperators>;
-  position?: InputMaybe<StringOperators>;
-  role?: InputMaybe<StringOperators>;
-  updatedAt?: InputMaybe<DateOperators>;
-};
-
-export type TeamMemberList = PaginatedList & {
-  __typename?: 'TeamMemberList';
-  items: Array<TeamMember>;
-  totalItems: Scalars['Int']['output'];
-};
-
-export type TeamMemberListOptions = {
-  /** Allows the results to be filtered */
-  filter?: InputMaybe<TeamMemberFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
-  filterOperator?: InputMaybe<LogicalOperator>;
-  /** Skips the first n results, for use in pagination */
-  skip?: InputMaybe<Scalars['Int']['input']>;
-  /** Specifies which properties to sort the results by */
-  sort?: InputMaybe<TeamMemberSortParameter>;
-  /** Takes n results, for use in pagination */
-  take?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type TeamMemberSortParameter = {
-  createdAt?: InputMaybe<SortOrder>;
-  id?: InputMaybe<SortOrder>;
-  name?: InputMaybe<SortOrder>;
-  position?: InputMaybe<SortOrder>;
-  role?: InputMaybe<SortOrder>;
-  updatedAt?: InputMaybe<SortOrder>;
-};
-
-export type TeamSortParameter = {
-  createdAt?: InputMaybe<SortOrder>;
-  id?: InputMaybe<SortOrder>;
-  name?: InputMaybe<SortOrder>;
-  updatedAt?: InputMaybe<SortOrder>;
 };
 
 export type TestEligibleShippingMethodsInput = {
@@ -7866,17 +6165,6 @@ export type TextCustomFieldConfig = CustomField & {
   name: Scalars['String']['output'];
   nullable?: Maybe<Scalars['Boolean']['output']>;
   readonly?: Maybe<Scalars['Boolean']['output']>;
-  requiresPermission?: Maybe<Array<Permission>>;
-  type: Scalars['String']['output'];
-  ui?: Maybe<Scalars['JSON']['output']>;
-};
-
-export type TextStructFieldConfig = StructField & {
-  __typename?: 'TextStructFieldConfig';
-  description?: Maybe<Array<LocalizedString>>;
-  label?: Maybe<Array<LocalizedString>>;
-  list: Scalars['Boolean']['output'];
-  name: Scalars['String']['output'];
   type: Scalars['String']['output'];
   ui?: Maybe<Scalars['JSON']['output']>;
 };
@@ -7895,13 +6183,6 @@ export type UpdateActiveAdministratorInput = {
   password?: InputMaybe<Scalars['String']['input']>;
 };
 
-/**
- * Input used to update an Address.
- *
- * The countryCode must correspond to a `code` property of a Country that has been defined in the
- * Vendure server. The `code` property is typically a 2-character ISO code such as "GB", "US", "DE" etc.
- * If an invalid code is passed, the mutation will fail.
- */
 export type UpdateAddressInput = {
   city?: InputMaybe<Scalars['String']['input']>;
   company?: InputMaybe<Scalars['String']['input']>;
@@ -7984,10 +6265,6 @@ export type UpdateCountryInput = {
   translations?: InputMaybe<Array<CountryTranslationInput>>;
 };
 
-export type UpdateCustomerCustomFieldsInput = {
-  favoritesIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-};
-
 export type UpdateCustomerGroupInput = {
   customFields?: InputMaybe<Scalars['JSON']['input']>;
   id: Scalars['ID']['input'];
@@ -7995,7 +6272,7 @@ export type UpdateCustomerGroupInput = {
 };
 
 export type UpdateCustomerInput = {
-  customFields?: InputMaybe<UpdateCustomerCustomFieldsInput>;
+  customFields?: InputMaybe<Scalars['JSON']['input']>;
   emailAddress?: InputMaybe<Scalars['String']['input']>;
   firstName?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
@@ -8035,15 +6312,6 @@ export type UpdateGlobalSettingsInput = {
 
 export type UpdateGlobalSettingsResult = ChannelDefaultLanguageError | GlobalSettings;
 
-export type UpdateHyperclicksContactInput = {
-  company?: InputMaybe<Scalars['String']['input']>;
-  email?: InputMaybe<Scalars['String']['input']>;
-  fullName?: InputMaybe<Scalars['String']['input']>;
-  id: Scalars['ID']['input'];
-  message?: InputMaybe<Scalars['String']['input']>;
-  phone?: InputMaybe<Scalars['String']['input']>;
-};
-
 export type UpdateOrderAddressInput = {
   city?: InputMaybe<Scalars['String']['input']>;
   company?: InputMaybe<Scalars['String']['input']>;
@@ -8061,22 +6329,12 @@ export type UpdateOrderInput = {
   id: Scalars['ID']['input'];
 };
 
-export type UpdateOrderItemsResult = InsufficientStockError | NegativeQuantityError | Order | OrderInterceptorError | OrderLimitError | OrderModificationError;
+export type UpdateOrderItemsResult = InsufficientStockError | NegativeQuantityError | Order | OrderLimitError | OrderModificationError;
 
 export type UpdateOrderNoteInput = {
   isPublic?: InputMaybe<Scalars['Boolean']['input']>;
   note?: InputMaybe<Scalars['String']['input']>;
   noteId: Scalars['ID']['input'];
-};
-
-export type UpdatePageInput = {
-  content?: InputMaybe<Scalars['String']['input']>;
-  id: Scalars['ID']['input'];
-  metaDescription?: InputMaybe<Scalars['String']['input']>;
-  metaTags?: InputMaybe<Scalars['String']['input']>;
-  metaTitle?: InputMaybe<Scalars['String']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  slug?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdatePaymentMethodInput = {
@@ -8090,11 +6348,9 @@ export type UpdatePaymentMethodInput = {
 };
 
 export type UpdateProductCustomFieldsInput = {
-  crossSellIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   featuredReviewId?: InputMaybe<Scalars['ID']['input']>;
   reviewCount?: InputMaybe<Scalars['Float']['input']>;
   reviewRating?: InputMaybe<Scalars['Float']['input']>;
-  upSellIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type UpdateProductInput = {
@@ -8140,7 +6396,7 @@ export type UpdateProductVariantInput = {
   /** Sets the price for the ProductVariant in the Channel's default currency */
   price?: InputMaybe<Scalars['Money']['input']>;
   /** Allows multiple prices to be set for the ProductVariant in different currencies. */
-  prices?: InputMaybe<Array<UpdateProductVariantPriceInput>>;
+  prices?: InputMaybe<Array<ProductVariantPriceInput>>;
   sku?: InputMaybe<Scalars['String']['input']>;
   stockLevels?: InputMaybe<Array<StockLevelInput>>;
   stockOnHand?: InputMaybe<Scalars['Int']['input']>;
@@ -8148,17 +6404,6 @@ export type UpdateProductVariantInput = {
   trackInventory?: InputMaybe<GlobalFlag>;
   translations?: InputMaybe<Array<ProductVariantTranslationInput>>;
   useGlobalOutOfStockThreshold?: InputMaybe<Scalars['Boolean']['input']>;
-};
-
-/**
- * Used to set up update the price of a ProductVariant in a particular Channel.
- * If the `delete` flag is `true`, the price will be deleted for the given Channel.
- */
-export type UpdateProductVariantPriceInput = {
-  currencyCode: CurrencyCode;
-  customFields?: InputMaybe<Scalars['JSON']['input']>;
-  delete?: InputMaybe<Scalars['Boolean']['input']>;
-  price: Scalars['Money']['input'];
 };
 
 export type UpdatePromotionInput = {
@@ -8172,7 +6417,6 @@ export type UpdatePromotionInput = {
   perCustomerUsageLimit?: InputMaybe<Scalars['Int']['input']>;
   startsAt?: InputMaybe<Scalars['DateTime']['input']>;
   translations?: InputMaybe<Array<PromotionTranslationInput>>;
-  usageLimit?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type UpdatePromotionResult = MissingConditionsError | Promotion;
@@ -8183,21 +6427,6 @@ export type UpdateProvinceInput = {
   enabled?: InputMaybe<Scalars['Boolean']['input']>;
   id: Scalars['ID']['input'];
   translations?: InputMaybe<Array<ProvinceTranslationInput>>;
-};
-
-export type UpdateReferralInput = {
-  comments?: InputMaybe<Scalars['String']['input']>;
-  email?: InputMaybe<Scalars['String']['input']>;
-  firstName?: InputMaybe<Scalars['String']['input']>;
-  id: Scalars['ID']['input'];
-  interestedProduct?: InputMaybe<Array<Scalars['String']['input']>>;
-  lastName?: InputMaybe<Scalars['String']['input']>;
-  phone?: InputMaybe<Scalars['String']['input']>;
-  refereeCompany?: InputMaybe<Scalars['String']['input']>;
-  refereeEmail?: InputMaybe<Scalars['String']['input']>;
-  refereeFirstName?: InputMaybe<Scalars['String']['input']>;
-  refereeLastName?: InputMaybe<Scalars['String']['input']>;
-  refereePhone?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateRoleInput = {
@@ -8254,21 +6483,6 @@ export type UpdateTaxRateInput = {
   zoneId?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type UpdateTeamInput = {
-  id: Scalars['ID']['input'];
-  name?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type UpdateTeamMemberInput = {
-  asset?: InputMaybe<Scalars['Upload']['input']>;
-  id: Scalars['ID']['input'];
-  links?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  position?: InputMaybe<Scalars['String']['input']>;
-  role?: InputMaybe<Scalars['String']['input']>;
-  teamId?: InputMaybe<Scalars['ID']['input']>;
-};
-
 export type UpdateZoneInput = {
   customFields?: InputMaybe<Scalars['JSON']['input']>;
   id: Scalars['ID']['input'];
@@ -8299,8 +6513,6 @@ export type Zone = Node & {
 };
 
 export type ZoneFilterParameter = {
-  _and?: InputMaybe<Array<ZoneFilterParameter>>;
-  _or?: InputMaybe<Array<ZoneFilterParameter>>;
   createdAt?: InputMaybe<DateOperators>;
   id?: InputMaybe<IdOperators>;
   name?: InputMaybe<StringOperators>;
@@ -8316,7 +6528,7 @@ export type ZoneList = PaginatedList & {
 export type ZoneListOptions = {
   /** Allows the results to be filtered */
   filter?: InputMaybe<ZoneFilterParameter>;
-  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  /** Specifies whether multiple "filter" arguments should be combines with a logical AND or OR operation. Defaults to AND. */
   filterOperator?: InputMaybe<LogicalOperator>;
   /** Skips the first n results, for use in pagination */
   skip?: InputMaybe<Scalars['Int']['input']>;
@@ -8333,35 +6545,28 @@ export type ZoneSortParameter = {
   updatedAt?: InputMaybe<SortOrder>;
 };
 
-export type ProductReviewFragment = { __typename?: 'ProductReview', id: string, createdAt: any, updatedAt: any, authorName?: string, authorLocation?: string, summary?: string, body: string, rating: number, state: string, upvotes: number, downvotes: number, response?: string, responseCreatedAt?: any };
+export type ProductReviewFragment = { __typename?: 'ProductReview', id: string, createdAt: any, updatedAt: any, authorName: string, authorLocation?: string, summary: string, body?: string, rating: number, state: string, upvotes: number, downvotes: number, response?: string, responseCreatedAt?: any };
 
 export type GetAllReviewsQueryVariables = Exact<{
   options?: InputMaybe<ProductReviewListOptions>;
 }>;
 
 
-export type GetAllReviewsQuery = { __typename?: 'Query', productReviews: { __typename?: 'ProductReviewList', totalItems: number, items: Array<{ __typename?: 'ProductReview', id: string, createdAt: any, updatedAt: any, authorName?: string, authorLocation?: string, summary?: string, body: string, rating: number, state: string, upvotes: number, downvotes: number, response?: string, responseCreatedAt?: any, product: { __typename?: 'Product', id: string, name: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } } }> } };
-
-export type DeleteProductReviewMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-}>;
-
-
-export type DeleteProductReviewMutation = { __typename?: 'Mutation', deleteProductReview: { __typename?: 'DeletionResponse', result: DeletionResult } };
+export type GetAllReviewsQuery = { __typename?: 'Query', productReviews: { __typename?: 'ProductReviewList', totalItems: number, items: Array<{ __typename?: 'ProductReview', id: string, createdAt: any, updatedAt: any, authorName: string, authorLocation?: string, summary: string, body?: string, rating: number, state: string, upvotes: number, downvotes: number, response?: string, responseCreatedAt?: any, product: { __typename?: 'Product', id: string, name: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } } }> } };
 
 export type GetReviewDetailQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
 
-export type GetReviewDetailQuery = { __typename?: 'Query', productReview?: { __typename?: 'ProductReview', id: string, createdAt: any, updatedAt: any, authorName?: string, authorLocation?: string, summary?: string, body: string, rating: number, state: string, upvotes: number, downvotes: number, response?: string, responseCreatedAt?: any, product: { __typename?: 'Product', id: string, name: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } }, productVariant?: { __typename?: 'ProductVariant', id: string, name: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } } } };
+export type GetReviewDetailQuery = { __typename?: 'Query', productReview?: { __typename?: 'ProductReview', id: string, createdAt: any, updatedAt: any, authorName: string, authorLocation?: string, summary: string, body?: string, rating: number, state: string, upvotes: number, downvotes: number, response?: string, responseCreatedAt?: any, product: { __typename?: 'Product', id: string, name: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } }, productVariant?: { __typename?: 'ProductVariant', id: string, name: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } } } };
 
 export type UpdateReviewMutationVariables = Exact<{
   input: UpdateProductReviewInput;
 }>;
 
 
-export type UpdateReviewMutation = { __typename?: 'Mutation', updateProductReview: { __typename?: 'ProductReview', id: string, createdAt: any, updatedAt: any, authorName?: string, authorLocation?: string, summary?: string, body: string, rating: number, state: string, upvotes: number, downvotes: number, response?: string, responseCreatedAt?: any } };
+export type UpdateReviewMutation = { __typename?: 'Mutation', updateProductReview: { __typename?: 'ProductReview', id: string, createdAt: any, updatedAt: any, authorName: string, authorLocation?: string, summary: string, body?: string, rating: number, state: string, upvotes: number, downvotes: number, response?: string, responseCreatedAt?: any } };
 
 export type ApproveReviewMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -8383,7 +6588,7 @@ export type GetReviewForProductQueryVariables = Exact<{
 }>;
 
 
-export type GetReviewForProductQuery = { __typename?: 'Query', product?: { __typename?: 'Product', id: string, reviews: { __typename?: 'ProductReviewList', totalItems: number, items: Array<{ __typename?: 'ProductReview', id: string, createdAt: any, updatedAt: any, authorName?: string, authorLocation?: string, summary?: string, body: string, rating: number, state: string, upvotes: number, downvotes: number, response?: string, responseCreatedAt?: any }> } } };
+export type GetReviewForProductQuery = { __typename?: 'Query', product?: { __typename?: 'Product', id: string, reviews: { __typename?: 'ProductReviewList', totalItems: number, items: Array<{ __typename?: 'ProductReview', id: string, createdAt: any, updatedAt: any, authorName: string, authorLocation?: string, summary: string, body?: string, rating: number, state: string, upvotes: number, downvotes: number, response?: string, responseCreatedAt?: any }> } } };
 
 export type GetReviewsHistogramQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -8392,28 +6597,27 @@ export type GetReviewsHistogramQueryVariables = Exact<{
 
 export type GetReviewsHistogramQuery = { __typename?: 'Query', product?: { __typename?: 'Product', id: string, name: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string }, customFields?: { __typename?: 'ProductCustomFields', reviewRating?: number, reviewCount?: number }, reviewsHistogram: Array<{ __typename?: 'ProductReviewHistogramItem', bin: number, frequency: number }> } };
 
-export type DeleteAProductReviewMutationVariables = Exact<{
+export type GetProductNameQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
 
-export type DeleteAProductReviewMutation = { __typename?: 'Mutation', deleteProductReview: { __typename?: 'DeletionResponse', result: DeletionResult } };
+export type GetProductNameQuery = { __typename?: 'Query', product?: { __typename?: 'Product', id: string, name: string } };
 
 export type GetReviewsForWidgetQueryVariables = Exact<{
   options?: InputMaybe<ProductReviewListOptions>;
 }>;
 
 
-export type GetReviewsForWidgetQuery = { __typename?: 'Query', productReviews: { __typename?: 'ProductReviewList', totalItems: number, items: Array<{ __typename?: 'ProductReview', id: string, authorName?: string, summary?: string, rating: number, state: string, createdAt: any, product: { __typename?: 'Product', id: string, name: string } }> } };
+export type GetReviewsForWidgetQuery = { __typename?: 'Query', productReviews: { __typename?: 'ProductReviewList', totalItems: number, items: Array<{ __typename?: 'ProductReview', id: string, authorName: string, summary: string, rating: number, state: string, createdAt: any, product: { __typename?: 'Product', id: string, name: string } }> } };
 
 export const ProductReviewFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ProductReview"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ProductReview"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}},{"kind":"Field","name":{"kind":"Name","value":"authorName"}},{"kind":"Field","name":{"kind":"Name","value":"authorLocation"}},{"kind":"Field","name":{"kind":"Name","value":"summary"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"rating"}},{"kind":"Field","name":{"kind":"Name","value":"state"}},{"kind":"Field","name":{"kind":"Name","value":"upvotes"}},{"kind":"Field","name":{"kind":"Name","value":"downvotes"}},{"kind":"Field","name":{"kind":"Name","value":"response"}},{"kind":"Field","name":{"kind":"Name","value":"responseCreatedAt"}}]}}]} as unknown as DocumentNode<ProductReviewFragment, unknown>;
 export const GetAllReviewsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetAllReviews"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"options"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"ProductReviewListOptions"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"productReviews"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"options"},"value":{"kind":"Variable","name":{"kind":"Name","value":"options"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"ProductReview"}},{"kind":"Field","name":{"kind":"Name","value":"product"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"featuredAsset"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"preview"}}]}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ProductReview"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ProductReview"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}},{"kind":"Field","name":{"kind":"Name","value":"authorName"}},{"kind":"Field","name":{"kind":"Name","value":"authorLocation"}},{"kind":"Field","name":{"kind":"Name","value":"summary"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"rating"}},{"kind":"Field","name":{"kind":"Name","value":"state"}},{"kind":"Field","name":{"kind":"Name","value":"upvotes"}},{"kind":"Field","name":{"kind":"Name","value":"downvotes"}},{"kind":"Field","name":{"kind":"Name","value":"response"}},{"kind":"Field","name":{"kind":"Name","value":"responseCreatedAt"}}]}}]} as unknown as DocumentNode<GetAllReviewsQuery, GetAllReviewsQueryVariables>;
-export const DeleteProductReviewDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeleteProductReview"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deleteProductReview"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"result"}}]}}]}}]} as unknown as DocumentNode<DeleteProductReviewMutation, DeleteProductReviewMutationVariables>;
 export const GetReviewDetailDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetReviewDetail"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"productReview"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"ProductReview"}},{"kind":"Field","name":{"kind":"Name","value":"product"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"featuredAsset"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"preview"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"productVariant"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"featuredAsset"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"preview"}}]}}]}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ProductReview"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ProductReview"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}},{"kind":"Field","name":{"kind":"Name","value":"authorName"}},{"kind":"Field","name":{"kind":"Name","value":"authorLocation"}},{"kind":"Field","name":{"kind":"Name","value":"summary"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"rating"}},{"kind":"Field","name":{"kind":"Name","value":"state"}},{"kind":"Field","name":{"kind":"Name","value":"upvotes"}},{"kind":"Field","name":{"kind":"Name","value":"downvotes"}},{"kind":"Field","name":{"kind":"Name","value":"response"}},{"kind":"Field","name":{"kind":"Name","value":"responseCreatedAt"}}]}}]} as unknown as DocumentNode<GetReviewDetailQuery, GetReviewDetailQueryVariables>;
 export const UpdateReviewDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateReview"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UpdateProductReviewInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateProductReview"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"ProductReview"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ProductReview"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ProductReview"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}},{"kind":"Field","name":{"kind":"Name","value":"authorName"}},{"kind":"Field","name":{"kind":"Name","value":"authorLocation"}},{"kind":"Field","name":{"kind":"Name","value":"summary"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"rating"}},{"kind":"Field","name":{"kind":"Name","value":"state"}},{"kind":"Field","name":{"kind":"Name","value":"upvotes"}},{"kind":"Field","name":{"kind":"Name","value":"downvotes"}},{"kind":"Field","name":{"kind":"Name","value":"response"}},{"kind":"Field","name":{"kind":"Name","value":"responseCreatedAt"}}]}}]} as unknown as DocumentNode<UpdateReviewMutation, UpdateReviewMutationVariables>;
 export const ApproveReviewDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"ApproveReview"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"approveProductReview"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"state"}},{"kind":"Field","name":{"kind":"Name","value":"product"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"customFields"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"reviewCount"}},{"kind":"Field","name":{"kind":"Name","value":"reviewRating"}}]}}]}}]}}]}}]} as unknown as DocumentNode<ApproveReviewMutation, ApproveReviewMutationVariables>;
 export const RejectReviewDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"RejectReview"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"rejectProductReview"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"state"}}]}}]}}]} as unknown as DocumentNode<RejectReviewMutation, RejectReviewMutationVariables>;
 export const GetReviewForProductDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetReviewForProduct"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"productId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"options"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"ProductReviewListOptions"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"product"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"productId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"reviews"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"options"},"value":{"kind":"Variable","name":{"kind":"Name","value":"options"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"ProductReview"}}]}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}}]}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ProductReview"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ProductReview"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}},{"kind":"Field","name":{"kind":"Name","value":"authorName"}},{"kind":"Field","name":{"kind":"Name","value":"authorLocation"}},{"kind":"Field","name":{"kind":"Name","value":"summary"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"rating"}},{"kind":"Field","name":{"kind":"Name","value":"state"}},{"kind":"Field","name":{"kind":"Name","value":"upvotes"}},{"kind":"Field","name":{"kind":"Name","value":"downvotes"}},{"kind":"Field","name":{"kind":"Name","value":"response"}},{"kind":"Field","name":{"kind":"Name","value":"responseCreatedAt"}}]}}]} as unknown as DocumentNode<GetReviewForProductQuery, GetReviewForProductQueryVariables>;
 export const GetReviewsHistogramDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetReviewsHistogram"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"product"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"featuredAsset"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"preview"}}]}},{"kind":"Field","name":{"kind":"Name","value":"customFields"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"reviewRating"}},{"kind":"Field","name":{"kind":"Name","value":"reviewCount"}}]}},{"kind":"Field","name":{"kind":"Name","value":"reviewsHistogram"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"bin"}},{"kind":"Field","name":{"kind":"Name","value":"frequency"}}]}}]}}]}}]} as unknown as DocumentNode<GetReviewsHistogramQuery, GetReviewsHistogramQueryVariables>;
-export const DeleteAProductReviewDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeleteAProductReview"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deleteProductReview"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"result"}}]}}]}}]} as unknown as DocumentNode<DeleteAProductReviewMutation, DeleteAProductReviewMutationVariables>;
+export const GetProductNameDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetProductName"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"product"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<GetProductNameQuery, GetProductNameQueryVariables>;
 export const GetReviewsForWidgetDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetReviewsForWidget"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"options"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"ProductReviewListOptions"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"productReviews"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"options"},"value":{"kind":"Variable","name":{"kind":"Name","value":"options"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"authorName"}},{"kind":"Field","name":{"kind":"Name","value":"summary"}},{"kind":"Field","name":{"kind":"Name","value":"rating"}},{"kind":"Field","name":{"kind":"Name","value":"state"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"product"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"totalItems"}}]}}]}}]} as unknown as DocumentNode<GetReviewsForWidgetQuery, GetReviewsForWidgetQueryVariables>;

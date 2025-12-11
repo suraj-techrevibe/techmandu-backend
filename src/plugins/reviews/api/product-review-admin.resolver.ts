@@ -13,14 +13,12 @@ import {
 
 import { ProductReview } from "../entities/product-review.entity";
 import {
-  DeletionResult,
   MutationApproveProductReviewArgs,
-  MutationDeleteProductReviewArgs,
   MutationRejectProductReviewArgs,
   MutationUpdateProductReviewArgs,
   QueryProductReviewArgs,
   QueryProductReviewsArgs,
-} from "../../codegen/generated-admin-types";
+} from "../generated-admin-types";
 
 @Resolver()
 export class ProductReviewAdminResolver {
@@ -76,13 +74,13 @@ export class ProductReviewAdminResolver {
       input.id,
     );
     const originalResponse = review.response;
-    const updatedShippingMethod = patchEntity(review, input);
+    const updatedProductReview = patchEntity(review, input);
     if (input.response !== originalResponse) {
-      updatedShippingMethod.responseCreatedAt = new Date();
+      updatedProductReview.responseCreatedAt = new Date();
     }
     return this.connection
       .getRepository(ctx, ProductReview)
-      .save(updatedShippingMethod);
+      .save(updatedProductReview);
   }
 
   @Transaction()
@@ -105,7 +103,9 @@ export class ProductReviewAdminResolver {
     }
     const { product } = review;
     const newRating = this.calculateNewReviewAverage(review.rating, product);
+    //@ts-ignore
     product.customFields.reviewCount++;
+    //@ts-ignore
     product.customFields.reviewRating = newRating;
     await this.connection.getRepository(ctx, Product).save(product);
     review.state = "approved";
@@ -131,22 +131,10 @@ export class ProductReviewAdminResolver {
     return this.connection.getRepository(ctx, ProductReview).save(review);
   }
 
-  @Transaction()
-  @Mutation()
-  @Allow(Permission.UpdateCatalog)
-  async deleteProductReview(
-    @Ctx() ctx: RequestContext,
-    @Args() { id }: MutationDeleteProductReviewArgs,
-  ) {
-    await this.connection.getRepository(ctx, ProductReview).delete(id);
-    return {
-      result: DeletionResult.DELETED,
-    };
-  }
-
   private calculateNewReviewAverage(rating: number, product: Product): number {
     const count = product.customFields.reviewCount;
     const currentRating = product.customFields.reviewRating || 0;
+    //@ts-ignore
     const newRating = (currentRating * count + rating) / (count + 1);
     return newRating;
   }

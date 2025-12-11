@@ -1,15 +1,39 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { TypedBaseListComponent, ModalService, NotificationService } from '@vendure/admin-ui/core';
-import { GetAllReviewsDocument, DeleteProductReviewMutation, DeleteProductReviewMutationVariables } from '../../generated-types';
-import { EMPTY } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
-import { marker as _ } from '@biesbjerg/ngx-translate-extract-marker';
-import { DELETE_REVIEW } from './all-product-reviews-list.graphql';
+import { SharedModule, TypedBaseListComponent } from '@vendure/admin-ui/core';
+import gql from 'graphql-tag';
+
+import { PRODUCT_REVIEW_FRAGMENT } from '../../common/fragments.graphql';
+import { GetAllReviewsDocument } from '../../generated-types';
+import { ReviewStateLabelComponent } from '../review-state-label/review-state-label.component';
+import { StarRatingComponent } from '../star-rating/star-rating.component';
+
+export const GET_ALL_REVIEWS = gql`
+    query GetAllReviews($options: ProductReviewListOptions) {
+        productReviews(options: $options) {
+            items {
+                ...ProductReview
+                product {
+                    id
+                    name
+                    featuredAsset {
+                        id
+                        preview
+                    }
+                }
+            }
+            totalItems
+        }
+    }
+    ${PRODUCT_REVIEW_FRAGMENT}
+`;
+
 @Component({
     selector: 'all-product-reviews-list',
     templateUrl: './all-product-reviews-list.component.html',
     styleUrls: ['./all-product-reviews-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
+    standalone: true,
+    imports: [SharedModule, ReviewStateLabelComponent, StarRatingComponent],
 })
 export class AllProductReviewsListComponent extends TypedBaseListComponent<
     typeof GetAllReviewsDocument,
@@ -87,10 +111,7 @@ export class AllProductReviewsListComponent extends TypedBaseListComponent<
         .addSort({ name: 'authorLocation' })
         .connectToRoute(this.route);
 
-    constructor(
-        private modalService: ModalService,
-        private notificationService: NotificationService,
-    ) {
+    constructor() {
         super();
         super.configure({
             document: GetAllReviewsDocument,
@@ -110,41 +131,5 @@ export class AllProductReviewsListComponent extends TypedBaseListComponent<
             }),
             refreshListOnChanges: [this.filters.valueChanges, this.sorts.valueChanges],
         });
-    }
-
-    deleteReview(id: string) {
-        this.modalService
-            .dialog({
-                title: 'Delete Review?',
-                buttons: [
-                    { type: 'secondary', label: _('common.cancel') },
-                    { type: 'danger', label: _('common.delete'), returnValue: true },
-                ],
-            })
-            .pipe(
-                switchMap(response =>
-                    response
-                        ? this.dataService.mutate<DeleteProductReviewMutation, DeleteProductReviewMutationVariables>(
-                              DELETE_REVIEW,
-                              {
-                                  id,
-                              },
-                          )
-                        : EMPTY,
-                ),
-            )
-            .subscribe({
-                next: () => {
-                    this.notificationService.success(_('common.notify-delete-success'), {
-                        entity: 'Review',
-                    });
-                    this.refresh();
-                },
-                error: () => {
-                    this.notificationService.error(_('common.notify-delete-error'), {
-                        entity: 'Review',
-                    });
-                },
-            });
     }
 }

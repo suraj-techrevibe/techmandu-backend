@@ -71,6 +71,7 @@ import { qrPaymentHandler } from "./plugins/qr-payment/payment-handler/static-qr
 import { BarcodePlugin } from "./plugins/barcode/barcode.plugin";
 import { StockMonitoringPlugin } from "@pinelab/vendure-plugin-stock-monitoring";
 import { ReviewsPlugin } from "./plugins/reviews/reviews-plugin";
+import { ProductReview } from "./plugins/reviews/entities/product-review.entity";
 
 const IS_DEV = process.env.APP_ENV === "dev";
 const UI_DEV = process.env.UI_ENV === "dev";
@@ -192,17 +193,35 @@ export const config: VendureConfig = {
         readonly: true,
         label: [{ languageCode: LanguageCode.en, value: "Seller Name" }],
       },
-      // {
-      //     name: 'additionalInformation',
-      //     type: 'text',
-      //     public: true,
-      //     ui: { component: 'rich-text-form-input' },
-      // },
       {
         name: "youtubeVideoLink",
         type: "string",
         public: true,
         ui: { component: "text-form-input" },
+      },
+      {
+        name: "reviewRating",
+        label: [{ languageCode: LanguageCode.en, value: "Review rating" }],
+        public: true,
+        nullable: true,
+        type: "float",
+        ui: { tab: "Reviews", component: "star-rating-form-input" },
+      },
+      {
+        name: "reviewCount",
+        label: [{ languageCode: LanguageCode.en, value: "Review count" }],
+        public: true,
+        defaultValue: 0,
+        type: "float",
+        ui: { tab: "Reviews", component: "review-count-link" },
+      },
+      {
+        name: "featuredReview",
+        label: [{ languageCode: LanguageCode.en, value: "Featured review" }],
+        public: true,
+        type: "relation",
+        entity: ProductReview,
+        ui: { tab: "Reviews", component: "review-selector-form-input" },
       },
     ],
     ProductVariant: [

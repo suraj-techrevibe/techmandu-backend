@@ -7,10 +7,10 @@ export const commonApiExtensions = gql`
         updatedAt: DateTime!
         product: Product!
         productVariant: ProductVariant
-        summary: String
-        body: String!
+        summary: String!
+        body: String
         rating: Float!
-        authorName: String
+        authorName: String!
         authorLocation: String
         upvotes: Int!
         downvotes: Int!
@@ -61,7 +61,6 @@ export const adminApiExtensions = gql`
         updateProductReview(input: UpdateProductReviewInput!): ProductReview!
         approveProductReview(id: ID!): ProductReview
         rejectProductReview(id: ID!): ProductReview
-        deleteProductReview(id: ID!): DeletionResponse!
     }
 `;
 
@@ -71,24 +70,16 @@ export const shopApiExtensions = gql`
     input SubmitProductReviewInput {
         productId: ID!
         variantId: ID
-        summary: String
+        customerId: ID
+        summary: String!
         body: String!
         rating: Float!
-        authorName: String
+        authorName: String!
         authorLocation: String
-    }
-
-    input UpdateProductReviewInput{
-        id: ID!
-        summary: String
-        body: String
-        rating: Float
     }
 
     extend type Mutation {
         submitProductReview(input: SubmitProductReviewInput!): ProductReview!
-        updateProductReview(input: UpdateProductReviewInput!): ProductReview!
-        deleteProductReview(id: ID!): DeletionResponse!
         voteOnReview(id: ID!, vote: Boolean!): ProductReview!
     }
 `;
