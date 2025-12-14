@@ -11,61 +11,74 @@ import {
   DefaultSchedulerPlugin,
   defaultPromotionConditions,
   defaultPromotionActions,
-
-} from '@vendure/core';
-import { defaultEmailHandlers, EmailPlugin } from '@vendure/email-plugin';
+} from "@vendure/core";
+import { defaultEmailHandlers, EmailPlugin } from "@vendure/email-plugin";
 import {
   AssetServerPlugin,
   configureS3AssetStorage,
   SharpAssetPreviewStrategy,
-} from '@vendure/asset-server-plugin';
-import { AdminUiPlugin } from '@vendure/admin-ui-plugin';
-import 'dotenv/config';
-import { customAdminUi } from './custom-admin-ui/compile-admin-ui';
-import { OrderExportPlugin } from '@pinelab/vendure-plugin-order-export';
-import { PopularityScoresPlugin } from '@pinelab/vendure-plugin-popularity-scores';
-import { GraphiqlPlugin } from '@vendure/graphiql-plugin';
-import path from 'path';
-import { InvoicePlugin, LocalFileStrategy } from './plugins/invoices';
-import { NcmPlugin } from './plugins/ncm/plugin';
-import { KhaltiPaymentPlugin } from './plugins/khalti/khalti-plugin';
-import { BlogsPlugin } from './plugins/blogs/blogs-plugin';
-import { FulfillmentScanPlugin } from './plugins/fulfillment-scan/fulfillment-scan.plugin';
-import { AddressExtensionsPlugin } from './plugins/address-extensions/address-extensions.plugin';
-import { CustomerBankDetailsPlugin } from './plugins/customer-bank-details/customer-bank-details.plugin';
-import { emailHandlerExtensions } from './plugins/email-handler-extensions';
-import { PagePlugin } from './plugins/pages/pages.plugin';
-import { ProductExtensionsPlugin } from './plugins/product-extensions/product-extensions.plugin';
-import { ProductEnhancementsPlugin } from './plugins/product-enhancements/product-enhancements.plugin';
-import { compileUiExtensions } from '@vendure/ui-devkit/compiler';
-import { StructCustomFieldsPlugin } from './plugins/struct-custom-fields/struct-custom-fields.plugin';
+} from "@vendure/asset-server-plugin";
+import { AdminUiPlugin } from "@vendure/admin-ui-plugin";
+import "dotenv/config";
+import { customAdminUi } from "./custom-admin-ui/compile-admin-ui";
+import { OrderExportPlugin } from "@pinelab/vendure-plugin-order-export";
+import { PopularityScoresPlugin } from "@pinelab/vendure-plugin-popularity-scores";
+import { GraphiqlPlugin } from "@vendure/graphiql-plugin";
+import path from "path";
+import { InvoicePlugin, LocalFileStrategy } from "./plugins/invoices";
+import { NcmPlugin } from "./plugins/ncm/plugin";
+import { KhaltiPaymentPlugin } from "./plugins/khalti/khalti-plugin";
+import { BlogsPlugin } from "./plugins/blogs/blogs-plugin";
+import { FulfillmentScanPlugin } from "./plugins/fulfillment-scan/fulfillment-scan.plugin";
+import { AddressExtensionsPlugin } from "./plugins/address-extensions/address-extensions.plugin";
+import { CustomerBankDetailsPlugin } from "./plugins/customer-bank-details/customer-bank-details.plugin";
+import { emailHandlerExtensions } from "./plugins/email-handler-extensions";
+import { PagePlugin } from "./plugins/pages/pages.plugin";
+import { ProductExtensionsPlugin } from "./plugins/product-extensions/product-extensions.plugin";
+import { ProductEnhancementsPlugin } from "./plugins/product-enhancements/product-enhancements.plugin";
+import { compileUiExtensions } from "@vendure/ui-devkit/compiler";
+import { StructCustomFieldsPlugin } from "./plugins/struct-custom-fields/struct-custom-fields.plugin";
 
-import { SellerRegistrationPlugin } from './plugins/seller-registration/seller-registration.plugin';
-import { DiscountPlugin } from './plugins/discount/discount.plugin';
-import { NewsletterPlugin } from './plugins/newsletter/newsletter.plugin';
-import { KhaltiPlugin } from './plugins/khalti-v2/khalti.plugin';
-import { PaymentExtensionPlugin } from './plugins/payment-extension/payment-extension.plugin';
-import { StripePlugin } from '\@vendure/payments-plugin/package/stripe';
-import { LoyaltyPointsPlugin } from './plugins/loyalty-points/loyalty-points.plugin';
-import { customerLoyaltyMinPoints } from './plugins/loyalty-points/conditions/loyalty-conditions';
-import { orderDiscountPerLoyaltyPoint } from './plugins/loyalty-points/actions/loyalty-actions';
-import { DarazFulfillmentHandler } from './plugins/loyalty-points/fullfillment-handler';
+import { SellerRegistrationPlugin } from "./plugins/seller-registration/seller-registration.plugin";
+import { DiscountPlugin } from "./plugins/discount/discount.plugin";
+import { NewsletterPlugin } from "./plugins/newsletter/newsletter.plugin";
+import { KhaltiPlugin } from "./plugins/khalti-v2/khalti.plugin";
+import { PaymentExtensionPlugin } from "./plugins/payment-extension/payment-extension.plugin";
+import { StripePlugin } from "\@vendure/payments-plugin/package/stripe";
+import { LoyaltyPointsPlugin } from "./plugins/loyalty-points/loyalty-points.plugin";
+import { customerLoyaltyMinPoints } from "./plugins/loyalty-points/conditions/loyalty-conditions";
+import { orderDiscountPerLoyaltyPoint } from "./plugins/loyalty-points/actions/loyalty-actions";
+import { DarazFulfillmentHandler } from "./plugins/loyalty-points/fullfillment-handler";
 
-import { sellerRegistrationVerifiedEmailHandler } from './plugins/seller-registration/email/seller-registration-verified.handler';
-import { ChannelOverridePlugin } from './plugins/channel-override/channel-override.plugin';
-import { AdminRolesPlugin } from './plugins/admin-roles/admin-roles.plugin';
-import { ReadAdministratorUiPermission, ReadChannelUiPermission, ReadCountryUiPermission, ReadPaymentMethodUiPermission, ReadRoleUiPermission, ReadSellerUiPermission, ReadShippingMethodUiPermission, ReadStockLocationUiPermission, ReadTaxCategoryUiPermission, ReadTaxRateUiPermission, ReadZoneUiPermission } from './plugins/admin-roles/permissions/ui-permission';
-import { QrPaymentPlugin } from './plugins/qr-payment/qr-payment.plugin';
-import { qrPaymentHandler } from './plugins/qr-payment/payment-handler/static-qr-payment.handler';
-import { BarcodePlugin } from './plugins/barcode/barcode.plugin';
-import { StockMonitoringPlugin } from '@pinelab/vendure-plugin-stock-monitoring';
+import { sellerRegistrationVerifiedEmailHandler } from "./plugins/seller-registration/email/seller-registration-verified.handler";
+import { ChannelOverridePlugin } from "./plugins/channel-override/channel-override.plugin";
+import { AdminRolesPlugin } from "./plugins/admin-roles/admin-roles.plugin";
+import {
+  ReadAdministratorUiPermission,
+  ReadChannelUiPermission,
+  ReadCountryUiPermission,
+  ReadPaymentMethodUiPermission,
+  ReadRoleUiPermission,
+  ReadSellerUiPermission,
+  ReadShippingMethodUiPermission,
+  ReadStockLocationUiPermission,
+  ReadTaxCategoryUiPermission,
+  ReadTaxRateUiPermission,
+  ReadZoneUiPermission,
+} from "./plugins/admin-roles/permissions/ui-permission";
+import { QrPaymentPlugin } from "./plugins/qr-payment/qr-payment.plugin";
+import { qrPaymentHandler } from "./plugins/qr-payment/payment-handler/static-qr-payment.handler";
+import { BarcodePlugin } from "./plugins/barcode/barcode.plugin";
+import { StockMonitoringPlugin } from "@pinelab/vendure-plugin-stock-monitoring";
+import { ReviewsPlugin } from "./plugins/reviews/reviews-plugin";
+import { ProductReview } from "./plugins/reviews/entities/product-review.entity";
+import { ProductOnSalePlugin } from "./plugins/product-on-sale/product-on-sale.plugin";
 
+const IS_DEV = process.env.APP_ENV === "dev";
+const UI_DEV = process.env.UI_ENV === "dev";
+// const IS_EMAIL_DEV = process.env.EMAIL_ENV === '';
 
-const IS_DEV = process.env.APP_ENV === 'dev';
-const UI_DEV = process.env.UI_ENV === 'dev';
-// const IS_EMAIL_DEV = process.env.EMAIL_ENV === 'dev';
-
-const IS_EMAIL_DEV = true
+const IS_EMAIL_DEV = true;
 
 const serverPort = +process.env.PORT! || 3000;
 const serverUrl = process.env.SERVER_URL;
@@ -86,17 +99,17 @@ export const config: VendureConfig = {
   },
   apiOptions: {
     port: 3000,
-    adminApiPath: 'admin-api',
-    shopApiPath: 'shop-api',
+    adminApiPath: "admin-api",
+    shopApiPath: "shop-api",
     adminListQueryLimit: Number.MAX_SAFE_INTEGER,
 
     // The following options are useful in development mode,
     // but are best turned off for production for security   reasons.
 
-    adminApiPlayground: { settings: { 'request.credentials': 'include' } },
+    adminApiPlayground: { settings: { "request.credentials": "include" } },
     adminApiDebug: true,
     shopApiPlayground: {
-      settings: { 'request.credentials': 'include' },
+      settings: { "request.credentials": "include" },
     },
     shopApiDebug: true,
   },
@@ -113,11 +126,10 @@ export const config: VendureConfig = {
       ReadShippingMethodUiPermission,
       ReadAdministratorUiPermission,
       ReadPaymentMethodUiPermission,
-
     ],
     requireVerification: true,
     shopAuthenticationStrategy: [new NativeAuthenticationStrategy()],
-    tokenMethod: ['bearer', 'cookie'],
+    tokenMethod: ["bearer", "cookie"],
     superadminCredentials: {
       identifier: String(process.env.SUPERADMIN_USERNAME),
       password: String(process.env.SUPERADMIN_PASSWORD),
@@ -127,11 +139,11 @@ export const config: VendureConfig = {
     },
   },
   dbConnectionOptions: {
-    type: 'postgres',
+    type: "postgres",
     // See the README.md "Migrations" section for an explanation of
     // the `synchronize` and `migrations` options.
     synchronize: true,
-    migrations: [path.join(__dirname, './migrations/*.+(js|ts)')],
+    migrations: [path.join(__dirname, "./migrations/*.+(js|ts)")],
     logging: false,
     database: process.env.DB_NAME,
     schema: process.env.DB_SCHEMA,
@@ -165,75 +177,137 @@ export const config: VendureConfig = {
   // When adding or altering custom field definitions, the database will
   // need to be updated. See the "Migrations" section in README.md.
   customFields: {
- 
-      
     Product: [
       {
-                name: 'sellerBusinessName',
-                type: 'string',
-                public: true,
-                readonly: true, 
-                label: [{ languageCode: LanguageCode.en, value: 'Seller Business Name' }],
-            },
-             {
-                name: 'sellerName',
-                type: 'string',
-                public: true,
-                readonly: true,
-                label: [{ languageCode: LanguageCode.en, value: 'Seller Name' }],
-            },
-      // {
-      //     name: 'additionalInformation',
-      //     type: 'text',
-      //     public: true,
-      //     ui: { component: 'rich-text-form-input' },
-      // },
-      {
-        name: 'youtubeVideoLink',
-        type: 'string',
+        name: "sellerBusinessName",
+        type: "string",
         public: true,
-        ui: { component: 'text-form-input' },
+        readonly: true,
+        label: [
+          { languageCode: LanguageCode.en, value: "Seller Business Name" },
+        ],
+      },
+      {
+        name: "sellerName",
+        type: "string",
+        public: true,
+        readonly: true,
+        label: [{ languageCode: LanguageCode.en, value: "Seller Name" }],
+      },
+      {
+        name: "youtubeVideoLink",
+        type: "string",
+        public: true,
+        ui: { component: "text-form-input" },
+      },
+      {
+        name: "reviewRating",
+        label: [{ languageCode: LanguageCode.en, value: "Review rating" }],
+        public: true,
+        nullable: true,
+        type: "float",
+        ui: { tab: "Reviews", component: "star-rating-form-input" },
+      },
+      {
+        name: "reviewCount",
+        label: [{ languageCode: LanguageCode.en, value: "Review count" }],
+        public: true,
+        defaultValue: 0,
+        type: "float",
+        ui: { tab: "Reviews", component: "review-count-link" },
+      },
+      {
+        name: "featuredReview",
+        label: [{ languageCode: LanguageCode.en, value: "Featured review" }],
+        public: true,
+        type: "relation",
+        entity: ProductReview,
+        ui: { tab: "Reviews", component: "review-selector-form-input" },
       },
     ],
     ProductVariant: [
-            {
-                name: 'stockWarningThreshold',
-                type: 'int',
-                public: false, 
-                label: [{ languageCode: LanguageCode.en, value: 'Stock Warning Threshold' }],
-                description: [{ languageCode: LanguageCode.en, value: 'Send email when stock drops to or below this level' }],
-                defaultValue: 0, 
-            },
+      {
+        name: "stockWarningThreshold",
+        type: "int",
+        public: false,
+        label: [
+          { languageCode: LanguageCode.en, value: "Stock Warning Threshold" },
         ],
-        GlobalSettings: [
-            {
-                name: 'thresholdWarningEmail',
-                type: 'string',
-                public: false,
-                label: [{ languageCode: LanguageCode.en, value: 'Low Stock Warning Email' }],
-                description: [{ languageCode: LanguageCode.en, value: 'Email address to receive low stock alerts' }],
-            },
+        description: [
+          {
+            languageCode: LanguageCode.en,
+            value: "Send email when stock drops to or below this level",
+          },
         ],
+        defaultValue: 0,
+      },
+      {
+        name: "specification",
+        type: "struct",
+        list: true,
+        label: [{ languageCode: LanguageCode.en, value: "Specification" }],
+        fields: [
+          {
+            name: "key",
+            type: "string",
+            label: [{ languageCode: LanguageCode.en, value: "Key" }],
+          },
+          {
+            name: "value",
+            type: "string",
+            label: [{ languageCode: LanguageCode.en, value: "Value" }],
+          },
+        ],
+      },
+      {
+        name: "return",
+        type: "text",
+        ui: { component: "rich-text-form-input" },
+        label: [{ languageCode: LanguageCode.en, value: "Return Policy" }],
+        description: [
+          {
+            languageCode: LanguageCode.en,
+            value: "Return policy details",
+          },
+        ],
+      },
+    ],
+    GlobalSettings: [
+      {
+        name: "thresholdWarningEmail",
+        type: "string",
+        public: false,
+        label: [
+          { languageCode: LanguageCode.en, value: "Low Stock Warning Email" },
+        ],
+        description: [
+          {
+            languageCode: LanguageCode.en,
+            value: "Email address to receive low stock alerts",
+          },
+        ],
+      },
+    ],
   },
   plugins: [
     AssetServerPlugin.init({
-      route: 'assets',
-      assetUploadDir: path.join(__dirname, '../static/assets'),
+      route: "assets",
+      assetUploadDir: path.join(__dirname, "../static/assets"),
       namingStrategy: new DefaultAssetNamingStrategy(),
-     previewStrategy: new SharpAssetPreviewStrategy(),
+      previewStrategy: new SharpAssetPreviewStrategy(),
       storageStrategyFactory: !IS_DEV
         ? configureS3AssetStorage({
-          bucket: String(process.env.AWS_BUCKET),
-          credentials: {
-            accessKeyId: String(process.env.AWS_ACCESS_KEY_ID),
-            secretAccessKey: String(process.env.AWS_SECRET_ACCESS_KEY),
-          },
-          nativeS3Configuration: {
-            endpoint: String(process.env.AWS_ENDPOINT),
-            s3ForcePathStyle: true,
-            region: String(process.env.AWS_REGION),
-          },
-        })
+            bucket: String(process.env.AWS_BUCKET),
+            credentials: {
+              accessKeyId: String(process.env.AWS_ACCESS_KEY_ID),
+              secretAccessKey: String(process.env.AWS_SECRET_ACCESS_KEY),
+            },
+            nativeS3Configuration: {
+              endpoint: String(process.env.AWS_ENDPOINT),
+              s3ForcePathStyle: true,
+              region: String(process.env.AWS_REGION),
+            },
+          })
         : undefined,
       assetUrlPrefix: !IS_DEV ? `${process.env.SERVER_URL}/assets/` : undefined,
     }),
@@ -245,25 +319,29 @@ export const config: VendureConfig = {
     EmailPlugin.init({
       ...(IS_EMAIL_DEV
         ? {
-          devMode: true,
-          outputPath: path.join(__dirname, '../static/email/test-emails'),
-          route: 'mailbox',
-        }
+            devMode: true,
+            outputPath: path.join(__dirname, "../static/email/test-emails"),
+            route: "mailbox",
+          }
         : {
-          transport: {
-            type: 'smtp',
-            host: process.env.SMTP_HOST,
-            port: Number(process.env.SMTP_PORT),
-            secure: false,
-            // tls: true,
-            auth: {
-              user: process.env.SMTP_USER,
-              pass: process.env.SMTP_PASS,
+            transport: {
+              type: "smtp",
+              host: process.env.SMTP_HOST,
+              port: Number(process.env.SMTP_PORT),
+              secure: false,
+              // tls: true,
+              auth: {
+                user: process.env.SMTP_USER,
+                pass: process.env.SMTP_PASS,
+              },
             },
-          },
-        }),
-      handlers: [...defaultEmailHandlers, ...emailHandlerExtensions, sellerRegistrationVerifiedEmailHandler],
-      templatePath: path.join(__dirname, '../static/email/templates'),
+          }),
+      handlers: [
+        ...defaultEmailHandlers,
+        ...emailHandlerExtensions,
+        sellerRegistrationVerifiedEmailHandler,
+      ],
+      templatePath: path.join(__dirname, "../static/email/templates"),
       globalTemplateVars: {
         // The following variables will change depending on your storefront implementation.
         // Here we are assuming a storefront running at http://localhost:8080.
@@ -276,20 +354,19 @@ export const config: VendureConfig = {
     AddressExtensionsPlugin,
     CustomerBankDetailsPlugin,
     PopularityScoresPlugin.init({
-      endpointSecret: 'test',
-      productFieldUiTab: 'Scores',
-      collectionFieldUiTab: 'Scores',
+      endpointSecret: "test",
+      productFieldUiTab: "Scores",
+      collectionFieldUiTab: "Scores",
     }),
     AdminUiPlugin.init({
       adminUiConfig: {
-        brand: 'Techmandu',
+        brand: "Techmandu",
         hideVersion: true,
         hideVendureBranding: true,
       },
-      route: 'admin',
+      route: "admin",
       port: 3002,
       app: customAdminUi({ devMode: UI_DEV, recompile: UI_DEV }),
-
     }),
     OrderExportPlugin.init({
       exportStrategies: [],
@@ -320,7 +397,9 @@ export const config: VendureConfig = {
     BarcodePlugin.init({}),
     StockMonitoringPlugin.init({
       globalThreshold: 10,
-      uiTab: 'My Admin UI Tab',
+      uiTab: "My Admin UI Tab",
     }),
+    ReviewsPlugin,
+    ProductOnSalePlugin,
   ],
 };

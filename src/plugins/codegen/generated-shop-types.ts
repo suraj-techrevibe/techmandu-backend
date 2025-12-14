@@ -23,6 +23,12 @@ export type ActiveOrderResult = NoActiveOrderError | Order;
 
 export type AddPaymentToOrderResult = IneligiblePaymentMethodError | NoActiveOrderError | Order | OrderPaymentStateError | OrderStateTransitionError | PaymentDeclinedError | PaymentFailedError;
 
+export type AddQrPaymentProofResponse = {
+  __typename?: 'AddQrPaymentProofResponse';
+  message: Scalars['String']['output'];
+  success: Scalars['Boolean']['output'];
+};
+
 export type Address = Node & {
   __typename?: 'Address';
   city?: Maybe<Scalars['String']['output']>;
@@ -74,7 +80,7 @@ export type ApplyCouponCodeResult = CouponCodeExpiredError | CouponCodeInvalidEr
 export type Asset = Node & {
   __typename?: 'Asset';
   createdAt: Scalars['DateTime']['output'];
-  customFields?: Maybe<Scalars['JSON']['output']>;
+  customFields?: Maybe<AssetCustomFields>;
   fileSize: Scalars['Int']['output'];
   focalPoint?: Maybe<Coordinate>;
   height: Scalars['Int']['output'];
@@ -87,6 +93,11 @@ export type Asset = Node & {
   type: AssetType;
   updatedAt: Scalars['DateTime']['output'];
   width: Scalars['Int']['output'];
+};
+
+export type AssetCustomFields = {
+  __typename?: 'AssetCustomFields';
+  isQrPaymentProofImage?: Maybe<Scalars['Boolean']['output']>;
 };
 
 export type AssetList = PaginatedList & {
@@ -188,9 +199,35 @@ export type Channel = Node & {
 
 export type ChannelCustomFields = {
   __typename?: 'ChannelCustomFields';
+  heroSection?: Maybe<Array<ChannelHeroSectionStruct>>;
   loyaltyCodeName?: Maybe<Scalars['String']['output']>;
   loyaltyCurrencyCode?: Maybe<Scalars['String']['output']>;
   loyaltyCurrencyRate?: Maybe<Scalars['Float']['output']>;
+  pickupLocation?: Maybe<Scalars['String']['output']>;
+  sellerBusinessName?: Maybe<Scalars['String']['output']>;
+  sellerName?: Maybe<Scalars['String']['output']>;
+  socialLinks?: Maybe<ChannelSocialLinksStruct>;
+};
+
+export type ChannelHeroSectionStruct = {
+  __typename?: 'ChannelHeroSectionStruct';
+  buttonLabel?: Maybe<Scalars['String']['output']>;
+  buttonUrl?: Maybe<Scalars['String']['output']>;
+  heading?: Maybe<Scalars['String']['output']>;
+  imageUrl?: Maybe<Scalars['String']['output']>;
+  subtext?: Maybe<Scalars['String']['output']>;
+  tagline?: Maybe<Scalars['String']['output']>;
+};
+
+export type ChannelSocialLinksStruct = {
+  __typename?: 'ChannelSocialLinksStruct';
+  facebook?: Maybe<Scalars['String']['output']>;
+  instagram?: Maybe<Scalars['String']['output']>;
+  linkedin?: Maybe<Scalars['String']['output']>;
+  tiktok?: Maybe<Scalars['String']['output']>;
+  twitter?: Maybe<Scalars['String']['output']>;
+  whatsapp?: Maybe<Scalars['String']['output']>;
+  youtube?: Maybe<Scalars['String']['output']>;
 };
 
 export type Collection = Node & {
@@ -429,6 +466,7 @@ export type CreateAddressInput = {
 
 export type CreateCustomerCustomFieldsInput = {
   bankAccount?: InputMaybe<CustomerBankAccountStructInput>;
+  loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type CreateCustomerInput = {
@@ -773,6 +811,13 @@ export enum CurrencyCode {
   ZWL = 'ZWL'
 }
 
+export type CurrencyExchangeRateResponse = {
+  __typename?: 'CurrencyExchangeRateResponse';
+  aud?: Maybe<Scalars['String']['output']>;
+  npr?: Maybe<Scalars['String']['output']>;
+  usd?: Maybe<Scalars['String']['output']>;
+};
+
 export type CurrentUser = {
   __typename?: 'CurrentUser';
   channels: Array<CurrentUserChannel>;
@@ -840,6 +885,7 @@ export type CustomerBankAccountStructInput = {
 export type CustomerCustomFields = {
   __typename?: 'CustomerCustomFields';
   bankAccount?: Maybe<CustomerBankAccountStruct>;
+  loyaltyPoints?: Maybe<Scalars['Int']['output']>;
 };
 
 export type CustomerFilterParameter = {
@@ -850,6 +896,7 @@ export type CustomerFilterParameter = {
   firstName?: InputMaybe<StringOperators>;
   id?: InputMaybe<IdOperators>;
   lastName?: InputMaybe<StringOperators>;
+  loyaltyPoints?: InputMaybe<NumberOperators>;
   phoneNumber?: InputMaybe<StringOperators>;
   title?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
@@ -895,6 +942,7 @@ export type CustomerSortParameter = {
   firstName?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
   lastName?: InputMaybe<SortOrder>;
+  loyaltyPoints?: InputMaybe<SortOrder>;
   phoneNumber?: InputMaybe<SortOrder>;
   title?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
@@ -1842,6 +1890,7 @@ export type Mutation = {
   addItemToOrder: UpdateOrderItemsResult;
   /** Add a Payment to the Order */
   addPaymentToOrder: AddPaymentToOrderResult;
+  addQrPaymentProof: AddQrPaymentProofResponse;
   /** Adjusts an OrderLine. If custom fields are defined on the OrderLine entity, a third argument 'customFields' of type `OrderLineCustomFieldsInput` will be available. */
   adjustOrderLine: UpdateOrderItemsResult;
   /** Applies the given coupon code to the active Order */
@@ -1850,12 +1899,13 @@ export type Mutation = {
   authenticate: AuthenticationResult;
   /** Create a new Customer Address */
   createCustomerAddress: Address;
-  createSeller?: Maybe<CreateSellerResponse>;
   createSellerRegistration: SellerRegistration;
+  createStripePaymentIntent: Scalars['String']['output'];
   createTestBanner: Banner;
   deleteBanner: DeleteBannerResponse;
   /** Delete an existing Address */
   deleteCustomerAddress: Success;
+  deleteProductReview: DeletionResponse;
   /**
    * Authenticates the user using the native authentication strategy. This mutation is an alias for authenticate({ native: { ... }})
    *
@@ -1916,6 +1966,7 @@ export type Mutation = {
    * shipping method will apply to.
    */
   setOrderShippingMethod: SetOrderShippingMethodResult;
+  submitProductReview: ProductReview;
   subscribeToNewsletter: SubscribeToNewsletterResult;
   /** Transitions an Order to a new state. Valid next states can be found by querying `nextOrderStates` */
   transitionOrderToState?: Maybe<TransitionOrderToStateResult>;
@@ -1936,6 +1987,7 @@ export type Mutation = {
   updateCustomerEmailAddress: UpdateCustomerEmailAddressResult;
   /** Update the password of the active Customer */
   updateCustomerPassword: UpdateCustomerPasswordResult;
+  updateProductReview: ProductReview;
   /**
    * Verify a Customer email address with the token sent to that address. Only applicable if `authOptions.requireVerification` is set to true.
    *
@@ -1943,10 +1995,12 @@ export type Mutation = {
    * provided here.
    */
   verifyCustomerAccount: VerifyCustomerAccountResult;
+  voteOnReview: ProductReview;
 };
 
 
 export type MutationAddItemToOrderArgs = {
+  customFields?: InputMaybe<OrderLineCustomFieldsInput>;
   productVariantId: Scalars['ID']['input'];
   quantity: Scalars['Int']['input'];
 };
@@ -1957,7 +2011,14 @@ export type MutationAddPaymentToOrderArgs = {
 };
 
 
+export type MutationAddQrPaymentProofArgs = {
+  assetId: Scalars['ID']['input'];
+  orderCode: Scalars['String']['input'];
+};
+
+
 export type MutationAdjustOrderLineArgs = {
+  customFields?: InputMaybe<OrderLineCustomFieldsInput>;
   orderLineId: Scalars['ID']['input'];
   quantity: Scalars['Int']['input'];
 };
@@ -1976,11 +2037,6 @@ export type MutationAuthenticateArgs = {
 
 export type MutationCreateCustomerAddressArgs = {
   input: CreateAddressInput;
-};
-
-
-export type MutationCreateSellerArgs = {
-  input: CreateSellerUserInput;
 };
 
 
@@ -2004,6 +2060,11 @@ export type MutationDeleteBannerArgs = {
 
 
 export type MutationDeleteCustomerAddressArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteProductReviewArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -2077,6 +2138,11 @@ export type MutationSetOrderShippingMethodArgs = {
 };
 
 
+export type MutationSubmitProductReviewArgs = {
+  input: SubmitProductReviewInput;
+};
+
+
 export type MutationSubscribeToNewsletterArgs = {
   input: SubscribeToNewsletterInput;
 };
@@ -2123,9 +2189,20 @@ export type MutationUpdateCustomerPasswordArgs = {
 };
 
 
+export type MutationUpdateProductReviewArgs = {
+  input: UpdateProductReviewInput;
+};
+
+
 export type MutationVerifyCustomerAccountArgs = {
   password?: InputMaybe<Scalars['String']['input']>;
   token: Scalars['String']['input'];
+};
+
+
+export type MutationVoteOnReviewArgs = {
+  id: Scalars['ID']['input'];
+  vote: Scalars['Boolean']['input'];
 };
 
 export type NativeAuthInput = {
@@ -2276,6 +2353,7 @@ export type OrderAddress = {
 export type OrderCustomFields = {
   __typename?: 'OrderCustomFields';
   paymentId?: Maybe<Scalars['String']['output']>;
+  qrPaymentProof?: Maybe<Asset>;
   scanDetails?: Maybe<Array<OrderScanDetailsStruct>>;
 };
 
@@ -2320,7 +2398,7 @@ export type OrderLimitError = ErrorResult & {
 export type OrderLine = Node & {
   __typename?: 'OrderLine';
   createdAt: Scalars['DateTime']['output'];
-  customFields?: Maybe<Scalars['JSON']['output']>;
+  customFields?: Maybe<OrderLineCustomFields>;
   /** The price of the line including discounts, excluding tax */
   discountedLinePrice: Scalars['Money']['output'];
   /** The price of the line including discounts and tax */
@@ -2381,6 +2459,15 @@ export type OrderLine = Node & {
   updatedAt: Scalars['DateTime']['output'];
 };
 
+export type OrderLineCustomFields = {
+  __typename?: 'OrderLineCustomFields';
+  serialCodes?: Maybe<Array<Scalars['String']['output']>>;
+};
+
+export type OrderLineCustomFieldsInput = {
+  serialCodes?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
 export type OrderList = PaginatedList & {
   __typename?: 'OrderList';
   items: Array<Order>;
@@ -2431,6 +2518,7 @@ export type OrderSortParameter = {
   id?: InputMaybe<SortOrder>;
   orderPlacedAt?: InputMaybe<SortOrder>;
   paymentId?: InputMaybe<SortOrder>;
+  qrPaymentProof?: InputMaybe<SortOrder>;
   shipping?: InputMaybe<SortOrder>;
   shippingWithTax?: InputMaybe<SortOrder>;
   state?: InputMaybe<SortOrder>;
@@ -2881,6 +2969,8 @@ export enum Permission {
   Public = 'Public',
   /** Grants permission to read Administrator */
   ReadAdministrator = 'ReadAdministrator',
+  /** Allows read access to the Administrators UI */
+  ReadAdministratorUi = 'ReadAdministratorUi',
   /** Grants permission to read Asset */
   ReadAsset = 'ReadAsset',
   /** Grants permission to read Blogs */
@@ -2889,10 +2979,14 @@ export enum Permission {
   ReadCatalog = 'ReadCatalog',
   /** Grants permission to read Channel */
   ReadChannel = 'ReadChannel',
+  /** Allows read access to the Channels UI */
+  ReadChannelUi = 'ReadChannelUi',
   /** Grants permission to read Collection */
   ReadCollection = 'ReadCollection',
   /** Grants permission to read Country */
   ReadCountry = 'ReadCountry',
+  /** Allows read access to the Countries UI */
+  ReadCountryUi = 'ReadCountryUi',
   /** Grants permission to read Customer */
   ReadCustomer = 'ReadCustomer',
   /** Grants permission to read CustomerGroup */
@@ -2905,28 +2999,44 @@ export enum Permission {
   ReadPage = 'ReadPage',
   /** Grants permission to read PaymentMethod */
   ReadPaymentMethod = 'ReadPaymentMethod',
+  /** Allows read access to the Payment Methods UI */
+  ReadPaymentMethodUi = 'ReadPaymentMethodUi',
   /** Grants permission to read Product */
   ReadProduct = 'ReadProduct',
   /** Grants permission to read Promotion */
   ReadPromotion = 'ReadPromotion',
+  /** Allows read access to the Roles UI */
+  ReadRoleUi = 'ReadRoleUi',
   /** Grants permission to read Seller */
   ReadSeller = 'ReadSeller',
+  /** Allows read access to the Sellers UI */
+  ReadSellerUi = 'ReadSellerUi',
   /** Grants permission to read PaymentMethods, ShippingMethods, TaxCategories, TaxRates, Zones, Countries, System & GlobalSettings */
   ReadSettings = 'ReadSettings',
   /** Grants permission to read ShippingMethod */
   ReadShippingMethod = 'ReadShippingMethod',
+  /** Allows read access to the Shipping Methods UI */
+  ReadShippingMethodUi = 'ReadShippingMethodUi',
   /** Grants permission to read StockLocation */
   ReadStockLocation = 'ReadStockLocation',
+  /** Allows read access to the Stock Locations UI */
+  ReadStockLocationUi = 'ReadStockLocationUi',
   /** Grants permission to read System */
   ReadSystem = 'ReadSystem',
   /** Grants permission to read Tag */
   ReadTag = 'ReadTag',
   /** Grants permission to read TaxCategory */
   ReadTaxCategory = 'ReadTaxCategory',
+  /** Allows read access to the Tax Categories UI */
+  ReadTaxCategoryUi = 'ReadTaxCategoryUi',
   /** Grants permission to read TaxRate */
   ReadTaxRate = 'ReadTaxRate',
+  /** Allows read access to the Tax Rates UI */
+  ReadTaxRateUi = 'ReadTaxRateUi',
   /** Grants permission to read Zone */
   ReadZone = 'ReadZone',
+  /** Allows read access to the Zones UI */
+  ReadZoneUi = 'ReadZoneUi',
   /** SuperAdmin has unrestricted access to all operations */
   SuperAdmin = 'SuperAdmin',
   /** Grants permission to update Administrator */
@@ -3002,6 +3112,8 @@ export type Product = Node & {
   languageCode: LanguageCode;
   name: Scalars['String']['output'];
   optionGroups: Array<ProductOptionGroup>;
+  reviews: ProductReviewList;
+  reviewsHistogram: Array<ProductReviewHistogramItem>;
   slug: Scalars['String']['output'];
   translations: Array<ProductTranslation>;
   updatedAt: Scalars['DateTime']['output'];
@@ -3012,23 +3124,33 @@ export type Product = Node & {
 };
 
 
+export type ProductReviewsArgs = {
+  options?: InputMaybe<ProductReviewListOptions>;
+};
+
+
 export type ProductVariantListArgs = {
   options?: InputMaybe<ProductVariantListOptions>;
 };
 
 export type ProductCustomFields = {
   __typename?: 'ProductCustomFields';
+  additionalDescription?: Maybe<Scalars['String']['output']>;
   additionalInfo?: Maybe<Scalars['String']['output']>;
-  additionalInformation?: Maybe<Scalars['String']['output']>;
+  featuredReview?: Maybe<ProductReview>;
   popularityScore?: Maybe<Scalars['Int']['output']>;
+  reviewCount?: Maybe<Scalars['Float']['output']>;
+  reviewRating?: Maybe<Scalars['Float']['output']>;
+  sellerBusinessName?: Maybe<Scalars['String']['output']>;
+  sellerName?: Maybe<Scalars['String']['output']>;
   youtubeVideoLink?: Maybe<Scalars['String']['output']>;
 };
 
 export type ProductFilterParameter = {
   _and?: InputMaybe<Array<ProductFilterParameter>>;
   _or?: InputMaybe<Array<ProductFilterParameter>>;
+  additionalDescription?: InputMaybe<StringOperators>;
   additionalInfo?: InputMaybe<StringOperators>;
-  additionalInformation?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   description?: InputMaybe<StringOperators>;
   enabled?: InputMaybe<BooleanOperators>;
@@ -3036,6 +3158,10 @@ export type ProductFilterParameter = {
   languageCode?: InputMaybe<StringOperators>;
   name?: InputMaybe<StringOperators>;
   popularityScore?: InputMaybe<NumberOperators>;
+  reviewCount?: InputMaybe<NumberOperators>;
+  reviewRating?: InputMaybe<NumberOperators>;
+  sellerBusinessName?: InputMaybe<StringOperators>;
+  sellerName?: InputMaybe<StringOperators>;
   slug?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
   youtubeVideoLink?: InputMaybe<StringOperators>;
@@ -3105,14 +3231,97 @@ export type ProductOptionTranslation = {
   updatedAt: Scalars['DateTime']['output'];
 };
 
+export type ProductReview = Node & {
+  __typename?: 'ProductReview';
+  authorLocation?: Maybe<Scalars['String']['output']>;
+  authorName?: Maybe<Scalars['String']['output']>;
+  body: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  downvotes: Scalars['Int']['output'];
+  id: Scalars['ID']['output'];
+  product: Product;
+  productVariant?: Maybe<ProductVariant>;
+  rating: Scalars['Float']['output'];
+  response?: Maybe<Scalars['String']['output']>;
+  responseCreatedAt?: Maybe<Scalars['DateTime']['output']>;
+  state: Scalars['String']['output'];
+  summary?: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['DateTime']['output'];
+  upvotes: Scalars['Int']['output'];
+};
+
+export type ProductReviewFilterParameter = {
+  _and?: InputMaybe<Array<ProductReviewFilterParameter>>;
+  _or?: InputMaybe<Array<ProductReviewFilterParameter>>;
+  authorLocation?: InputMaybe<StringOperators>;
+  authorName?: InputMaybe<StringOperators>;
+  body?: InputMaybe<StringOperators>;
+  createdAt?: InputMaybe<DateOperators>;
+  downvotes?: InputMaybe<NumberOperators>;
+  id?: InputMaybe<IdOperators>;
+  rating?: InputMaybe<NumberOperators>;
+  response?: InputMaybe<StringOperators>;
+  responseCreatedAt?: InputMaybe<DateOperators>;
+  state?: InputMaybe<StringOperators>;
+  summary?: InputMaybe<StringOperators>;
+  updatedAt?: InputMaybe<DateOperators>;
+  upvotes?: InputMaybe<NumberOperators>;
+};
+
+export type ProductReviewHistogramItem = {
+  __typename?: 'ProductReviewHistogramItem';
+  bin: Scalars['Int']['output'];
+  frequency: Scalars['Int']['output'];
+};
+
+export type ProductReviewList = PaginatedList & {
+  __typename?: 'ProductReviewList';
+  items: Array<ProductReview>;
+  totalItems: Scalars['Int']['output'];
+};
+
+export type ProductReviewListOptions = {
+  /** Allows the results to be filtered */
+  filter?: InputMaybe<ProductReviewFilterParameter>;
+  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  filterOperator?: InputMaybe<LogicalOperator>;
+  /** Skips the first n results, for use in pagination */
+  skip?: InputMaybe<Scalars['Int']['input']>;
+  /** Specifies which properties to sort the results by */
+  sort?: InputMaybe<ProductReviewSortParameter>;
+  /** Takes n results, for use in pagination */
+  take?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type ProductReviewSortParameter = {
+  authorLocation?: InputMaybe<SortOrder>;
+  authorName?: InputMaybe<SortOrder>;
+  body?: InputMaybe<SortOrder>;
+  createdAt?: InputMaybe<SortOrder>;
+  downvotes?: InputMaybe<SortOrder>;
+  id?: InputMaybe<SortOrder>;
+  rating?: InputMaybe<SortOrder>;
+  response?: InputMaybe<SortOrder>;
+  responseCreatedAt?: InputMaybe<SortOrder>;
+  state?: InputMaybe<SortOrder>;
+  summary?: InputMaybe<SortOrder>;
+  updatedAt?: InputMaybe<SortOrder>;
+  upvotes?: InputMaybe<SortOrder>;
+};
+
 export type ProductSortParameter = {
+  additionalDescription?: InputMaybe<SortOrder>;
   additionalInfo?: InputMaybe<SortOrder>;
-  additionalInformation?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
   description?: InputMaybe<SortOrder>;
+  featuredReview?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
   name?: InputMaybe<SortOrder>;
   popularityScore?: InputMaybe<SortOrder>;
+  reviewCount?: InputMaybe<SortOrder>;
+  reviewRating?: InputMaybe<SortOrder>;
+  sellerBusinessName?: InputMaybe<SortOrder>;
+  sellerName?: InputMaybe<SortOrder>;
   slug?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
   youtubeVideoLink?: InputMaybe<SortOrder>;
@@ -3134,7 +3343,7 @@ export type ProductVariant = Node & {
   assets: Array<Asset>;
   createdAt: Scalars['DateTime']['output'];
   currencyCode: CurrencyCode;
-  customFields?: Maybe<Scalars['JSON']['output']>;
+  customFields?: Maybe<ProductVariantCustomFields>;
   facetValues: Array<FacetValue>;
   featuredAsset?: Maybe<Asset>;
   id: Scalars['ID']['output'];
@@ -3154,20 +3363,32 @@ export type ProductVariant = Node & {
   updatedAt: Scalars['DateTime']['output'];
 };
 
+export type ProductVariantCustomFields = {
+  __typename?: 'ProductVariantCustomFields';
+  audPrice?: Maybe<Scalars['Float']['output']>;
+  nprPrice?: Maybe<Scalars['Float']['output']>;
+  usdPrice?: Maybe<Scalars['Float']['output']>;
+  variantSerialCode?: Maybe<Array<Scalars['String']['output']>>;
+};
+
 export type ProductVariantFilterParameter = {
   _and?: InputMaybe<Array<ProductVariantFilterParameter>>;
   _or?: InputMaybe<Array<ProductVariantFilterParameter>>;
+  audPrice?: InputMaybe<NumberOperators>;
   createdAt?: InputMaybe<DateOperators>;
   currencyCode?: InputMaybe<StringOperators>;
   id?: InputMaybe<IdOperators>;
   languageCode?: InputMaybe<StringOperators>;
   name?: InputMaybe<StringOperators>;
+  nprPrice?: InputMaybe<NumberOperators>;
   price?: InputMaybe<NumberOperators>;
   priceWithTax?: InputMaybe<NumberOperators>;
   productId?: InputMaybe<IdOperators>;
   sku?: InputMaybe<StringOperators>;
   stockLevel?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
+  usdPrice?: InputMaybe<NumberOperators>;
+  variantSerialCode?: InputMaybe<StringListOperators>;
 };
 
 export type ProductVariantList = PaginatedList & {
@@ -3206,15 +3427,18 @@ export type ProductVariantPriceCustomFields = {
 };
 
 export type ProductVariantSortParameter = {
+  audPrice?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
   name?: InputMaybe<SortOrder>;
+  nprPrice?: InputMaybe<SortOrder>;
   price?: InputMaybe<SortOrder>;
   priceWithTax?: InputMaybe<SortOrder>;
   productId?: InputMaybe<SortOrder>;
   sku?: InputMaybe<SortOrder>;
   stockLevel?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
+  usdPrice?: InputMaybe<SortOrder>;
 };
 
 export type ProductVariantTranslation = {
@@ -3325,6 +3549,7 @@ export type Query = {
   collection?: Maybe<Collection>;
   /** A list of Collections available to the shop */
   collections: CollectionList;
+  currencyExchangeRate?: Maybe<CurrencyExchangeRateResponse>;
   /** Returns a list of payment methods and their eligibility based on the current active Order */
   eligiblePaymentMethods: Array<PaymentMethodQuote>;
   /** Returns a list of eligible shipping methods based on the current active Order */
@@ -3336,6 +3561,7 @@ export type Query = {
   heroSectionBanner?: Maybe<Banner>;
   heroSectionBanners: Array<Banner>;
   highestSellingProduct?: Maybe<ProductList>;
+  loyaltyCouponCodes?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
   /** Returns information about the current authenticated User */
   me?: Maybe<CurrentUser>;
   /** Returns the possible next states that the activeOrder can transition to */
@@ -3518,6 +3744,7 @@ export type RegisterCustomerAccountResult = MissingPasswordError | NativeAuthStr
 
 export type RegisterCustomerCustomFieldsInput = {
   bankAccount?: InputMaybe<CustomerBankAccountStructInput>;
+  loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type RegisterCustomerInput = {
@@ -3607,6 +3834,7 @@ export type SearchResult = {
   inStock: Scalars['Boolean']['output'];
   price: SearchResultPrice;
   priceWithTax: SearchResultPrice;
+  prices: Array<ProductVariantPrice>;
   productAsset?: Maybe<SearchResultAsset>;
   productId: Scalars['ID']['output'];
   productName: Scalars['String']['output'];
@@ -3809,6 +4037,16 @@ export type StructField = {
 
 export type StructFieldConfig = BooleanStructFieldConfig | DateTimeStructFieldConfig | FloatStructFieldConfig | IntStructFieldConfig | StringStructFieldConfig | TextStructFieldConfig;
 
+export type SubmitProductReviewInput = {
+  authorLocation?: InputMaybe<Scalars['String']['input']>;
+  authorName?: InputMaybe<Scalars['String']['input']>;
+  body: Scalars['String']['input'];
+  productId: Scalars['ID']['input'];
+  rating: Scalars['Float']['input'];
+  summary?: InputMaybe<Scalars['String']['input']>;
+  variantId?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type SubscribeToNewsletterInput = {
   email: Scalars['String']['input'];
   name?: InputMaybe<Scalars['String']['input']>;
@@ -3955,6 +4193,7 @@ export type UpdateAddressInput = {
 
 export type UpdateCustomerCustomFieldsInput = {
   bankAccount?: InputMaybe<CustomerBankAccountStructInput>;
+  loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type UpdateCustomerEmailAddressResult = IdentifierChangeTokenExpiredError | IdentifierChangeTokenInvalidError | NativeAuthStrategyError | Success;
@@ -3971,6 +4210,7 @@ export type UpdateCustomerPasswordResult = InvalidCredentialsError | NativeAuthS
 
 export type UpdateOrderCustomFieldsInput = {
   paymentId?: InputMaybe<Scalars['String']['input']>;
+  qrPaymentProofId?: InputMaybe<Scalars['ID']['input']>;
   scanDetails?: InputMaybe<Array<OrderScanDetailsStructInput>>;
 };
 
@@ -3979,6 +4219,13 @@ export type UpdateOrderInput = {
 };
 
 export type UpdateOrderItemsResult = InsufficientStockError | NegativeQuantityError | Order | OrderInterceptorError | OrderLimitError | OrderModificationError;
+
+export type UpdateProductReviewInput = {
+  body?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  rating?: InputMaybe<Scalars['Float']['input']>;
+  summary?: InputMaybe<Scalars['String']['input']>;
+};
 
 export type User = Node & {
   __typename?: 'User';
