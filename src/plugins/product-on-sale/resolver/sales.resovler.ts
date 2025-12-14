@@ -10,4 +10,12 @@ export class OrderTypeResolver {
   async getAllProductsOnSale(@Ctx() ctx: RequestContext) {
     return await this.salesService.getAllProductsOnSale(ctx);
   }
+
+  @Query()
+  async getAllPromotionsForProduct(
+    @Ctx() ctx: RequestContext,
+    @Args("productId") productId: ID,
+  ) {
+    return await this.salesService.getAllPromotionsForProduct(ctx, productId);
+  }
 }

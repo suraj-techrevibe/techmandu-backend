@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import {
+  ID,
   ProductVariant,
   Promotion,
   RequestContext,
@@ -19,10 +20,20 @@ export class SaleService {
       throw new NotFoundException();
     }
 
-    const variantIds = allPromotions[0].conditions[0].args[1].value
-      .replace("[", "")
-      .replace("]", "")
-      .split(",");
+    let variantIds: any[] = [];
+
+    await Promise.all(
+      allPromotions.map((promo) => {
+        const splitted = promo.conditions[0].args[1].value
+          .replace("[", "")
+          .replace("]", "")
+          .split(",")
+          .map((x) => x.trim());
+        variantIds = [...variantIds, ...splitted];
+
+        variantIds = [...new Set(variantIds)];
+      }),
+    );
 
     let listedVariants: any[] = [];
 
@@ -39,5 +50,28 @@ export class SaleService {
     );
 
     return listedVariants;
+  }
+
+  async getAllPromotionsForProduct(ctx: RequestContext, productId: ID) {
+    const promotions = await this.connection
+      .getRepository(ctx, Promotion)
+      .find({});
+
+    if (!promotions) {
+      throw new NotFoundException();
+    }
+
+    let allPromotions: any[] = [];
+
+    await Promise.all(
+      (allPromotions = [
+        ...allPromotions,
+        ...promotions.filter((promo) =>
+          promo.conditions[0].args[1].value.includes(productId as string),
+        ),
+      ]),
+    );
+
+    return allPromotions;
   }
 }
