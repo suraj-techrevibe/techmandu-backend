@@ -1891,6 +1891,7 @@ export type Mutation = {
   /** Add a Payment to the Order */
   addPaymentToOrder: AddPaymentToOrderResult;
   addQrPaymentProof: AddQrPaymentProofResponse;
+  addToWishlist: WishlistItem;
   /** Adjusts an OrderLine. If custom fields are defined on the OrderLine entity, a third argument 'customFields' of type `OrderLineCustomFieldsInput` will be available. */
   adjustOrderLine: UpdateOrderItemsResult;
   /** Applies the given coupon code to the active Order */
@@ -1905,7 +1906,6 @@ export type Mutation = {
   deleteBanner: DeleteBannerResponse;
   /** Delete an existing Address */
   deleteCustomerAddress: Success;
-  deleteProductReview: DeletionResponse;
   /**
    * Authenticates the user using the native authentication strategy. This mutation is an alias for authenticate({ native: { ... }})
    *
@@ -1938,6 +1938,8 @@ export type Mutation = {
   removeAllOrderLines: RemoveOrderItemsResult;
   /** Removes the given coupon code from the active Order */
   removeCouponCode?: Maybe<Order>;
+  /** Removes a wishlist by its id or product variant id. If neither 'id' nor 'slug' is specified, an error will result. */
+  removeFromWishlist: DeletionResponse;
   /** Remove an OrderLine from the Order */
   removeOrderLine: RemoveOrderItemsResult;
   /** Requests a password reset email to be sent */
@@ -1987,7 +1989,6 @@ export type Mutation = {
   updateCustomerEmailAddress: UpdateCustomerEmailAddressResult;
   /** Update the password of the active Customer */
   updateCustomerPassword: UpdateCustomerPasswordResult;
-  updateProductReview: ProductReview;
   /**
    * Verify a Customer email address with the token sent to that address. Only applicable if `authOptions.requireVerification` is set to true.
    *
@@ -2014,6 +2015,11 @@ export type MutationAddPaymentToOrderArgs = {
 export type MutationAddQrPaymentProofArgs = {
   assetId: Scalars['ID']['input'];
   orderCode: Scalars['String']['input'];
+};
+
+
+export type MutationAddToWishlistArgs = {
+  productVariantId: Scalars['ID']['input'];
 };
 
 
@@ -2064,11 +2070,6 @@ export type MutationDeleteCustomerAddressArgs = {
 };
 
 
-export type MutationDeleteProductReviewArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type MutationLoginArgs = {
   password: Scalars['String']['input'];
   rememberMe?: InputMaybe<Scalars['Boolean']['input']>;
@@ -2088,6 +2089,12 @@ export type MutationRegisterCustomerAccountArgs = {
 
 export type MutationRemoveCouponCodeArgs = {
   couponCode: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveFromWishlistArgs = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  productVariantId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
@@ -2186,11 +2193,6 @@ export type MutationUpdateCustomerEmailAddressArgs = {
 export type MutationUpdateCustomerPasswordArgs = {
   currentPassword: Scalars['String']['input'];
   newPassword: Scalars['String']['input'];
-};
-
-
-export type MutationUpdateProductReviewArgs = {
-  input: UpdateProductReviewInput;
 };
 
 
@@ -3234,8 +3236,8 @@ export type ProductOptionTranslation = {
 export type ProductReview = Node & {
   __typename?: 'ProductReview';
   authorLocation?: Maybe<Scalars['String']['output']>;
-  authorName?: Maybe<Scalars['String']['output']>;
-  body: Scalars['String']['output'];
+  authorName: Scalars['String']['output'];
+  body?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['DateTime']['output'];
   downvotes: Scalars['Int']['output'];
   id: Scalars['ID']['output'];
@@ -3245,7 +3247,7 @@ export type ProductReview = Node & {
   response?: Maybe<Scalars['String']['output']>;
   responseCreatedAt?: Maybe<Scalars['DateTime']['output']>;
   state: Scalars['String']['output'];
-  summary?: Maybe<Scalars['String']['output']>;
+  summary: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
   upvotes: Scalars['Int']['output'];
 };
@@ -3347,6 +3349,7 @@ export type ProductVariant = Node & {
   facetValues: Array<FacetValue>;
   featuredAsset?: Maybe<Asset>;
   id: Scalars['ID']['output'];
+  isInWishlist: Scalars['Boolean']['output'];
   languageCode: LanguageCode;
   name: Scalars['String']['output'];
   options: Array<ProductOption>;
@@ -3367,6 +3370,8 @@ export type ProductVariantCustomFields = {
   __typename?: 'ProductVariantCustomFields';
   audPrice?: Maybe<Scalars['Float']['output']>;
   nprPrice?: Maybe<Scalars['Float']['output']>;
+  return?: Maybe<Scalars['String']['output']>;
+  specification?: Maybe<Array<ProductVariantSpecificationStruct>>;
   usdPrice?: Maybe<Scalars['Float']['output']>;
   variantSerialCode?: Maybe<Array<Scalars['String']['output']>>;
 };
@@ -3378,12 +3383,14 @@ export type ProductVariantFilterParameter = {
   createdAt?: InputMaybe<DateOperators>;
   currencyCode?: InputMaybe<StringOperators>;
   id?: InputMaybe<IdOperators>;
+  isInWishlist?: InputMaybe<BooleanOperators>;
   languageCode?: InputMaybe<StringOperators>;
   name?: InputMaybe<StringOperators>;
   nprPrice?: InputMaybe<NumberOperators>;
   price?: InputMaybe<NumberOperators>;
   priceWithTax?: InputMaybe<NumberOperators>;
   productId?: InputMaybe<IdOperators>;
+  return?: InputMaybe<StringOperators>;
   sku?: InputMaybe<StringOperators>;
   stockLevel?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
@@ -3435,10 +3442,17 @@ export type ProductVariantSortParameter = {
   price?: InputMaybe<SortOrder>;
   priceWithTax?: InputMaybe<SortOrder>;
   productId?: InputMaybe<SortOrder>;
+  return?: InputMaybe<SortOrder>;
   sku?: InputMaybe<SortOrder>;
   stockLevel?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
   usdPrice?: InputMaybe<SortOrder>;
+};
+
+export type ProductVariantSpecificationStruct = {
+  __typename?: 'ProductVariantSpecificationStruct';
+  key?: Maybe<Scalars['String']['output']>;
+  value?: Maybe<Scalars['String']['output']>;
 };
 
 export type ProductVariantTranslation = {
@@ -3558,6 +3572,8 @@ export type Query = {
   facet?: Maybe<Facet>;
   /** A list of Facets available to the shop */
   facets: FacetList;
+  getAllProductsOnSale?: Maybe<Array<ProductVariant>>;
+  getAllPromotionsForProduct?: Maybe<Array<Promotion>>;
   heroSectionBanner?: Maybe<Banner>;
   heroSectionBanners: Array<Banner>;
   highestSellingProduct?: Maybe<ProductList>;
@@ -3590,6 +3606,7 @@ export type Query = {
   relatedProducts: Array<Product>;
   /** Search Products based on the criteria set by the `SearchInput` */
   search: SearchResponse;
+  wishlists: WishlistItemList;
 };
 
 
@@ -3621,6 +3638,11 @@ export type QueryFacetArgs = {
 
 export type QueryFacetsArgs = {
   options?: InputMaybe<FacetListOptions>;
+};
+
+
+export type QueryGetAllPromotionsForProductArgs = {
+  productId: Scalars['ID']['input'];
 };
 
 
@@ -3685,6 +3707,11 @@ export type QueryRelatedProductsArgs = {
 
 export type QuerySearchArgs = {
   input: SearchInput;
+};
+
+
+export type QueryWishlistsArgs = {
+  options?: InputMaybe<WishlistItemListOptions>;
 };
 
 export type RefreshCustomerVerificationResult = NativeAuthStrategyError | Success;
@@ -4039,11 +4066,12 @@ export type StructFieldConfig = BooleanStructFieldConfig | DateTimeStructFieldCo
 
 export type SubmitProductReviewInput = {
   authorLocation?: InputMaybe<Scalars['String']['input']>;
-  authorName?: InputMaybe<Scalars['String']['input']>;
+  authorName: Scalars['String']['input'];
   body: Scalars['String']['input'];
+  customerId?: InputMaybe<Scalars['ID']['input']>;
   productId: Scalars['ID']['input'];
   rating: Scalars['Float']['input'];
-  summary?: InputMaybe<Scalars['String']['input']>;
+  summary: Scalars['String']['input'];
   variantId?: InputMaybe<Scalars['ID']['input']>;
 };
 
@@ -4220,13 +4248,6 @@ export type UpdateOrderInput = {
 
 export type UpdateOrderItemsResult = InsufficientStockError | NegativeQuantityError | Order | OrderInterceptorError | OrderLimitError | OrderModificationError;
 
-export type UpdateProductReviewInput = {
-  body?: InputMaybe<Scalars['String']['input']>;
-  id: Scalars['ID']['input'];
-  rating?: InputMaybe<Scalars['Float']['input']>;
-  summary?: InputMaybe<Scalars['String']['input']>;
-};
-
 export type User = Node & {
   __typename?: 'User';
   authenticationMethods: Array<AuthenticationMethod>;
@@ -4261,6 +4282,47 @@ export type VerificationTokenInvalidError = ErrorResult & {
 };
 
 export type VerifyCustomerAccountResult = CurrentUser | MissingPasswordError | NativeAuthStrategyError | PasswordAlreadySetError | PasswordValidationError | VerificationTokenExpiredError | VerificationTokenInvalidError;
+
+export type WishlistItem = Node & {
+  __typename?: 'WishlistItem';
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  productVariant: ProductVariant;
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type WishlistItemFilterParameter = {
+  _and?: InputMaybe<Array<WishlistItemFilterParameter>>;
+  _or?: InputMaybe<Array<WishlistItemFilterParameter>>;
+  createdAt?: InputMaybe<DateOperators>;
+  id?: InputMaybe<IdOperators>;
+  updatedAt?: InputMaybe<DateOperators>;
+};
+
+export type WishlistItemList = PaginatedList & {
+  __typename?: 'WishlistItemList';
+  items: Array<WishlistItem>;
+  totalItems: Scalars['Int']['output'];
+};
+
+export type WishlistItemListOptions = {
+  /** Allows the results to be filtered */
+  filter?: InputMaybe<WishlistItemFilterParameter>;
+  /** Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND. */
+  filterOperator?: InputMaybe<LogicalOperator>;
+  /** Skips the first n results, for use in pagination */
+  skip?: InputMaybe<Scalars['Int']['input']>;
+  /** Specifies which properties to sort the results by */
+  sort?: InputMaybe<WishlistItemSortParameter>;
+  /** Takes n results, for use in pagination */
+  take?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type WishlistItemSortParameter = {
+  createdAt?: InputMaybe<SortOrder>;
+  id?: InputMaybe<SortOrder>;
+  updatedAt?: InputMaybe<SortOrder>;
+};
 
 export type Zone = Node & {
   __typename?: 'Zone';

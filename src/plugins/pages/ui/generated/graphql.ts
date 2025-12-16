@@ -1051,6 +1051,8 @@ export type CreateProductOptionInput = {
 export type CreateProductVariantCustomFieldsInput = {
   audPrice?: InputMaybe<Scalars['Float']['input']>;
   nprPrice?: InputMaybe<Scalars['Float']['input']>;
+  return?: InputMaybe<Scalars['String']['input']>;
+  specification?: InputMaybe<Array<ProductVariantSpecificationStructInput>>;
   stockMonitoringThreshold?: InputMaybe<Scalars['Int']['input']>;
   stockWarningThreshold?: InputMaybe<Scalars['Int']['input']>;
   usdPrice?: InputMaybe<Scalars['Float']['input']>;
@@ -3198,7 +3200,6 @@ export type Mutation = {
   deleteProduct: DeletionResponse;
   /** Delete a ProductOption */
   deleteProductOption: DeletionResponse;
-  deleteProductReview: DeletionResponse;
   /** Delete a ProductVariant */
   deleteProductVariant: DeletionResponse;
   /** Delete multiple ProductVariants */
@@ -3851,11 +3852,6 @@ export type MutationDeleteProductArgs = {
 
 
 export type MutationDeleteProductOptionArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationDeleteProductReviewArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -5604,8 +5600,8 @@ export type ProductReview = Node & {
   __typename?: 'ProductReview';
   author?: Maybe<Customer>;
   authorLocation?: Maybe<Scalars['String']['output']>;
-  authorName?: Maybe<Scalars['String']['output']>;
-  body: Scalars['String']['output'];
+  authorName: Scalars['String']['output'];
+  body?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['DateTime']['output'];
   downvotes: Scalars['Int']['output'];
   id: Scalars['ID']['output'];
@@ -5615,7 +5611,7 @@ export type ProductReview = Node & {
   response?: Maybe<Scalars['String']['output']>;
   responseCreatedAt?: Maybe<Scalars['DateTime']['output']>;
   state: Scalars['String']['output'];
-  summary?: Maybe<Scalars['String']['output']>;
+  summary: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
   upvotes: Scalars['Int']['output'];
 };
@@ -5762,6 +5758,8 @@ export type ProductVariantCustomFields = {
   __typename?: 'ProductVariantCustomFields';
   audPrice?: Maybe<Scalars['Float']['output']>;
   nprPrice?: Maybe<Scalars['Float']['output']>;
+  return?: Maybe<Scalars['String']['output']>;
+  specification?: Maybe<Array<ProductVariantSpecificationStruct>>;
   stockMonitoringThreshold?: Maybe<Scalars['Int']['output']>;
   stockWarningThreshold?: Maybe<Scalars['Int']['output']>;
   usdPrice?: Maybe<Scalars['Float']['output']>;
@@ -5784,6 +5782,7 @@ export type ProductVariantFilterParameter = {
   price?: InputMaybe<NumberOperators>;
   priceWithTax?: InputMaybe<NumberOperators>;
   productId?: InputMaybe<IdOperators>;
+  return?: InputMaybe<StringOperators>;
   sku?: InputMaybe<StringOperators>;
   stockAllocated?: InputMaybe<NumberOperators>;
   stockLevel?: InputMaybe<StringOperators>;
@@ -5839,6 +5838,7 @@ export type ProductVariantSortParameter = {
   price?: InputMaybe<SortOrder>;
   priceWithTax?: InputMaybe<SortOrder>;
   productId?: InputMaybe<SortOrder>;
+  return?: InputMaybe<SortOrder>;
   sku?: InputMaybe<SortOrder>;
   stockAllocated?: InputMaybe<SortOrder>;
   stockLevel?: InputMaybe<SortOrder>;
@@ -5847,6 +5847,17 @@ export type ProductVariantSortParameter = {
   stockWarningThreshold?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
   usdPrice?: InputMaybe<SortOrder>;
+};
+
+export type ProductVariantSpecificationStruct = {
+  __typename?: 'ProductVariantSpecificationStruct';
+  key?: Maybe<Scalars['String']['output']>;
+  value?: Maybe<Scalars['String']['output']>;
+};
+
+export type ProductVariantSpecificationStructInput = {
+  key?: InputMaybe<Scalars['String']['input']>;
+  value?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type ProductVariantTranslation = {
@@ -7827,6 +7838,8 @@ export type UpdateProductReviewInput = {
 export type UpdateProductVariantCustomFieldsInput = {
   audPrice?: InputMaybe<Scalars['Float']['input']>;
   nprPrice?: InputMaybe<Scalars['Float']['input']>;
+  return?: InputMaybe<Scalars['String']['input']>;
+  specification?: InputMaybe<Array<ProductVariantSpecificationStructInput>>;
   stockMonitoringThreshold?: InputMaybe<Scalars['Int']['input']>;
   stockWarningThreshold?: InputMaybe<Scalars['Int']['input']>;
   usdPrice?: InputMaybe<Scalars['Float']['input']>;
