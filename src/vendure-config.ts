@@ -44,7 +44,7 @@ import { DiscountPlugin } from "./plugins/discount/discount.plugin";
 import { NewsletterPlugin } from "./plugins/newsletter/newsletter.plugin";
 import { KhaltiPlugin } from "./plugins/khalti-v2/khalti.plugin";
 import { PaymentExtensionPlugin } from "./plugins/payment-extension/payment-extension.plugin";
-import { StripePlugin } from "\@vendure/payments-plugin/package/stripe";
+import { StripePlugin } from "@vendure/payments-plugin/package/stripe";
 import { LoyaltyPointsPlugin } from "./plugins/loyalty-points/loyalty-points.plugin";
 import { customerLoyaltyMinPoints } from "./plugins/loyalty-points/conditions/loyalty-conditions";
 import { orderDiscountPerLoyaltyPoint } from "./plugins/loyalty-points/actions/loyalty-actions";
@@ -53,6 +53,14 @@ import { DarazFulfillmentHandler } from "./plugins/loyalty-points/fullfillment-h
 import { sellerRegistrationVerifiedEmailHandler } from "./plugins/seller-registration/email/seller-registration-verified.handler";
 import { ChannelOverridePlugin } from "./plugins/channel-override/channel-override.plugin";
 import { AdminRolesPlugin } from "./plugins/admin-roles/admin-roles.plugin";
+import { QrPaymentPlugin } from "./plugins/qr-payment/qr-payment.plugin";
+import { qrPaymentHandler } from "./plugins/qr-payment/payment-handler/static-qr-payment.handler";
+import { BarcodePlugin } from "./plugins/barcode/barcode.plugin";
+import { StockMonitoringPlugin } from "@pinelab/vendure-plugin-stock-monitoring";
+import { PriceBiddingPlugin } from "./plugins/price-bidding/price-bidding.plugin";
+import { newBidAmountEmailHandler } from "./plugins/price-bidding/email-handler/new-bid-amount.handler";
+import { productCreatedEmailHandler } from "./plugins/price-bidding/email-handler/product-created.handler";
+import { OrderTrackingPlugin } from "./plugins/order-tracking/order-tracking.plugin";
 import {
   ReadAdministratorUiPermission,
   ReadChannelUiPermission,
@@ -66,10 +74,6 @@ import {
   ReadTaxRateUiPermission,
   ReadZoneUiPermission,
 } from "./plugins/admin-roles/permissions/ui-permission";
-import { QrPaymentPlugin } from "./plugins/qr-payment/qr-payment.plugin";
-import { qrPaymentHandler } from "./plugins/qr-payment/payment-handler/static-qr-payment.handler";
-import { BarcodePlugin } from "./plugins/barcode/barcode.plugin";
-import { StockMonitoringPlugin } from "@pinelab/vendure-plugin-stock-monitoring";
 import { ReviewsPlugin } from "./plugins/reviews/reviews-plugin";
 import { ProductReview } from "./plugins/reviews/entities/product-review.entity";
 import { ProductOnSalePlugin } from "./plugins/product-on-sale/product-on-sale.plugin";
@@ -350,8 +354,11 @@ export const config: VendureConfig = {
         ...defaultEmailHandlers,
         ...emailHandlerExtensions,
         sellerRegistrationVerifiedEmailHandler,
+        newBidAmountEmailHandler,
+        productCreatedEmailHandler,
       ],
       templatePath: path.join(__dirname, "../static/email/templates"),
+
       globalTemplateVars: {
         // The following variables will change depending on your storefront implementation.
         // Here we are assuming a storefront running at http://localhost:8080.
@@ -409,6 +416,8 @@ export const config: VendureConfig = {
       globalThreshold: 10,
       uiTab: "My Admin UI Tab",
     }),
+    PriceBiddingPlugin.init({}),
+    OrderTrackingPlugin,
     ReviewsPlugin,
     ProductOnSalePlugin,
     WishlistPlugin,

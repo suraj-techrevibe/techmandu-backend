@@ -1,14 +1,15 @@
 name: Build and deploy to the server.
 
-on:
-  push:
-    branches:
-      - deploy
+# on:
+#   push:
+#     branches:
+#       - deploy
   
 jobs:
   build:
     name: Build and Deploy!
     runs-on: ubuntu-latest
+    environment: development
     steps:
       - name: Checkout Repositories.
         uses: actions/checkout@v5
