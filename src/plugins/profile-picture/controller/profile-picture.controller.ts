@@ -19,7 +19,7 @@ import {
   MimeTypeError,
   Asset,
   SessionService,
-  UnauthorizedError,
+  // UnauthorizedError,
   Customer,
 } from "@vendure/core";
 import { FilesInterceptor } from "@nestjs/platform-express";

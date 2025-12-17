@@ -85,6 +85,14 @@ const IS_EMAIL_DEV = true;
 const serverPort = +process.env.PORT! || 3000;
 const serverUrl = process.env.SERVER_URL;
 
+declare module "@vendure/core/dist/entity/custom-entity-fields" {
+  interface CustomProductVariantFields {
+    variantSerialCode: string;
+    specification: any;
+    return: string;
+  }
+}
+
 export const config: VendureConfig = {
   promotionOptions: {
     promotionConditions: [
