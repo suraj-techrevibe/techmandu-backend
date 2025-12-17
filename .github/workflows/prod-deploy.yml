@@ -7,9 +7,10 @@ on:
   
 jobs:
   build:
-    name: Build and Deploy!
+    name: Build and Deploy on production environment
+    if: github.ref == 'refs/heads/production'   # Change branch name if not using production branch
     runs-on: ubuntu-latest
-    environment: production
+    environment: production  # Deploying on production
     steps:
       - name: Checkout Repositories.
         uses: actions/checkout@v5
