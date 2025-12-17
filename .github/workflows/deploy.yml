@@ -1,9 +1,9 @@
 name: Build and deploy to the server.
 
-# on:
-#   push:
-#     branches:
-#       - deploy
+on:
+  push:
+    branches:
+      - deploy
   
 jobs:
   build:
