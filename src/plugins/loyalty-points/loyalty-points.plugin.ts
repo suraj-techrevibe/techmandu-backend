@@ -182,32 +182,38 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
         let pointsToAdd = 0;
         if (customer) {
           const redmeedPoints = order.customFields.loyaltyPointsRedeemed || 0;
-          const globalSettings = await this.globalSettingsService.getSettings(
-            event.ctx,
-          );
+          // const globalSettings = await this.globalSettingsService.getSettings(
+          //   event.ctx,
+          // );
           const currentPoints = customer.customFields.loyaltyPoints || 0;
           const orderValue = order.subTotal;
           const currency = order.currencyCode;
-          const amountToLoyaltyPoints =
-            globalSettings.customFields.amountToLoyaltyPoints || 0;
+          // const amountToLoyaltyPoints =
+          //   globalSettings.customFields.amountToLoyaltyPoints || 0;
 
           if (currency == CurrencyCode.NPR) {
             const orderValueInNpr = orderValue / 100;
-            pointsToAdd = techCoinAwarder(orderValueInNpr);
+            pointsToAdd = this.techCoinAwarder(
+              orderValueInNpr,
+            ) as unknown as number;
             // pointsToAdd = Math.floor(orderValueInNpr / amountToLoyaltyPoints);
           }
           if (currency == CurrencyCode.USD) {
-            const nprEquivalentToUsd =
-              globalSettings.customFields.nprEquivalentToUsd || 0;
-            const orderValueInNpr = (orderValue / 100) * nprEquivalentToUsd;
-            pointsToAdd = techCoinAwarder(orderValueInNpr);
+            // const nprEquivalentToUsd =
+            //   globalSettings.customFields.nprEquivalentToUsd || 0;
+            const orderValueInNpr = orderValue / 100;
+            pointsToAdd = this.techCoinAwarder(
+              orderValueInNpr,
+            ) as unknown as number;
             // pointsToAdd = Math.floor(orderValueInNpr / amountToLoyaltyPoints);
           }
           if (currency == CurrencyCode.AUD) {
-            const nprEquivalentToAud =
-              globalSettings.customFields.nprEquvalentToAud || 0;
-            const orderValueInNpr = (orderValue / 100) * nprEquivalentToAud;
-            pointsToAdd = techCoinAwarder(orderValueInNpr);
+            // const nprEquivalentToAud =
+            //   globalSettings.customFields.nprEquvalentToAud || 0;
+            const orderValueInNpr = orderValue / 100;
+            pointsToAdd = this.techCoinAwarder(
+              orderValueInNpr,
+            ) as unknown as number;
             // pointsToAdd = Math.floor(orderValueInNpr / amountToLoyaltyPoints);
           }
           console.log(pointsToAdd);
