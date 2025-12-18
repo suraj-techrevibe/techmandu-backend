@@ -280,13 +280,13 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
   // helper function to determine to coins based on given criteria
   private async techCoinAwarder(amount: any) {
     let coins;
-    if (200 <= amount <= 1000) {
+    if (200 <= amount && amount <= 1000) {
       coins = 10;
       return coins;
-    } else if (1000 <= amount <= 100000) {
+    } else if (1000 <= amount && amount <= 100000) {
       coins = Math.floor(amount / 100);
       return coins;
-    } else if (100000 <= amount <= 1000000) {
+    } else if (100000 <= amount && amount <= 1000000) {
       coins = Math.floor(amount / 200);
       return coins;
     } else {
