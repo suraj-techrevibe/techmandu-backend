@@ -216,7 +216,6 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
             ) as unknown as number;
             // pointsToAdd = Math.floor(orderValueInNpr / amountToLoyaltyPoints);
           }
-          console.log(pointsToAdd);
           await this.customerService.update(event.ctx, {
             id: customer.id,
             customFields: {

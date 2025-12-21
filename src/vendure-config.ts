@@ -11,6 +11,7 @@ import {
   DefaultSchedulerPlugin,
   defaultPromotionConditions,
   defaultPromotionActions,
+  Asset,
 } from "@vendure/core";
 import { defaultEmailHandlers, EmailPlugin } from "@vendure/email-plugin";
 import {
@@ -284,6 +285,15 @@ export const config: VendureConfig = {
             value: "Return policy details",
           },
         ],
+      },
+    ],
+    Channel: [
+      {
+        name: "banner",
+        type: "relation",
+        list: true,
+        entity: Asset,
+        label: [{ languageCode: LanguageCode.en, value: "Banner" }],
       },
     ],
     GlobalSettings: [
