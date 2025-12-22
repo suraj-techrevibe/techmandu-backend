@@ -15,14 +15,8 @@ export const NcmShippingCalculator = new ShippingCalculator({
   init: (injector: Injector) => {
     ncmService = injector.get(NcmService);
   },
-  calculate: (ctx, order, args) => {
-    console.log("--------------------------------------");
-    console.log(order.shippingAddress);
-    return ncmService.getDeliveryAmount(
-      ctx,
-      order.shippingAddress?.streetLine2 ?? "",
-      "Pickup/Collect"
-    );
+  calculate: async (ctx, order, args) => {
+    return ncmService.getDeliveryAmount(ctx, order, "Pickup/Collect");
   },
 });
 
@@ -35,11 +29,20 @@ export const insideValleyShippingCalculator = new ShippingCalculator({
     },
   ],
   args: {},
-  init: (injector: Injector) => {
-    ncmService = injector.get(NcmService);
-  },
   calculate: (ctx, order, args) => {
-    if (order.shippingAddress.streetLine2 === "outside_ring_road") {
+    const zone = order.shippingAddress?.streetLine2;
+    if (!zone) {
+      return {
+        price: 0,
+        priceIncludesTax: false,
+        taxRate: 0,
+        metadata: {
+          success: false,
+          error: "Missing ring road zone",
+        },
+      };
+    }
+    if (zone === "outside_ring_road") {
       return {
         price: 100 * 100,
         priceIncludesTax: false,
@@ -48,7 +51,7 @@ export const insideValleyShippingCalculator = new ShippingCalculator({
           success: true,
         },
       };
-    } else if (order.shippingAddress.streetLine2 === "inside_ring_road") {
+    } else if (zone === "inside_ring_road") {
       return {
         price: 70 * 100,
         priceIncludesTax: false,

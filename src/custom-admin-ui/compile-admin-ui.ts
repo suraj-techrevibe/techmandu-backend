@@ -5,7 +5,6 @@ import { OrderExportPlugin } from '@pinelab/vendure-plugin-order-export';
 import { InvoicePlugin } from '../plugins/invoices/invoice.plugin';
 import { BlogsPlugin } from '../plugins/blogs/blogs-plugin';
 import { FulfillmentScanPlugin } from '../plugins/fulfillment-scan/fulfillment-scan.plugin';
-import { NcmPlugin } from '../plugins/ncm/plugin';
 import { PagePlugin } from '../plugins/pages/pages.plugin';
 import { SellerRegistrationPlugin } from '../plugins/seller-registration/seller-registration.plugin';
 import { ProductEnhancementsPlugin } from '../plugins/product-enhancements/product-enhancements.plugin';
@@ -16,6 +15,7 @@ import { StockMonitoringPlugin } from '@pinelab/vendure-plugin-stock-monitoring'
 import { BarcodePlugin } from '../plugins/barcode/barcode.plugin';
 import { PriceBiddingPlugin } from '../plugins/price-bidding/price-bidding.plugin';
 import { ReviewsPlugin } from '../plugins/reviews/reviews-plugin';
+import { NcmPlugin } from '../plugins/ncm/plugin';
 
 const ROOT_DIR =
   process.env.APP_ENV === 'dev'
@@ -44,12 +44,11 @@ export function customAdminUi(options: {
           globalStyles: path.join(ROOT_DIR, 'styles.scss'),
         },
 
-        NcmPlugin.ui,
 
         OrderExportPlugin.ui,
         BlogsPlugin.ui,
         PagePlugin.ui,
-
+        NcmPlugin.ui,
         InvoicePlugin.ui,
         FulfillmentScanPlugin.ui,
         SellerRegistrationPlugin.ui,

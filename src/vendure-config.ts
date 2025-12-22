@@ -33,6 +33,7 @@ import { BlogsPlugin } from "./plugins/blogs/blogs-plugin";
 import { FulfillmentScanPlugin } from "./plugins/fulfillment-scan/fulfillment-scan.plugin";
 import { AddressExtensionsPlugin } from "./plugins/address-extensions/address-extensions.plugin";
 import { CustomerBankDetailsPlugin } from "./plugins/customer-bank-details/customer-bank-details.plugin";
+import { BusinessAccountPlugin } from "./plugins/business-account/business-account.plugin";
 import { emailHandlerExtensions } from "./plugins/email-handler-extensions";
 import { PagePlugin } from "./plugins/pages/pages.plugin";
 import { ProductExtensionsPlugin } from "./plugins/product-extensions/product-extensions.plugin";
@@ -80,6 +81,7 @@ import { ProductReview } from "./plugins/reviews/entities/product-review.entity"
 import { ProductOnSalePlugin } from "./plugins/product-on-sale/product-on-sale.plugin";
 import { WishlistPlugin } from "./plugins/wishlist/wishlist.plugin";
 import { ProfilePicturePlugin } from "./plugins/profile-picture/profile-picture.plugin";
+import { ContactPlugin } from "./plugins/contact/contact.plugin";
 
 const IS_DEV = process.env.APP_ENV === "dev";
 const UI_DEV = process.env.UI_ENV === "dev";
@@ -415,6 +417,7 @@ export const config: VendureConfig = {
     }),
     AddressExtensionsPlugin,
     CustomerBankDetailsPlugin,
+    BusinessAccountPlugin,
     PopularityScoresPlugin.init({
       endpointSecret: "test",
       productFieldUiTab: "Scores",
@@ -437,7 +440,7 @@ export const config: VendureConfig = {
       vendureHost: serverUrl || `http://localhost:${serverPort}`,
       storageStrategy: new LocalFileStrategy(),
     }),
-    // NcmPlugin,
+    NcmPlugin,
     KhaltiPaymentPlugin,
     PagePlugin,
     BlogsPlugin,
@@ -457,15 +460,15 @@ export const config: VendureConfig = {
     AdminRolesPlugin.init({}),
     QrPaymentPlugin.init({}),
     BarcodePlugin.init({}),
-    StockMonitoringPlugin.init({
-      globalThreshold: 10,
-      uiTab: "My Admin UI Tab",
-    }),
+    // StockMonitoringPlugin.init({
+    // threshold: 10,
+    // }),
     PriceBiddingPlugin.init({}),
     OrderTrackingPlugin,
     ReviewsPlugin,
     ProductOnSalePlugin,
     WishlistPlugin,
     ProfilePicturePlugin,
+    ContactPlugin.init({}),
   ],
 };
