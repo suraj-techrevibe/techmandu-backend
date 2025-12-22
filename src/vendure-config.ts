@@ -295,6 +295,41 @@ export const config: VendureConfig = {
         entity: Asset,
         label: [{ languageCode: LanguageCode.en, value: "Banner" }],
       },
+      {
+        name: "techCoinsSchema",
+        type: "struct",
+        list: true,
+        fields: [
+          {
+            name: "range",
+            type: "int",
+            label: [{ languageCode: LanguageCode.en, value: "Range" }],
+            description: [
+              {
+                languageCode: LanguageCode.en,
+                value: "Price Range",
+              },
+            ],
+          },
+          {
+            name: "coins",
+            type: "int",
+            label: [{ languageCode: LanguageCode.en, value: "Coins" }],
+            description: [
+              {
+                languageCode: LanguageCode.en,
+                value: "Awarded coins",
+              },
+            ],
+          },
+        ],
+        label: [
+          {
+            languageCode: LanguageCode.en,
+            value: "Price ranges and tech coins awarded",
+          },
+        ],
+      },
     ],
     GlobalSettings: [
       {

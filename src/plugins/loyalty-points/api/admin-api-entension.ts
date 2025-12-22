@@ -1,8 +1,16 @@
-import { gql } from 'graphql-tag';
+import { gql } from "graphql-tag";
 
 export const adminApiExtension = gql`
   extend type Query {
-    customerPromotionUsage(options: PromotionUsageListOptions): PromotionUsageList!
+    customerPromotionUsage(
+      options: PromotionUsageListOptions
+    ): PromotionUsageList!
+    fetchTechCoinSchema: [TechCoins!]!
+  }
+
+  extend type Mutation {
+    addTechCoinSchema(input: addTechCoinSchemaOptions): [TechCoins!]!
+    deleteTechCoinSchema(range: Int!): [TechCoins!]!
   }
 
   input PromotionUsageListOptions {
@@ -18,7 +26,7 @@ export const adminApiExtension = gql`
   type PromotionUsage {
     customer: CustomerSummary!
     couponCode: String!
-    discountAmount: Int!      # Vendure Money scalar is Int (minor units)
+    discountAmount: Int! # Vendure Money scalar is Int (minor units)
     currencyCode: String!
     orderId: ID!
     orderCode: String!
@@ -31,4 +39,14 @@ export const adminApiExtension = gql`
     email: String
   }
 
-`
+  input addTechCoinSchemaOptions {
+    range: Int!
+    coins: Int!
+  }
+
+  type TechCoins implements Node {
+    id: ID!
+    range: Int!
+    coins: Int!
+  }
+`;
