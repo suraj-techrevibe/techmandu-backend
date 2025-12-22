@@ -12,6 +12,7 @@ import {
 interface addTechCoinSchemaOptions {
   range: number;
   coins: number;
+  per?: number;
 }
 
 @Injectable()

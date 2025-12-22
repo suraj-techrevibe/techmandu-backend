@@ -42,11 +42,13 @@ export const adminApiExtension = gql`
   input addTechCoinSchemaOptions {
     range: Int!
     coins: Int!
+    per: Int
   }
 
   type TechCoins implements Node {
     id: ID!
     range: Int!
     coins: Int!
+    per: Int
   }
 `;

@@ -273,13 +273,10 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
     );
 
     for (const schema of sortedSchemas) {
-      if (amount < schema.range) return schema.coins;
+      if (schema.per === null && amount < schema.range) return schema.coins;
 
-      if (amount <= schema.range) return schema.coins;
-
-      if (amount <= schema.range) return Math.floor(amount / schema.coins);
-
-      if (amount <= schema.range) return Math.floor(amount / schema.coins);
+      if (schema.per && amount <= schema.range)
+        return Math.floor(amount / schema.per) * schema.coins;
 
       // got confused for this final condition so have commented for review in pr
       //return Math.floor(amount / 500);

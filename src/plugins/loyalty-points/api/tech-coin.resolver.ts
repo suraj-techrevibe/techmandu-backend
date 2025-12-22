@@ -2,7 +2,7 @@ import { Args, Query, Resolver, Mutation } from "@nestjs/graphql";
 import { Ctx, RequestContext } from "@vendure/core";
 import { TechCoinService } from "../service/tech-coin.service";
 
-type addTechCoinSchemaOptions = { range: number; coins: number };
+type addTechCoinSchemaOptions = { range: number; coins: number; per?: number };
 
 @Resolver()
 export class TechCoinResolver {

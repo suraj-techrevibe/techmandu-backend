@@ -324,6 +324,17 @@ export const config: VendureConfig = {
               },
             ],
           },
+          {
+            name: "per",
+            type: "int",
+            label: [{ languageCode: LanguageCode.en, value: "Per" }],
+            description: [
+              {
+                languageCode: LanguageCode.en,
+                value: "Coins per amount",
+              },
+            ],
+          },
         ],
         label: [
           {
