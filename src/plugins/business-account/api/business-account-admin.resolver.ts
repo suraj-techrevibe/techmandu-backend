@@ -18,7 +18,6 @@ export class BusinessAccountAdminResolver {
   constructor(private businessAccountService: BusinessAccountService) {}
 
   @Query()
-  @Allow(Permission.ReadCustomer)
   async businessAccounts(
     @Ctx() ctx: RequestContext,
     @Args() args: { options?: ListQueryOptions<Customer> },
@@ -32,7 +31,6 @@ export class BusinessAccountAdminResolver {
   }
 
   @Query()
-  @Allow(Permission.ReadCustomer)
   async businessAccount(
     @Ctx() ctx: RequestContext,
     @Args() args: { id: ID },
@@ -42,7 +40,6 @@ export class BusinessAccountAdminResolver {
   }
 
   @Mutation()
-  @Allow(Permission.UpdateCustomer)
   async verifyBusinessAccount(
     @Ctx() ctx: RequestContext,
     @Args() args: { id: ID; isVerified: boolean },
