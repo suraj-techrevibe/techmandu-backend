@@ -10,7 +10,11 @@ import {
   PaginatedList,
   RelationPaths,
 } from '@vendure/core';
+import { BooleanOperators } from '../../codegen/generated-admin-types';
 
+type CustomerFilter = {
+  isVerified?: BooleanOperators;
+};
 @Injectable()
 export class BusinessAccountService {
   constructor(
@@ -35,10 +39,10 @@ export class BusinessAccountService {
     });
 
     if (options?.filter) {
-      const filter = options.filter as any;
-      if (filter.isVerified !== undefined) {
+      const filter = options.filter as CustomerFilter;
+      if (filter.isVerified?.eq !== undefined) {
         qb.andWhere('customer.customFields.isVerified = :isVerified', {
-          isVerified: filter.isVerified,
+          isVerified: filter.isVerified.eq,
         });
       }
     }
@@ -56,7 +60,8 @@ export class BusinessAccountService {
     relations?: RelationPaths<Customer>,
   ): Promise<Customer | null> {
     const customer = await this.customerService.findOne(ctx, id, relations);
-    if (customer && (customer.customFields as any)?.isBusiness) {
+    const customFields = customer?.customFields as { isBusiness?: boolean } | undefined;
+    if (customer && customFields?.isBusiness) {
       return customer;
     }
     return null;
@@ -72,7 +77,8 @@ export class BusinessAccountService {
       throw new Error(`Customer with id ${id} not found`);
     }
 
-    if (!(customer.customFields as any)?.isBusiness) {
+    const customFields = customer.customFields as { isBusiness?: boolean } | undefined;
+    if (!customFields?.isBusiness) {
       throw new Error(`Customer with id ${id} is not a business account`);
     }
 

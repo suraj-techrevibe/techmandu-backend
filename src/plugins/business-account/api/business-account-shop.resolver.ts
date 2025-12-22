@@ -24,7 +24,7 @@ export class BusinessAccountShopResolver {
   ): Promise<RegisterCustomerAccountResult> {
     const { input } = args;
 
-    if ((input as any).isBusiness) {
+    if (input.isBusiness) {
       if (!input.firstName) {
         return {
           __typename: 'NativeAuthStrategyError',
@@ -46,7 +46,7 @@ export class BusinessAccountShopResolver {
           message: 'Contact number is required for business accounts',
         };
       }
-      if (!(input as any).vatPan) {
+      if (!input.vatPan) {
         return {
           __typename: 'NativeAuthStrategyError',
           errorCode: ErrorCode.INVALID_CREDENTIALS_ERROR,
@@ -55,7 +55,7 @@ export class BusinessAccountShopResolver {
       }
     }
 
-    const result = await this.customerService.registerCustomerAccount(ctx, {
+    const registrationInput = {
       emailAddress: input.emailAddress,
       password: input.password,
       firstName: input.firstName,
@@ -64,17 +64,19 @@ export class BusinessAccountShopResolver {
       title: input.title,
       customFields: {
         ...(input.customFields || {}),
-        ...((input as any).isBusiness
+        ...(input.isBusiness
           ? {
               isBusiness: true,
-              vatPan: (input as any).vatPan,
+              vatPan: input.vatPan,
               isVerified: false,
             }
           : {
               isBusiness: false,
             }),
       },
-    } as any);
+    };
+
+    const result = await this.customerService.registerCustomerAccount(ctx, registrationInput );
 
     return result as RegisterCustomerAccountResult;
   }

@@ -1,4 +1,4 @@
-import { LanguageCode, PluginCommonModule, VendurePlugin } from '@vendure/core';
+import { LanguageCode, OrderItemPriceCalculationStrategy, PluginCommonModule, VendurePlugin } from '@vendure/core';
 import { adminApiExtensions, shopApiExtensions } from './api/api-extensions';
 import { BusinessAccountShopResolver } from './api/business-account-shop.resolver';
 import { BusinessAccountAdminResolver } from './api/business-account-admin.resolver';
@@ -96,7 +96,7 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
       ],
     });
 
-    config.orderOptions.orderItemPriceCalculationStrategy = BusinessAccountPriceStrategy as any;
+    config.orderOptions.orderItemPriceCalculationStrategy =  BusinessAccountPriceStrategy as unknown as OrderItemPriceCalculationStrategy
 
     return config;
   },

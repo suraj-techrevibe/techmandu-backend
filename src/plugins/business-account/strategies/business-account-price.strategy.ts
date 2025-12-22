@@ -15,7 +15,7 @@ export class BusinessAccountPriceStrategy implements OrderItemPriceCalculationSt
   async calculateUnitPrice(
     ctx: RequestContext,
     productVariant: ProductVariant,
-    orderLineCustomFields: { [key: string]: any },
+    orderLineCustomFields: { [key: string]: unknown },
     order: Order,
     quantity: number,
   ): Promise<PriceCalculationResult> {
@@ -31,9 +31,9 @@ export class BusinessAccountPriceStrategy implements OrderItemPriceCalculationSt
       };
     }
 
-    const customer = order.customer as any;
-    const isBusiness = customer?.customFields?.isBusiness ?? false;
-    const isVerified = customer?.customFields?.isVerified ?? false;
+    const customerCustomFields = order.customer.customFields as { isBusiness?: boolean; isVerified?: boolean } | undefined;
+    const isBusiness = customerCustomFields?.isBusiness ?? false;
+    const isVerified = customerCustomFields?.isVerified ?? false;
 
     if (!isBusiness || !isVerified) {
       return {
@@ -42,8 +42,8 @@ export class BusinessAccountPriceStrategy implements OrderItemPriceCalculationSt
       };
     }
 
-    const product = productVariant.product as any;
-    const isBusinessExclusive = product?.customFields?.isBusinessExclusive ?? false;
+    const productCustomFields = productVariant.product.customFields as { isBusinessExclusive?: boolean } | undefined;
+    const isBusinessExclusive = productCustomFields?.isBusinessExclusive ?? false;
 
     if (!isBusinessExclusive) {
       return {
@@ -53,7 +53,8 @@ export class BusinessAccountPriceStrategy implements OrderItemPriceCalculationSt
     }
 
     const globalSettings = await this.globalSettingsService.getSettings(ctx);
-    const discountPercentage = (globalSettings.customFields as any)?.businessAccountExtraDiscount ?? 0;
+    const globalSettingsCustomFields = globalSettings.customFields as { businessAccountExtraDiscount?: number } | undefined;
+    const discountPercentage = globalSettingsCustomFields?.businessAccountExtraDiscount ?? 0;
 
     if (discountPercentage > 0) {
       finalPrice = originalPrice * (1 - discountPercentage / 100);
