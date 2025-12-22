@@ -434,12 +434,12 @@ export class NcmService {
         .filter(Boolean);
       const params = {
         name: order.shippingAddress.fullName ??
-        `${order.customer?.firstName ?? "Itlinx"}
+        `${order.customer?.firstName ?? "Techmandu"}
          ${order.customer?.lastName ?? ""}`.trim() 
          ?? "unknown",
          // remove initial +977 if present
-        phone: order.shippingAddress.phoneNumber?.replace(/^\+977/, '') ?? '015420622',
-        phone2: '015420622',
+        phone: order.shippingAddress.phoneNumber?.replace(/^\+977/, '') ?? '9841234567',
+        phone2: '9841234567',
         cod_charge: order.total,
         address: addressParts.join(", "),
         fbranch: channelConfig.creationBranch,
