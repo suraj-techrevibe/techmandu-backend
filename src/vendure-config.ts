@@ -395,7 +395,7 @@ export const config: VendureConfig = {
       vendureHost: serverUrl || `http://localhost:${serverPort}`,
       storageStrategy: new LocalFileStrategy(),
     }),
-    // NcmPlugin,
+    NcmPlugin,
     KhaltiPaymentPlugin,
     PagePlugin,
     BlogsPlugin,
@@ -415,9 +415,9 @@ export const config: VendureConfig = {
     AdminRolesPlugin.init({}),
     QrPaymentPlugin.init({}),
     BarcodePlugin.init({}),
-    StockMonitoringPlugin.init({
-    threshold: 10,
-    }),
+    // StockMonitoringPlugin.init({
+    // threshold: 10,
+    // }),
     PriceBiddingPlugin.init({}),
     OrderTrackingPlugin,
     ReviewsPlugin,
