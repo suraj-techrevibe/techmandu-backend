@@ -21,7 +21,7 @@ import {
   MutationUpdateProductArgs,
   MutationUpdateProductVariantArgs,
   MutationUpdateProductVariantsArgs,
-} from 'src/plugins/codegen/generated-admin-types';
+} from '../../../codegen/generated-admin-types';
 import { BiddingHistory } from '../../../price-bidding/entities/bidding-history.entity';
 import { NewBidAmountEvent } from '../../../price-bidding/events/price-update-event';
 
