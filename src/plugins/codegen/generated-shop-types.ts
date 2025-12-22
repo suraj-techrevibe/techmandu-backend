@@ -465,8 +465,15 @@ export type CreateAddressInput = {
 };
 
 export type CreateCustomerCustomFieldsInput = {
+  avatarUrlId?: InputMaybe<Scalars['ID']['input']>;
   bankAccount?: InputMaybe<CustomerBankAccountStructInput>;
+  businessContactNumber?: InputMaybe<Scalars['String']['input']>;
+  businessEmail?: InputMaybe<Scalars['String']['input']>;
+  businessName?: InputMaybe<Scalars['String']['input']>;
+  isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
+  isVerified?: InputMaybe<Scalars['Boolean']['input']>;
   loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
+  vatPan?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CreateCustomerInput = {
@@ -884,22 +891,35 @@ export type CustomerBankAccountStructInput = {
 
 export type CustomerCustomFields = {
   __typename?: 'CustomerCustomFields';
+  avatarUrl?: Maybe<Asset>;
   bankAccount?: Maybe<CustomerBankAccountStruct>;
+  businessContactNumber?: Maybe<Scalars['String']['output']>;
+  businessEmail?: Maybe<Scalars['String']['output']>;
+  businessName?: Maybe<Scalars['String']['output']>;
+  isBusiness?: Maybe<Scalars['Boolean']['output']>;
+  isVerified?: Maybe<Scalars['Boolean']['output']>;
   loyaltyPoints?: Maybe<Scalars['Int']['output']>;
+  vatPan?: Maybe<Scalars['String']['output']>;
 };
 
 export type CustomerFilterParameter = {
   _and?: InputMaybe<Array<CustomerFilterParameter>>;
   _or?: InputMaybe<Array<CustomerFilterParameter>>;
+  businessContactNumber?: InputMaybe<StringOperators>;
+  businessEmail?: InputMaybe<StringOperators>;
+  businessName?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   emailAddress?: InputMaybe<StringOperators>;
   firstName?: InputMaybe<StringOperators>;
   id?: InputMaybe<IdOperators>;
+  isBusiness?: InputMaybe<BooleanOperators>;
+  isVerified?: InputMaybe<BooleanOperators>;
   lastName?: InputMaybe<StringOperators>;
   loyaltyPoints?: InputMaybe<NumberOperators>;
   phoneNumber?: InputMaybe<StringOperators>;
   title?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
+  vatPan?: InputMaybe<StringOperators>;
 };
 
 export type CustomerGroup = Node & {
@@ -937,15 +957,22 @@ export type CustomerListOptions = {
 };
 
 export type CustomerSortParameter = {
+  avatarUrl?: InputMaybe<SortOrder>;
+  businessContactNumber?: InputMaybe<SortOrder>;
+  businessEmail?: InputMaybe<SortOrder>;
+  businessName?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
   emailAddress?: InputMaybe<SortOrder>;
   firstName?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
+  isBusiness?: InputMaybe<SortOrder>;
+  isVerified?: InputMaybe<SortOrder>;
   lastName?: InputMaybe<SortOrder>;
   loyaltyPoints?: InputMaybe<SortOrder>;
   phoneNumber?: InputMaybe<SortOrder>;
   title?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
+  vatPan?: InputMaybe<SortOrder>;
 };
 
 /** Operators for filtering on a list of Date fields */
@@ -3140,6 +3167,7 @@ export type ProductCustomFields = {
   additionalDescription?: Maybe<Scalars['String']['output']>;
   additionalInfo?: Maybe<Scalars['String']['output']>;
   featuredReview?: Maybe<ProductReview>;
+  isBusinessExclusive?: Maybe<Scalars['Boolean']['output']>;
   popularityScore?: Maybe<Scalars['Int']['output']>;
   reviewCount?: Maybe<Scalars['Float']['output']>;
   reviewRating?: Maybe<Scalars['Float']['output']>;
@@ -3157,6 +3185,7 @@ export type ProductFilterParameter = {
   description?: InputMaybe<StringOperators>;
   enabled?: InputMaybe<BooleanOperators>;
   id?: InputMaybe<IdOperators>;
+  isBusinessExclusive?: InputMaybe<BooleanOperators>;
   languageCode?: InputMaybe<StringOperators>;
   name?: InputMaybe<StringOperators>;
   popularityScore?: InputMaybe<NumberOperators>;
@@ -3318,6 +3347,7 @@ export type ProductSortParameter = {
   description?: InputMaybe<SortOrder>;
   featuredReview?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
+  isBusinessExclusive?: InputMaybe<SortOrder>;
   name?: InputMaybe<SortOrder>;
   popularityScore?: InputMaybe<SortOrder>;
   reviewCount?: InputMaybe<SortOrder>;
@@ -3369,6 +3399,7 @@ export type ProductVariant = Node & {
 export type ProductVariantCustomFields = {
   __typename?: 'ProductVariantCustomFields';
   audPrice?: Maybe<Scalars['Float']['output']>;
+  currentBidPrice?: Maybe<Scalars['Float']['output']>;
   nprPrice?: Maybe<Scalars['Float']['output']>;
   return?: Maybe<Scalars['String']['output']>;
   specification?: Maybe<Array<ProductVariantSpecificationStruct>>;
@@ -3382,6 +3413,7 @@ export type ProductVariantFilterParameter = {
   audPrice?: InputMaybe<NumberOperators>;
   createdAt?: InputMaybe<DateOperators>;
   currencyCode?: InputMaybe<StringOperators>;
+  currentBidPrice?: InputMaybe<NumberOperators>;
   id?: InputMaybe<IdOperators>;
   isInWishlist?: InputMaybe<BooleanOperators>;
   languageCode?: InputMaybe<StringOperators>;
@@ -3436,6 +3468,7 @@ export type ProductVariantPriceCustomFields = {
 export type ProductVariantSortParameter = {
   audPrice?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
+  currentBidPrice?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
   name?: InputMaybe<SortOrder>;
   nprPrice?: InputMaybe<SortOrder>;
@@ -3606,6 +3639,7 @@ export type Query = {
   relatedProducts: Array<Product>;
   /** Search Products based on the criteria set by the `SearchInput` */
   search: SearchResponse;
+  trackOrder?: Maybe<Order>;
   wishlists: WishlistItemList;
 };
 
@@ -3710,6 +3744,12 @@ export type QuerySearchArgs = {
 };
 
 
+export type QueryTrackOrderArgs = {
+  email: Scalars['String']['input'];
+  orderCode: Scalars['String']['input'];
+};
+
+
 export type QueryWishlistsArgs = {
   options?: InputMaybe<WishlistItemListOptions>;
 };
@@ -3770,18 +3810,30 @@ export type RegionTranslation = {
 export type RegisterCustomerAccountResult = MissingPasswordError | NativeAuthStrategyError | PasswordValidationError | Success;
 
 export type RegisterCustomerCustomFieldsInput = {
+  avatarUrlId?: InputMaybe<Scalars['ID']['input']>;
   bankAccount?: InputMaybe<CustomerBankAccountStructInput>;
+  businessContactNumber?: InputMaybe<Scalars['String']['input']>;
+  businessEmail?: InputMaybe<Scalars['String']['input']>;
+  businessName?: InputMaybe<Scalars['String']['input']>;
+  isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
+  isVerified?: InputMaybe<Scalars['Boolean']['input']>;
   loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
+  vatPan?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type RegisterCustomerInput = {
+  businessContactNumber?: InputMaybe<Scalars['String']['input']>;
+  businessEmail?: InputMaybe<Scalars['String']['input']>;
+  businessName?: InputMaybe<Scalars['String']['input']>;
   customFields?: InputMaybe<RegisterCustomerCustomFieldsInput>;
   emailAddress: Scalars['String']['input'];
   firstName?: InputMaybe<Scalars['String']['input']>;
+  isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   lastName?: InputMaybe<Scalars['String']['input']>;
   password?: InputMaybe<Scalars['String']['input']>;
   phoneNumber?: InputMaybe<Scalars['String']['input']>;
   title?: InputMaybe<Scalars['String']['input']>;
+  vatPan?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type RelationCustomFieldConfig = CustomField & {
@@ -4220,8 +4272,15 @@ export type UpdateAddressInput = {
 };
 
 export type UpdateCustomerCustomFieldsInput = {
+  avatarUrlId?: InputMaybe<Scalars['ID']['input']>;
   bankAccount?: InputMaybe<CustomerBankAccountStructInput>;
+  businessContactNumber?: InputMaybe<Scalars['String']['input']>;
+  businessEmail?: InputMaybe<Scalars['String']['input']>;
+  businessName?: InputMaybe<Scalars['String']['input']>;
+  isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
+  isVerified?: InputMaybe<Scalars['Boolean']['input']>;
   loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
+  vatPan?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateCustomerEmailAddressResult = IdentifierChangeTokenExpiredError | IdentifierChangeTokenInvalidError | NativeAuthStrategyError | Success;
