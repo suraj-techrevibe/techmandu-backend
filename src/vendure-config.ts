@@ -80,6 +80,7 @@ import { ProductReview } from "./plugins/reviews/entities/product-review.entity"
 import { ProductOnSalePlugin } from "./plugins/product-on-sale/product-on-sale.plugin";
 import { WishlistPlugin } from "./plugins/wishlist/wishlist.plugin";
 import { ProfilePicturePlugin } from "./plugins/profile-picture/profile-picture.plugin";
+import { ContactPlugin } from "./plugins/contact/contact.plugin";
 
 const IS_DEV = process.env.APP_ENV === "dev";
 const UI_DEV = process.env.UI_ENV === "dev";
@@ -423,5 +424,6 @@ export const config: VendureConfig = {
     ProductOnSalePlugin,
     WishlistPlugin,
     ProfilePicturePlugin,
+    ContactPlugin.init({}),
   ],
 };
