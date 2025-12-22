@@ -8,7 +8,6 @@ type CurrencyExchangeRateResponse {
     aud: String
   }
 
-
   extend type Query {
     highestSellingProduct(take:Int!): ProductList
     currencyExchangeRate:CurrencyExchangeRateResponse

@@ -24,14 +24,16 @@ export class SaleService {
 
     await Promise.all(
       allPromotions.map((promo) => {
-        const splitted = promo.conditions[0].args[1].value
-          .replace("[", "")
-          .replace("]", "")
-          .split(",")
-          .map((x) => x.trim());
-        variantIds = [...variantIds, ...splitted];
+        if (String(promo.deletedAt).length === 0) {
+          const splitted = promo.conditions[0].args[1].value
+            .replace("[", "")
+            .replace("]", "")
+            .split(",")
+            .map((x) => x.trim());
+          variantIds = [...variantIds, ...splitted];
 
-        variantIds = [...new Set(variantIds)];
+          variantIds = [...new Set(variantIds)];
+        }
       }),
     );
 
@@ -66,9 +68,11 @@ export class SaleService {
     await Promise.all(
       (allPromotions = [
         ...allPromotions,
-        ...promotions.filter((promo) =>
-          promo.conditions[0].args[1].value.includes(productId as string),
-        ),
+        ...promotions.filter((promo) => {
+          if (String(promo.deletedAt).length === 0) {
+            promo.conditions[0].args[1].value.includes(productId as string);
+          }
+        }),
       ]),
     );
 

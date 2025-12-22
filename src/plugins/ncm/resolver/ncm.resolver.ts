@@ -12,7 +12,7 @@ export class NcmResolver {
     @Ctx() ctx: RequestContext,
     @Args("orderId") orderId: ID
   ): Promise<any> {
-    return this.ncmService.getOrderStatus(orderId);
+    return this.ncmService.getOrderStatus(ctx, orderId);
   }
 
   @Mutation()

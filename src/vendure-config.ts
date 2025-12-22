@@ -32,6 +32,7 @@ import { BlogsPlugin } from "./plugins/blogs/blogs-plugin";
 import { FulfillmentScanPlugin } from "./plugins/fulfillment-scan/fulfillment-scan.plugin";
 import { AddressExtensionsPlugin } from "./plugins/address-extensions/address-extensions.plugin";
 import { CustomerBankDetailsPlugin } from "./plugins/customer-bank-details/customer-bank-details.plugin";
+import { BusinessAccountPlugin } from "./plugins/business-account/business-account.plugin";
 import { emailHandlerExtensions } from "./plugins/email-handler-extensions";
 import { PagePlugin } from "./plugins/pages/pages.plugin";
 import { ProductExtensionsPlugin } from "./plugins/product-extensions/product-extensions.plugin";
@@ -44,7 +45,7 @@ import { DiscountPlugin } from "./plugins/discount/discount.plugin";
 import { NewsletterPlugin } from "./plugins/newsletter/newsletter.plugin";
 import { KhaltiPlugin } from "./plugins/khalti-v2/khalti.plugin";
 import { PaymentExtensionPlugin } from "./plugins/payment-extension/payment-extension.plugin";
-import { StripePlugin } from "\@vendure/payments-plugin/package/stripe";
+import { StripePlugin } from "@vendure/payments-plugin/package/stripe";
 import { LoyaltyPointsPlugin } from "./plugins/loyalty-points/loyalty-points.plugin";
 import { customerLoyaltyMinPoints } from "./plugins/loyalty-points/conditions/loyalty-conditions";
 import { orderDiscountPerLoyaltyPoint } from "./plugins/loyalty-points/actions/loyalty-actions";
@@ -53,6 +54,14 @@ import { DarazFulfillmentHandler } from "./plugins/loyalty-points/fullfillment-h
 import { sellerRegistrationVerifiedEmailHandler } from "./plugins/seller-registration/email/seller-registration-verified.handler";
 import { ChannelOverridePlugin } from "./plugins/channel-override/channel-override.plugin";
 import { AdminRolesPlugin } from "./plugins/admin-roles/admin-roles.plugin";
+import { QrPaymentPlugin } from "./plugins/qr-payment/qr-payment.plugin";
+import { qrPaymentHandler } from "./plugins/qr-payment/payment-handler/static-qr-payment.handler";
+import { BarcodePlugin } from "./plugins/barcode/barcode.plugin";
+import { StockMonitoringPlugin } from "@pinelab/vendure-plugin-stock-monitoring";
+import { PriceBiddingPlugin } from "./plugins/price-bidding/price-bidding.plugin";
+import { newBidAmountEmailHandler } from "./plugins/price-bidding/email-handler/new-bid-amount.handler";
+import { productCreatedEmailHandler } from "./plugins/price-bidding/email-handler/product-created.handler";
+import { OrderTrackingPlugin } from "./plugins/order-tracking/order-tracking.plugin";
 import {
   ReadAdministratorUiPermission,
   ReadChannelUiPermission,
@@ -66,14 +75,12 @@ import {
   ReadTaxRateUiPermission,
   ReadZoneUiPermission,
 } from "./plugins/admin-roles/permissions/ui-permission";
-import { QrPaymentPlugin } from "./plugins/qr-payment/qr-payment.plugin";
-import { qrPaymentHandler } from "./plugins/qr-payment/payment-handler/static-qr-payment.handler";
-import { BarcodePlugin } from "./plugins/barcode/barcode.plugin";
-import { StockMonitoringPlugin } from "@pinelab/vendure-plugin-stock-monitoring";
 import { ReviewsPlugin } from "./plugins/reviews/reviews-plugin";
 import { ProductReview } from "./plugins/reviews/entities/product-review.entity";
 import { ProductOnSalePlugin } from "./plugins/product-on-sale/product-on-sale.plugin";
 import { WishlistPlugin } from "./plugins/wishlist/wishlist.plugin";
+import { ProfilePicturePlugin } from "./plugins/profile-picture/profile-picture.plugin";
+import { ContactPlugin } from "./plugins/contact/contact.plugin";
 
 const IS_DEV = process.env.APP_ENV === "dev";
 const UI_DEV = process.env.UI_ENV === "dev";
@@ -83,6 +90,14 @@ const IS_EMAIL_DEV = true;
 
 const serverPort = +process.env.PORT! || 3000;
 const serverUrl = process.env.SERVER_URL;
+
+declare module "@vendure/core/dist/entity/custom-entity-fields" {
+  interface CustomProductVariantFields {
+    variantSerialCode: string;
+    specification: any;
+    return: string;
+  }
+}
 
 export const config: VendureConfig = {
   promotionOptions: {
@@ -341,8 +356,11 @@ export const config: VendureConfig = {
         ...defaultEmailHandlers,
         ...emailHandlerExtensions,
         sellerRegistrationVerifiedEmailHandler,
+        newBidAmountEmailHandler,
+        productCreatedEmailHandler,
       ],
       templatePath: path.join(__dirname, "../static/email/templates"),
+
       globalTemplateVars: {
         // The following variables will change depending on your storefront implementation.
         // Here we are assuming a storefront running at http://localhost:8080.
@@ -354,6 +372,7 @@ export const config: VendureConfig = {
     }),
     AddressExtensionsPlugin,
     CustomerBankDetailsPlugin,
+    BusinessAccountPlugin,
     PopularityScoresPlugin.init({
       endpointSecret: "test",
       productFieldUiTab: "Scores",
@@ -376,7 +395,7 @@ export const config: VendureConfig = {
       vendureHost: serverUrl || `http://localhost:${serverPort}`,
       storageStrategy: new LocalFileStrategy(),
     }),
-    // NcmPlugin,
+    NcmPlugin,
     KhaltiPaymentPlugin,
     PagePlugin,
     BlogsPlugin,
@@ -396,12 +415,15 @@ export const config: VendureConfig = {
     AdminRolesPlugin.init({}),
     QrPaymentPlugin.init({}),
     BarcodePlugin.init({}),
-    StockMonitoringPlugin.init({
-      globalThreshold: 10,
-      uiTab: "My Admin UI Tab",
-    }),
+    // StockMonitoringPlugin.init({
+    // threshold: 10,
+    // }),
+    PriceBiddingPlugin.init({}),
+    OrderTrackingPlugin,
     ReviewsPlugin,
     ProductOnSalePlugin,
     WishlistPlugin,
+    ProfilePicturePlugin,
+    ContactPlugin.init({}),
   ],
 };
