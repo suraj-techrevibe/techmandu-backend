@@ -482,6 +482,8 @@ export const config: VendureConfig = {
     WishlistPlugin,
     ProfilePicturePlugin,
     ContactPlugin.init({}),
-    AuthPlugin,
+    AuthPlugin.init({
+      googleClientId: process.env.GOOGLE_CLIENT_ID as string,
+    }),
   ],
 };
