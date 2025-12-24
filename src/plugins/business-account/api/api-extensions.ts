@@ -25,18 +25,8 @@ const businessAccountAdminApiExtensions = gql`
   }
 `;
 
-const businessAccountShopApiExtensions = gql`
-  extend input RegisterCustomerInput {
-    isBusiness: Boolean
-    vatPan: String
-  }
-`;
-
 export const adminApiExtensions = gql`
   ${businessAccountAdminApiExtensions}
 `;
 
-export const shopApiExtensions = gql`
-  ${businessAccountShopApiExtensions}
-`;
 
