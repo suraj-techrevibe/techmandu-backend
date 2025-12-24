@@ -8,7 +8,7 @@ const sellerRegistrationAdminApiExtensions = gql`
     panNo: String!
     businessName: String!
     businessRegistrationNo: String!
-    address: String!
+    address: String
     ownerName: String!
     phone: String!
     email: String!
