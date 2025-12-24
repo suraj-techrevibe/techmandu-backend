@@ -10,6 +10,7 @@ import {
   RequestContext,
   Ctx,
   Order,
+  ChannelService,
 } from "@vendure/core";
 
 @Controller("payment")
@@ -18,22 +19,25 @@ export class PaymentController {
     private connection: TransactionalConnection,
     private reqService: RequestContextService,
     private orderService: OrderService,
+    private channelService: ChannelService
   ) {}
 
   @Get("callback")
   async handleCallback(@Req() req: Request, @Res() res: Response,@Ctx() ctx: RequestContext ) {
     const paymentResponse = req.query;
     const purchase_order_id = req.query
+    const defaultChannel = await this.channelService.findOne(ctx,1);
+    const khaltiSecretKey = defaultChannel?.customFields.khaltiSecretKey
 
     try {
       const { data } = await axios.post(
-        "https://a.khalti.com/api/v2/epayment/lookup/",
+        "https://khalti.com/api/v2/epayment/lookup/",
         {
           pidx: paymentResponse.pidx,
         },
         {
           headers: {
-            Authorization: `key live_secret_key_68791341fdd94846a146f0457ff7b455`,
+            Authorization: `key ${khaltiSecretKey}`,
             "Content-Type": "application/json",
           },
         }
@@ -41,7 +45,6 @@ export class PaymentController {
 
       if (data.status === "Completed") {
         // Get order by purchase_order_id (order code)
-        console.log("Here")
         const response =  await this.connection.getRepository(ctx, Order).update(
                         { code:data.purchase_order_id },
                         {
