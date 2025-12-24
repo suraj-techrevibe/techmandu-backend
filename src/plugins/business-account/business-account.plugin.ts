@@ -1,6 +1,5 @@
 import { LanguageCode, OrderItemPriceCalculationStrategy, PluginCommonModule, VendurePlugin } from '@vendure/core';
 import { adminApiExtensions, shopApiExtensions } from './api/api-extensions';
-import { BusinessAccountShopResolver } from './api/business-account-shop.resolver';
 import { BusinessAccountAdminResolver } from './api/business-account-admin.resolver';
 import { BusinessAccountService } from './services/business-account.service';
 import { BusinessAccountPriceStrategy } from './strategies/business-account-price.strategy';
@@ -24,7 +23,6 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
   providers: [BusinessAccountService, BusinessAccountPriceStrategy],
   shopApiExtensions: {
     schema: shopApiExtensions,
-    resolvers: [BusinessAccountShopResolver],
   },
   adminApiExtensions: {
     schema: adminApiExtensions,
