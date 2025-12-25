@@ -11,6 +11,7 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
     isBusiness: boolean;
     vatPan: string | null;
     isVerified: boolean;
+    businessName: string | null;
   }
   interface CustomGlobalSettingsFields {
     businessAccountExtraDiscount: number;
@@ -64,6 +65,19 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
         {
           languageCode: LanguageCode.en,
           value: 'Indicates whether the business account has been verified',
+        },
+      ],
+    });
+
+    config.customFields.Customer.push({
+      name: 'businessName',
+      type: 'string',
+      nullable: true,
+      label: [{ languageCode: LanguageCode.en, value: 'Business Name' }],
+      description: [
+        {
+          languageCode: LanguageCode.en,
+          value: 'The name of the business',
         },
       ],
     });

@@ -17,6 +17,7 @@ type BusinessAccount = {
     isBusiness: boolean;
     vatPan: string | null;
     isVerified: boolean;
+    businessName: string | null;
   };
 };
 
@@ -46,6 +47,7 @@ export class BusinessAccountDetailComponent implements OnInit {
           isBusiness
           vatPan
           isVerified
+          businessName
         }
       }
     }

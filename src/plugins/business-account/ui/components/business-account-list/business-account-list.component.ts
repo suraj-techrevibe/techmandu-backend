@@ -16,6 +16,7 @@ interface BusinessAccount {
     isBusiness: boolean;
     vatPan: string | null;
     isVerified: boolean;
+    businessName: string | null;
   };
 }
 
@@ -42,6 +43,7 @@ const GET_BUSINESS_ACCOUNTS = gql`
           isBusiness
           vatPan
           isVerified
+          businessName
         }
       }
       totalItems

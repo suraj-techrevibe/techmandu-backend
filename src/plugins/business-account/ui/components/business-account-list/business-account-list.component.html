@@ -35,6 +35,12 @@
             </ng-template>
         </vdr-dt2-column>
 
+        <vdr-dt2-column id="businessName" heading="Business Name">
+            <ng-template let-account="item">
+                {{ account.customFields.businessName || '—' }}
+            </ng-template>
+        </vdr-dt2-column>
+
         <vdr-dt2-column id="email" heading="Email">
             <ng-template let-account="item">
                 {{ account.emailAddress }}

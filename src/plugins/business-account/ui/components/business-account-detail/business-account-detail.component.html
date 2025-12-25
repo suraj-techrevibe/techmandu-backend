@@ -92,6 +92,12 @@
                             </div>
                         </vdr-form-field>
 
+                        <vdr-form-field label="Business Name">
+                            <div class="form-control-static">
+                                {{ account.customFields.businessName || '—' }}
+                            </div>
+                        </vdr-form-field>
+
                         <vdr-form-field label="Email Address">
                             <div class="form-control-static">
                                 {{ account.emailAddress }}
