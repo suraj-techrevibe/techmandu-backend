@@ -135,6 +135,21 @@ export class GoogleAuthenticationStrategy
       );
     }
 
+    const customer = await this.customerService.findOneByUserId(
+      ctx,
+      newUser.id,
+    );
+
+    if (!customer) {
+      throw new MethodNotAllowedException("Customer not found");
+    }
+
+    customer.customFields.loyaltyPoints =
+      (customer.customFields.loyaltyPoints || 0) +
+      ctx.channel.customFields.signupBonus;
+
+    await this.connection.getRepository(ctx, Customer).save(customer);
+
     if (payload.picture) {
       try {
         const avatar = await this.getAssetFromUrl(

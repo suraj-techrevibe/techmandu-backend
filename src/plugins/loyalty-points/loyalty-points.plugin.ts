@@ -50,7 +50,8 @@ declare module "@vendure/core/dist/entity/custom-entity-fields" {
   }
 
   interface CustomChannelFields {
-    techCoinsSchema: any;
+    signupBonus: any;
+    orderBonus: any;
   }
 }
 
@@ -169,7 +170,7 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
   async onApplicationBootstrap() {
     // Add 25 tech coins to user on registration
     this.eventBus.ofType(AccountRegistrationEvent).subscribe(async (event) => {
-      const signupBonusPoints = 25;
+      const signupBonusPoints = event.ctx.channel.customFields.signupBonus;
 
       const customer = await this.getCustomerForUser(event.ctx, event.user.id);
       if (customer.customFields.loyaltyPoints) {
@@ -199,10 +200,10 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
           // const amountToLoyaltyPoints =
           //   globalSettings.customFields.amountToLoyaltyPoints || 0;
 
-          pointsToAdd = this.techCoinAwarder(
+          pointsToAdd = (await this.techCoinAwarder(
             orderValue,
             event.ctx.channel,
-          ) as unknown as number;
+          )) as unknown as number;
 
           await this.customerService.update(event.ctx, {
             id: customer.id,
@@ -265,22 +266,26 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
   }
 
   // helper function to determine to coins based on given criteria
-  private async techCoinAwarder(amount: any, channel: Channel) {
-    const sortedSchemas = channel.customFields.techCoinsSchema.sort(
-      (a: any, b: any) => {
-        return a.range - b.range;
-      },
+  private async techCoinAwarder(amount: number, channel: Channel) {
+    const schemas = channel.customFields.orderBonus.sort(
+      (a: any, b: any) => a.minOrderValue - b.maxOrderValue,
     );
 
-    for (const schema of sortedSchemas) {
-      if (schema.per === null && amount < schema.range) return schema.coins;
+    for (const schema of schemas) {
+      const isFixedSchema =
+        amount >= schema.minOrderValue &&
+        (!schema.maxOrderValue || amount <= schema.maxOrderValue);
 
-      if (schema.per && amount <= schema.range)
-        return Math.floor(amount / schema.per) * schema.coins;
+      if (!isFixedSchema) continue;
 
-      // got confused for this final condition so have commented for review in pr
-      //return Math.floor(amount / 500);
+      if (!schema.per || schema.per === 0) {
+        return schema.coins;
+      }
+
+      return Math.floor(amount / schema.per) * schema.coins;
     }
+
+    return 0;
   }
 
   static ui: AdminUiExtension = {
