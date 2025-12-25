@@ -88,7 +88,7 @@ const IS_DEV = process.env.APP_ENV === "dev";
 const UI_DEV = process.env.UI_ENV === "dev";
 // const IS_EMAIL_DEV = process.env.EMAIL_ENV === '';
 
-const IS_EMAIL_DEV = true;
+const IS_EMAIL_DEV = false;
 const trustProxyEnv = process.env.TRUST_PROXY;
 const trustProxyValue = (() => {
   if (trustProxyEnv === undefined) {
