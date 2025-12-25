@@ -5,12 +5,8 @@ export const adminApiExtension = gql`
     customerPromotionUsage(
       options: PromotionUsageListOptions
     ): PromotionUsageList!
-    fetchTechCoinSchema: [TechCoins!]!
-  }
-
-  extend type Mutation {
-    addTechCoinSchema(input: addTechCoinSchemaOptions): [TechCoins!]!
-    deleteTechCoinSchema(range: Int!): [TechCoins!]!
+    fetchAllOrderBonus: [OrderBonus!]!
+    fetchSignupBonus: Int!
   }
 
   input PromotionUsageListOptions {
@@ -39,16 +35,13 @@ export const adminApiExtension = gql`
     email: String
   }
 
-  input addTechCoinSchemaOptions {
-    range: Int!
-    coins: Int!
-    per: Int
-  }
-
-  type TechCoins implements Node {
+  type OrderBonus implements Node {
     id: ID!
-    range: Int!
+    name: String!
+    minOrderValue: Int!
+    maxOrderValue: Int
     coins: Int!
     per: Int
+    description: String!
   }
 `;

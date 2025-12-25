@@ -218,11 +218,12 @@ export type ChannelCustomFields = {
   loyaltyCurrencyRate?: Maybe<Scalars['Float']['output']>;
   ncmApiKey?: Maybe<Scalars['String']['output']>;
   ncmCreationBranch?: Maybe<Scalars['String']['output']>;
+  orderBonus?: Maybe<Array<ChannelOrderBonusStruct>>;
   pickupLocation?: Maybe<Scalars['String']['output']>;
   sellerBusinessName?: Maybe<Scalars['String']['output']>;
   sellerName?: Maybe<Scalars['String']['output']>;
+  signupBonus?: Maybe<Scalars['Int']['output']>;
   socialLinks?: Maybe<ChannelSocialLinksStruct>;
-  techCoinsSchema?: Maybe<Array<ChannelTechCoinsSchemaStruct>>;
 };
 
 export type ChannelHeroSectionStruct = {
@@ -235,6 +236,16 @@ export type ChannelHeroSectionStruct = {
   tagline?: Maybe<Scalars['String']['output']>;
 };
 
+export type ChannelOrderBonusStruct = {
+  __typename?: 'ChannelOrderBonusStruct';
+  coins?: Maybe<Scalars['Int']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  maxOrderValue?: Maybe<Scalars['Int']['output']>;
+  minOrderValue?: Maybe<Scalars['Int']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  per?: Maybe<Scalars['Int']['output']>;
+};
+
 export type ChannelSocialLinksStruct = {
   __typename?: 'ChannelSocialLinksStruct';
   facebook?: Maybe<Scalars['String']['output']>;
@@ -244,13 +255,6 @@ export type ChannelSocialLinksStruct = {
   twitter?: Maybe<Scalars['String']['output']>;
   whatsapp?: Maybe<Scalars['String']['output']>;
   youtube?: Maybe<Scalars['String']['output']>;
-};
-
-export type ChannelTechCoinsSchemaStruct = {
-  __typename?: 'ChannelTechCoinsSchemaStruct';
-  coins?: Maybe<Scalars['Int']['output']>;
-  per?: Maybe<Scalars['Int']['output']>;
-  range?: Maybe<Scalars['Int']['output']>;
 };
 
 export type CityListResponse = {
