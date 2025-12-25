@@ -1,4 +1,6 @@
 import { LanguageCode, OrderItemPriceCalculationStrategy, PluginCommonModule, VendurePlugin } from '@vendure/core';
+import { AdminUiExtension } from '@vendure/ui-devkit/compiler';
+import path from 'path';
 import { adminApiExtensions } from './api/api-extensions';
 import { BusinessAccountAdminResolver } from './api/business-account-admin.resolver';
 import { BusinessAccountService } from './services/business-account.service';
@@ -96,5 +98,13 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
 
     return config;
   },
+  compatibility: '^3.0.0',
 })
-export class BusinessAccountPlugin {}
+export class BusinessAccountPlugin {
+  static ui: AdminUiExtension = {
+    id: 'business-account-ui',
+    extensionPath: path.join(__dirname, 'ui'),
+    routes: [{ route: 'business-accounts', filePath: 'routes.ts' }],
+    providers: ['providers.ts'],
+  };
+}
