@@ -90,7 +90,7 @@ export class BannerResolver {
       ctaText: string;
       ctaLink: string;
       imageId: ID;
-      price: number;
+      price?: number;
     },
   ): Promise<Banner> {
     if (
@@ -111,12 +111,7 @@ export class BannerResolver {
     }
 
     const banner = new Banner({
-      title: args.title,
-      description: args.description,
-      ctaText: args.ctaText,
-      ctaLink: args.ctaLink,
-      image: asset,
-      price: args.price,
+      ...args,
     });
 
     const savedBanner = await this.connection

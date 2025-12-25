@@ -23,6 +23,6 @@ export class Banner extends VendureEntity {
   @JoinColumn()
   image: Asset;
 
-  @Column()
+  @Column({ default: 0 })
   price: number;
 }
