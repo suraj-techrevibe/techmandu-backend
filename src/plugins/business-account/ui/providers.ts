@@ -1,12 +1,19 @@
-import { addNavMenuItem } from '@vendure/admin-ui/core';
+import { addNavMenuSection } from '@vendure/admin-ui/core';
 
 export default [
-    addNavMenuItem(
+    addNavMenuSection(
         {
             id: 'business-accounts',
             label: 'Business Accounts',
-            routerLink: ['/extensions/business-accounts'],
-            icon: 'building',
+            requiresPermission: 'SuperAdmin',
+            items: [
+                {
+                    id: 'business-accounts-list',
+                    label: 'All Accounts',
+                    routerLink: ['extensions', 'business-accounts'],
+                    icon: 'building',
+                },
+            ],
         },
         'customers',
     ),
