@@ -25,7 +25,7 @@ export const shopApiExtensions = gql`
       ctaText: String!
       ctaLink: String!
       imageId: ID!
-      price: Int!
+      price: Int
     ): Banner!
 
     updateBanner(
