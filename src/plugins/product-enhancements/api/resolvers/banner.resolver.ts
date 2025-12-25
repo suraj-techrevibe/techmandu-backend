@@ -135,7 +135,7 @@ export class BannerResolver {
       ctaText: string;
       ctaLink: string;
       imageId: ID;
-      price: number;
+      price?: number;
     },
   ): Promise<Banner> {
     if (
@@ -169,7 +169,7 @@ export class BannerResolver {
     banner.ctaText = args.ctaText;
     banner.ctaLink = args.ctaLink;
     banner.image = asset;
-    banner.price = args.price;
+    if (args.price) banner.price = args.price;
 
     const savedBanner = await this.connection
       .getRepository(ctx, Banner)

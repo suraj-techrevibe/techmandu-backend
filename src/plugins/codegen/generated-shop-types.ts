@@ -212,6 +212,7 @@ export type Channel = Node & {
 export type ChannelCustomFields = {
   __typename?: 'ChannelCustomFields';
   heroSection?: Maybe<Array<ChannelHeroSectionStruct>>;
+  khaltiSecretKey?: Maybe<Scalars['String']['output']>;
   loyaltyCodeName?: Maybe<Scalars['String']['output']>;
   loyaltyCurrencyCode?: Maybe<Scalars['String']['output']>;
   loyaltyCurrencyRate?: Maybe<Scalars['Float']['output']>;
@@ -2194,7 +2195,7 @@ export type MutationCreateTestBannerArgs = {
   ctaText: Scalars['String']['input'];
   description: Scalars['String']['input'];
   imageId: Scalars['ID']['input'];
-  price: Scalars['Int']['input'];
+  price?: InputMaybe<Scalars['Int']['input']>;
   title: Scalars['String']['input'];
 };
 
@@ -2310,7 +2311,7 @@ export type MutationUpdateBannerArgs = {
   description: Scalars['String']['input'];
   id: Scalars['ID']['input'];
   imageId: Scalars['ID']['input'];
-  price: Scalars['Int']['input'];
+  price?: InputMaybe<Scalars['Int']['input']>;
   title: Scalars['String']['input'];
 };
 

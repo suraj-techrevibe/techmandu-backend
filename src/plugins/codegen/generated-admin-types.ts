@@ -513,6 +513,7 @@ export type Channel = Node & {
 export type ChannelCustomFields = {
   __typename?: 'ChannelCustomFields';
   heroSection?: Maybe<Array<ChannelHeroSectionStruct>>;
+  khaltiSecretKey?: Maybe<Scalars['String']['output']>;
   loyaltyCodeName?: Maybe<Scalars['String']['output']>;
   loyaltyCurrencyCode?: Maybe<Scalars['String']['output']>;
   loyaltyCurrencyRate?: Maybe<Scalars['Float']['output']>;
@@ -546,6 +547,7 @@ export type ChannelFilterParameter = {
   defaultCurrencyCode?: InputMaybe<StringOperators>;
   defaultLanguageCode?: InputMaybe<StringOperators>;
   id?: InputMaybe<IdOperators>;
+  khaltiSecretKey?: InputMaybe<StringOperators>;
   loyaltyCodeName?: InputMaybe<StringOperators>;
   loyaltyCurrencyCode?: InputMaybe<StringOperators>;
   loyaltyCurrencyRate?: InputMaybe<NumberOperators>;
@@ -624,6 +626,7 @@ export type ChannelSortParameter = {
   code?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
+  khaltiSecretKey?: InputMaybe<SortOrder>;
   loyaltyCodeName?: InputMaybe<SortOrder>;
   loyaltyCurrencyCode?: InputMaybe<SortOrder>;
   loyaltyCurrencyRate?: InputMaybe<SortOrder>;
@@ -1022,6 +1025,7 @@ export type CreateBiddingHistoryInput = {
 
 export type CreateChannelCustomFieldsInput = {
   heroSection?: InputMaybe<Array<ChannelHeroSectionStructInput>>;
+  khaltiSecretKey?: InputMaybe<Scalars['String']['input']>;
   loyaltyCodeName?: InputMaybe<Scalars['String']['input']>;
   loyaltyCurrencyCode?: InputMaybe<Scalars['String']['input']>;
   loyaltyCurrencyRate?: InputMaybe<Scalars['Float']['input']>;
@@ -3876,7 +3880,7 @@ export type MutationCreateTestBannerArgs = {
   ctaText: Scalars['String']['input'];
   description: Scalars['String']['input'];
   imageId: Scalars['ID']['input'];
-  price: Scalars['Int']['input'];
+  price?: InputMaybe<Scalars['Int']['input']>;
   title: Scalars['String']['input'];
 };
 
@@ -4410,7 +4414,7 @@ export type MutationUpdateBannerArgs = {
   description: Scalars['String']['input'];
   id: Scalars['ID']['input'];
   imageId: Scalars['ID']['input'];
-  price: Scalars['Int']['input'];
+  price?: InputMaybe<Scalars['Int']['input']>;
   title: Scalars['String']['input'];
 };
 
@@ -7922,6 +7926,7 @@ export type UpdateBiddingHistoryInput = {
 
 export type UpdateChannelCustomFieldsInput = {
   heroSection?: InputMaybe<Array<ChannelHeroSectionStructInput>>;
+  khaltiSecretKey?: InputMaybe<Scalars['String']['input']>;
   loyaltyCodeName?: InputMaybe<Scalars['String']['input']>;
   loyaltyCurrencyCode?: InputMaybe<Scalars['String']['input']>;
   loyaltyCurrencyRate?: InputMaybe<Scalars['Float']['input']>;
