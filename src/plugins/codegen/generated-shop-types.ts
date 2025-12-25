@@ -243,7 +243,7 @@ export type ChannelOrderBonusStruct = {
   maxOrderValue?: Maybe<Scalars['Int']['output']>;
   minOrderValue?: Maybe<Scalars['Int']['output']>;
   name?: Maybe<Scalars['String']['output']>;
-  per?: Maybe<Scalars['Int']['output']>;
+  rewardInterval?: Maybe<Scalars['Int']['output']>;
 };
 
 export type ChannelSocialLinksStruct = {

@@ -7,12 +7,12 @@ export class TechCoinResolver {
   constructor(private techCoinService: TechCoinService) {}
 
   @Query()
-  async fetchAllOrderBonus(@Ctx() ctx: RequestContext) {
+  async orderPlacedBonus(@Ctx() ctx: RequestContext) {
     return this.techCoinService.fetchAllOrderBonus(ctx);
   }
 
   @Query()
-  async fetchSignupBonus(@Ctx() ctx: RequestContext) {
+  async signupBonus(@Ctx() ctx: RequestContext) {
     return this.techCoinService.fetchSignupBonus(ctx);
   }
 }

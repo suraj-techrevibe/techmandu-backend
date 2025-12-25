@@ -373,13 +373,13 @@ export const config: VendureConfig = {
             ],
           },
           {
-            name: "per",
+            name: "rewardInterval",
             type: "int",
             label: [{ languageCode: LanguageCode.en, value: "Per" }],
             description: [
               {
                 languageCode: LanguageCode.en,
-                value: "Per amount",
+                value: "Reward interval",
               },
             ],
           },

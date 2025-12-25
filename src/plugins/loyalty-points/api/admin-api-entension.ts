@@ -5,8 +5,8 @@ export const adminApiExtension = gql`
     customerPromotionUsage(
       options: PromotionUsageListOptions
     ): PromotionUsageList!
-    fetchAllOrderBonus: [OrderBonus!]!
-    fetchSignupBonus: Int!
+    orderPlacedBonus: [OrderBonus!]!
+    signupBonus: Int!
   }
 
   input PromotionUsageListOptions {
@@ -41,7 +41,7 @@ export const adminApiExtension = gql`
     minOrderValue: Int!
     maxOrderValue: Int
     coins: Int!
-    per: Int
+    rewardInterval: Int
     description: String!
   }
 `;

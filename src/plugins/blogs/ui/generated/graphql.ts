@@ -609,7 +609,7 @@ export type ChannelOrderBonusStruct = {
   maxOrderValue?: Maybe<Scalars['Int']['output']>;
   minOrderValue?: Maybe<Scalars['Int']['output']>;
   name?: Maybe<Scalars['String']['output']>;
-  per?: Maybe<Scalars['Int']['output']>;
+  rewardInterval?: Maybe<Scalars['Int']['output']>;
 };
 
 export type ChannelOrderBonusStructInput = {
@@ -618,7 +618,7 @@ export type ChannelOrderBonusStructInput = {
   maxOrderValue?: InputMaybe<Scalars['Int']['input']>;
   minOrderValue?: InputMaybe<Scalars['Int']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
-  per?: InputMaybe<Scalars['Int']['input']>;
+  rewardInterval?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type ChannelSocialLinksStruct = {
@@ -4821,7 +4821,7 @@ export type OrderBonus = Node & {
   maxOrderValue?: Maybe<Scalars['Int']['output']>;
   minOrderValue: Scalars['Int']['output'];
   name: Scalars['String']['output'];
-  per?: Maybe<Scalars['Int']['output']>;
+  rewardInterval?: Maybe<Scalars['Int']['output']>;
 };
 
 export type OrderCustomFields = {
@@ -6366,8 +6366,6 @@ export type Query = {
   facet?: Maybe<Facet>;
   facetValues: FacetValueList;
   facets: FacetList;
-  fetchAllOrderBonus: Array<OrderBonus>;
-  fetchSignupBonus: Scalars['Int']['output'];
   fulfillmentHandlers: Array<ConfigurableOperationDefinition>;
   globalSettings: GlobalSettings;
   heroSectionBanner?: Maybe<Banner>;
@@ -6385,6 +6383,7 @@ export type Query = {
   newsletterSubscriber?: Maybe<NewsletterSubscriber>;
   newsletterSubscribers: NewsletterSubscriberList;
   order?: Maybe<Order>;
+  orderPlacedBonus: Array<OrderBonus>;
   orders: OrderList;
   /** Get a Page either by id or slug. If neither id nor slug is specified, an error will result. */
   page?: Maybe<Page>;
@@ -6430,6 +6429,7 @@ export type Query = {
   shippingEligibilityCheckers: Array<ConfigurableOperationDefinition>;
   shippingMethod?: Maybe<ShippingMethod>;
   shippingMethods: ShippingMethodList;
+  signupBonus: Scalars['Int']['output'];
   stockLocation?: Maybe<StockLocation>;
   stockLocations: StockLocationList;
   tag: Tag;
