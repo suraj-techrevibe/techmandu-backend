@@ -1,4 +1,4 @@
-import { gql } from 'graphql-tag';
+import { gql } from "graphql-tag";
 
 export const shopApiExtensions = gql`
   type Banner {
@@ -10,6 +10,7 @@ export const shopApiExtensions = gql`
     image: Asset!
     createdAt: DateTime!
     updatedAt: DateTime!
+    price: Int!
   }
 
   extend type Query {
@@ -17,27 +18,29 @@ export const shopApiExtensions = gql`
     relatedProducts(productSlug: String!): [Product!]!
     heroSectionBanner(id: ID!): Banner
   }
-    extend type Mutation {
-        createTestBanner(
-            title: String!
-            description: String!
-            ctaText: String!
-            ctaLink: String!
-            imageId: ID!
-        ): Banner!
+  extend type Mutation {
+    createTestBanner(
+      title: String!
+      description: String!
+      ctaText: String!
+      ctaLink: String!
+      imageId: ID!
+      price: Int!
+    ): Banner!
 
-        updateBanner(
-            id: ID!
-            title: String!
-            description: String!
-            ctaText: String!
-            ctaLink: String!
-            imageId: ID!
-        ): Banner!
+    updateBanner(
+      id: ID!
+      title: String!
+      description: String!
+      ctaText: String!
+      ctaLink: String!
+      imageId: ID!
+      price: Int!
+    ): Banner!
 
-        deleteBanner(id: ID!): DeleteBannerResponse!
-    }
-        type DeleteBannerResponse {
-  result: Boolean!
-}
+    deleteBanner(id: ID!): DeleteBannerResponse!
+  }
+  type DeleteBannerResponse {
+    result: Boolean!
+  }
 `;

@@ -292,13 +292,6 @@ export const config: VendureConfig = {
     ],
     Channel: [
       {
-        name: "banner",
-        type: "relation",
-        list: true,
-        entity: Asset,
-        label: [{ languageCode: LanguageCode.en, value: "Banner" }],
-      },
-      {
         name: "techCoinsSchema",
         type: "struct",
         list: true,
