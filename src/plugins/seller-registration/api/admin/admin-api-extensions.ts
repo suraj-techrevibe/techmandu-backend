@@ -27,6 +27,7 @@ const sellerRegistrationAdminApiExtensions = gql`
   extend type Query {
     sellerRegistration(id: ID!): SellerRegistration
     sellerRegistrations(options: SellerRegistrationListOptions): SellerRegistrationList!
+    verifiedSellerRegistrations(options: SellerRegistrationListOptions): SellerRegistrationList!
   }
 
 
