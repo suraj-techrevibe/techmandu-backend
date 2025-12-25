@@ -89,6 +89,20 @@ const UI_DEV = process.env.UI_ENV === "dev";
 // const IS_EMAIL_DEV = process.env.EMAIL_ENV === '';
 
 const IS_EMAIL_DEV = true;
+const trustProxyEnv = process.env.TRUST_PROXY;
+const trustProxyValue = (() => {
+  if (trustProxyEnv === undefined) {
+    return IS_DEV ? false : 1;
+  }
+  if (trustProxyEnv === "true") {
+    return true;
+  }
+  if (trustProxyEnv === "false") {
+    return false;
+  }
+  const numeric = Number(trustProxyEnv);
+  return Number.isNaN(numeric) ? trustProxyEnv : numeric;
+})();
 
 const serverPort = +process.env.PORT! || 3000;
 const serverUrl = process.env.SERVER_URL;
@@ -119,6 +133,8 @@ export const config: VendureConfig = {
     port: 3000,
     adminApiPath: "admin-api",
     shopApiPath: "shop-api",
+    // @ts-ignore
+    trustProxy: trustProxyValue,
     adminListQueryLimit: Number.MAX_SAFE_INTEGER,
 
     // The following options are useful in development mode,
