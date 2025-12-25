@@ -12,6 +12,7 @@ import {
   defaultPromotionConditions,
   defaultPromotionActions,
   Asset,
+  LanguageNotAvailableError,
 } from "@vendure/core";
 import { defaultEmailHandlers, EmailPlugin } from "@vendure/email-plugin";
 import {
@@ -308,18 +309,55 @@ export const config: VendureConfig = {
     ],
     Channel: [
       {
-        name: "techCoinsSchema",
+        name: "signupBonus",
+        type: "int",
+        label: [{ languageCode: LanguageCode.en, value: "Signup Bonus" }],
+        description: [
+          {
+            languageCode: LanguageCode.en,
+            value: "Tech coins rewarded to customer on signup",
+          },
+        ],
+      },
+      {
+        name: "orderBonus",
         type: "struct",
         list: true,
         fields: [
           {
-            name: "range",
-            type: "int",
-            label: [{ languageCode: LanguageCode.en, value: "Range" }],
+            name: "name",
+            type: "string",
+            label: [{ languageCode: LanguageCode.en, value: "Name" }],
             description: [
               {
                 languageCode: LanguageCode.en,
-                value: "Price Range",
+                value: "Name of bonus",
+              },
+            ],
+          },
+          {
+            name: "minOrderValue",
+            type: "int",
+            label: [
+              { languageCode: LanguageCode.en, value: "Minimum order value" },
+            ],
+            description: [
+              {
+                languageCode: LanguageCode.en,
+                value: "Minimum value to be in placed order",
+              },
+            ],
+          },
+          {
+            name: "maxOrderValue",
+            type: "int",
+            label: [
+              { languageCode: LanguageCode.en, value: "Maximum order value" },
+            ],
+            description: [
+              {
+                languageCode: LanguageCode.en,
+                value: "Maximum value to be in placed order",
               },
             ],
           },
@@ -330,18 +368,29 @@ export const config: VendureConfig = {
             description: [
               {
                 languageCode: LanguageCode.en,
-                value: "Awarded coins",
+                value: "Tech coins awarded in this bonus",
               },
             ],
           },
           {
-            name: "per",
+            name: "rewardInterval",
             type: "int",
             label: [{ languageCode: LanguageCode.en, value: "Per" }],
             description: [
               {
                 languageCode: LanguageCode.en,
-                value: "Coins per amount",
+                value: "Reward interval",
+              },
+            ],
+          },
+          {
+            name: "description",
+            type: "string",
+            label: [{ languageCode: LanguageCode.en, value: "Description" }],
+            description: [
+              {
+                languageCode: LanguageCode.en,
+                value: "Description",
               },
             ],
           },
@@ -349,7 +398,7 @@ export const config: VendureConfig = {
         label: [
           {
             languageCode: LanguageCode.en,
-            value: "Price ranges and tech coins awarded",
+            value: "Order Bonus",
           },
         ],
       },

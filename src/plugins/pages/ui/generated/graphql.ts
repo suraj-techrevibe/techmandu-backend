@@ -519,11 +519,12 @@ export type ChannelCustomFields = {
   loyaltyCurrencyRate?: Maybe<Scalars['Float']['output']>;
   ncmApiKey?: Maybe<Scalars['String']['output']>;
   ncmCreationBranch?: Maybe<Scalars['String']['output']>;
+  orderBonus?: Maybe<Array<ChannelOrderBonusStruct>>;
   pickupLocation?: Maybe<Scalars['String']['output']>;
   sellerBusinessName?: Maybe<Scalars['String']['output']>;
   sellerName?: Maybe<Scalars['String']['output']>;
+  signupBonus?: Maybe<Scalars['Int']['output']>;
   socialLinks?: Maybe<ChannelSocialLinksStruct>;
-  techCoinsSchema?: Maybe<Array<ChannelTechCoinsSchemaStruct>>;
 };
 
 /**
@@ -558,6 +559,7 @@ export type ChannelFilterParameter = {
   pricesIncludeTax?: InputMaybe<BooleanOperators>;
   sellerBusinessName?: InputMaybe<StringOperators>;
   sellerName?: InputMaybe<StringOperators>;
+  signupBonus?: InputMaybe<NumberOperators>;
   token?: InputMaybe<StringOperators>;
   trackInventory?: InputMaybe<BooleanOperators>;
   updatedAt?: InputMaybe<DateOperators>;
@@ -601,6 +603,25 @@ export type ChannelListOptions = {
   take?: InputMaybe<Scalars['Int']['input']>;
 };
 
+export type ChannelOrderBonusStruct = {
+  __typename?: 'ChannelOrderBonusStruct';
+  coins?: Maybe<Scalars['Int']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  maxOrderValue?: Maybe<Scalars['Int']['output']>;
+  minOrderValue?: Maybe<Scalars['Int']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  rewardInterval?: Maybe<Scalars['Int']['output']>;
+};
+
+export type ChannelOrderBonusStructInput = {
+  coins?: InputMaybe<Scalars['Int']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  maxOrderValue?: InputMaybe<Scalars['Int']['input']>;
+  minOrderValue?: InputMaybe<Scalars['Int']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  rewardInterval?: InputMaybe<Scalars['Int']['input']>;
+};
+
 export type ChannelSocialLinksStruct = {
   __typename?: 'ChannelSocialLinksStruct';
   facebook?: Maybe<Scalars['String']['output']>;
@@ -636,21 +657,9 @@ export type ChannelSortParameter = {
   pickupLocation?: InputMaybe<SortOrder>;
   sellerBusinessName?: InputMaybe<SortOrder>;
   sellerName?: InputMaybe<SortOrder>;
+  signupBonus?: InputMaybe<SortOrder>;
   token?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
-};
-
-export type ChannelTechCoinsSchemaStruct = {
-  __typename?: 'ChannelTechCoinsSchemaStruct';
-  coins?: Maybe<Scalars['Int']['output']>;
-  per?: Maybe<Scalars['Int']['output']>;
-  range?: Maybe<Scalars['Int']['output']>;
-};
-
-export type ChannelTechCoinsSchemaStructInput = {
-  coins?: InputMaybe<Scalars['Int']['input']>;
-  per?: InputMaybe<Scalars['Int']['input']>;
-  range?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type Collection = Node & {
@@ -1031,11 +1040,12 @@ export type CreateChannelCustomFieldsInput = {
   loyaltyCurrencyRate?: InputMaybe<Scalars['Float']['input']>;
   ncmApiKey?: InputMaybe<Scalars['String']['input']>;
   ncmCreationBranch?: InputMaybe<Scalars['String']['input']>;
+  orderBonus?: InputMaybe<Array<ChannelOrderBonusStructInput>>;
   pickupLocation?: InputMaybe<Scalars['String']['input']>;
   sellerBusinessName?: InputMaybe<Scalars['String']['input']>;
   sellerName?: InputMaybe<Scalars['String']['input']>;
+  signupBonus?: InputMaybe<Scalars['Int']['input']>;
   socialLinks?: InputMaybe<ChannelSocialLinksStructInput>;
-  techCoinsSchema?: InputMaybe<Array<ChannelTechCoinsSchemaStructInput>>;
 };
 
 export type CreateChannelInput = {
@@ -3235,7 +3245,6 @@ export type Mutation = {
   addNoteToOrder: Order;
   /** Add an OptionGroup to a Product */
   addOptionGroupToProduct: Product;
-  addTechCoinSchema: Array<TechCoins>;
   /** Adjusts a draft OrderLine. If custom fields are defined on the OrderLine entity, a third argument 'customFields' of type `OrderLineCustomFieldsInput` will be available. */
   adjustDraftOrderLine: UpdateOrderItemsResult;
   /** Applies the given coupon code to the draft Order */
@@ -3415,7 +3424,6 @@ export type Mutation = {
   deleteTaxRate: DeletionResponse;
   /** Delete multiple TaxRates */
   deleteTaxRates: Array<DeletionResponse>;
-  deleteTechCoinSchema: Array<TechCoins>;
   /** Delete a Zone */
   deleteZone: DeletionResponse;
   /** Delete a Zone */
@@ -3621,11 +3629,6 @@ export type MutationAddNoteToOrderArgs = {
 export type MutationAddOptionGroupToProductArgs = {
   optionGroupId: Scalars['ID']['input'];
   productId: Scalars['ID']['input'];
-};
-
-
-export type MutationAddTechCoinSchemaArgs = {
-  input?: InputMaybe<AddTechCoinSchemaOptions>;
 };
 
 
@@ -4152,11 +4155,6 @@ export type MutationDeleteTaxRateArgs = {
 
 export type MutationDeleteTaxRatesArgs = {
   ids: Array<Scalars['ID']['input']>;
-};
-
-
-export type MutationDeleteTechCoinSchemaArgs = {
-  range: Scalars['Int']['input'];
 };
 
 
@@ -4814,6 +4812,17 @@ export type OrderAddress = {
   province?: Maybe<Scalars['String']['output']>;
   streetLine1?: Maybe<Scalars['String']['output']>;
   streetLine2?: Maybe<Scalars['String']['output']>;
+};
+
+export type OrderBonus = Node & {
+  __typename?: 'OrderBonus';
+  coins: Scalars['Int']['output'];
+  description: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  maxOrderValue?: Maybe<Scalars['Int']['output']>;
+  minOrderValue: Scalars['Int']['output'];
+  name: Scalars['String']['output'];
+  rewardInterval?: Maybe<Scalars['Int']['output']>;
 };
 
 export type OrderCustomFields = {
@@ -6358,7 +6367,6 @@ export type Query = {
   facet?: Maybe<Facet>;
   facetValues: FacetValueList;
   facets: FacetList;
-  fetchTechCoinSchema: Array<TechCoins>;
   fulfillmentHandlers: Array<ConfigurableOperationDefinition>;
   globalSettings: GlobalSettings;
   heroSectionBanner?: Maybe<Banner>;
@@ -6376,6 +6384,7 @@ export type Query = {
   newsletterSubscriber?: Maybe<NewsletterSubscriber>;
   newsletterSubscribers: NewsletterSubscriberList;
   order?: Maybe<Order>;
+  orderPlacedBonus: Array<OrderBonus>;
   orders: OrderList;
   /** Get a Page either by id or slug. If neither id nor slug is specified, an error will result. */
   page?: Maybe<Page>;
@@ -6421,6 +6430,7 @@ export type Query = {
   shippingEligibilityCheckers: Array<ConfigurableOperationDefinition>;
   shippingMethod?: Maybe<ShippingMethod>;
   shippingMethods: ShippingMethodList;
+  signupBonus: Scalars['Int']['output'];
   stockLocation?: Maybe<StockLocation>;
   stockLocations: StockLocationList;
   tag: Tag;
@@ -6431,6 +6441,7 @@ export type Query = {
   taxRates: TaxRateList;
   testEligibleShippingMethods: Array<ShippingMethodQuote>;
   testShippingMethod: TestShippingMethodResult;
+  verifiedSellerRegistrations: SellerRegistrationList;
   zone?: Maybe<Zone>;
   zones: ZoneList;
 };
@@ -6829,6 +6840,11 @@ export type QueryTestEligibleShippingMethodsArgs = {
 
 export type QueryTestShippingMethodArgs = {
   input: TestShippingMethodInput;
+};
+
+
+export type QueryVerifiedSellerRegistrationsArgs = {
+  options?: InputMaybe<SellerRegistrationListOptions>;
 };
 
 
@@ -7791,14 +7807,6 @@ export type TaxRateSortParameter = {
   value?: InputMaybe<SortOrder>;
 };
 
-export type TechCoins = Node & {
-  __typename?: 'TechCoins';
-  coins: Scalars['Int']['output'];
-  id: Scalars['ID']['output'];
-  per?: Maybe<Scalars['Int']['output']>;
-  range: Scalars['Int']['output'];
-};
-
 export type TestEligibleShippingMethodsInput = {
   lines: Array<TestShippingMethodOrderLineInput>;
   shippingAddress: CreateAddressInput;
@@ -7932,11 +7940,12 @@ export type UpdateChannelCustomFieldsInput = {
   loyaltyCurrencyRate?: InputMaybe<Scalars['Float']['input']>;
   ncmApiKey?: InputMaybe<Scalars['String']['input']>;
   ncmCreationBranch?: InputMaybe<Scalars['String']['input']>;
+  orderBonus?: InputMaybe<Array<ChannelOrderBonusStructInput>>;
   pickupLocation?: InputMaybe<Scalars['String']['input']>;
   sellerBusinessName?: InputMaybe<Scalars['String']['input']>;
   sellerName?: InputMaybe<Scalars['String']['input']>;
+  signupBonus?: InputMaybe<Scalars['Int']['input']>;
   socialLinks?: InputMaybe<ChannelSocialLinksStructInput>;
-  techCoinsSchema?: InputMaybe<Array<ChannelTechCoinsSchemaStructInput>>;
 };
 
 export type UpdateChannelInput = {
@@ -8377,12 +8386,6 @@ export type ZoneSortParameter = {
   id?: InputMaybe<SortOrder>;
   name?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
-};
-
-export type AddTechCoinSchemaOptions = {
-  coins: Scalars['Int']['input'];
-  per?: InputMaybe<Scalars['Int']['input']>;
-  range: Scalars['Int']['input'];
 };
 
 export type Blog = Node & {
