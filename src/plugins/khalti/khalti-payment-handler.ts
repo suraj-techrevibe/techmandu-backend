@@ -33,7 +33,7 @@ const khaltiPaymentHandler = new PaymentMethodHandler({
   ): Promise<CreatePaymentResult> => {
     try {
       const { data } = await axios.post(
-        "https://a.khalti.com/api/v2/epayment/initiate/",
+        "https://khalti.com/api/v2/epayment/initiate/",
         {
           return_url: `https://techmandu.hyperce.io/payment/callback`,
           website_url: "https://staging.ordernow.com.np",
@@ -106,7 +106,7 @@ const khaltiPaymentHandler = new PaymentMethodHandler({
   ): Promise<SettlePaymentResult | SettlePaymentErrorResult> => {
     try {
       const response = await axios.post(
-        "https://a.khalti.com/api/v2/epayment/lookup/",
+        "https://khalti.com/api/v2/epayment/lookup/",
         {
           pidx: payment.transactionId,
         },
@@ -143,7 +143,7 @@ const khaltiPaymentHandler = new PaymentMethodHandler({
   ): Promise<CancelPaymentResult | CancelPaymentErrorResult> => {
     try {
       const response = await axios.post(
-        "https://a.khalti.com/api/v2/epayment/cancel/",
+        "https://khalti.com/api/v2/epayment/cancel/",
         {
           id: payment.transactionId,
         },
