@@ -8,7 +8,7 @@ type SellerRegistration implements Node {
     panNo: String!
     businessName: String!
     businessRegistrationNo: String!
-    address: String!
+    address: String
     ownerName: String!
     phone: String!
     email: String!
@@ -19,7 +19,7 @@ type SellerRegistration implements Node {
     panNo: String!
     businessName: String!
     businessRegistrationNo: String!
-    address: String!
+    address: String
     ownerName: String!
     phone: String!
     email: String!

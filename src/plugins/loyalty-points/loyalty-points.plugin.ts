@@ -1,5 +1,6 @@
 import {
   AccountRegistrationEvent,
+  Channel,
   CouponCodeEvent,
   CurrencyCode,
   Customer,
@@ -30,6 +31,8 @@ import { ShopApiResolver } from "./api/remove-loyalty-coupon-resolver";
 import { shopApiExtension } from "./api/shop-api-extension";
 import { LOYALTY_POINTS_PLUGIN_OPTIONS } from "./constants";
 import { PluginInitOptions } from "./types";
+import { TechCoinResolver } from "./api/tech-coin.resolver";
+import { TechCoinService } from "./service/tech-coin.service";
 declare module "@vendure/core/dist/entity/custom-entity-fields" {
   interface CustomCustomerFields {
     loyaltyPoints?: number;
@@ -45,6 +48,10 @@ declare module "@vendure/core/dist/entity/custom-entity-fields" {
   interface CustomOrderFields {
     loyaltyPointsRedeemed: number;
   }
+
+  interface CustomChannelFields {
+    techCoinsSchema: any;
+  }
 }
 
 @VendurePlugin({
@@ -54,6 +61,7 @@ declare module "@vendure/core/dist/entity/custom-entity-fields" {
       provide: LOYALTY_POINTS_PLUGIN_OPTIONS,
       useFactory: () => LoyaltyPointsPlugin.options,
     },
+    TechCoinService,
   ],
   configuration: (config) => {
     config.customFields.Customer.push({
@@ -139,7 +147,7 @@ declare module "@vendure/core/dist/entity/custom-entity-fields" {
   },
   adminApiExtensions: {
     schema: adminApiExtension,
-    resolvers: [AdminApiResolver],
+    resolvers: [AdminApiResolver, TechCoinResolver],
   },
   compatibility: "^3.0.0",
 })
@@ -191,32 +199,11 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
           // const amountToLoyaltyPoints =
           //   globalSettings.customFields.amountToLoyaltyPoints || 0;
 
-          if (currency == CurrencyCode.NPR) {
-            const orderValueInNpr = orderValue / 100;
-            pointsToAdd = this.techCoinAwarder(
-              orderValueInNpr,
-            ) as unknown as number;
-            // pointsToAdd = Math.floor(orderValueInNpr / amountToLoyaltyPoints);
-          }
-          if (currency == CurrencyCode.USD) {
-            // const nprEquivalentToUsd =
-            //   globalSettings.customFields.nprEquivalentToUsd || 0;
-            const orderValueInNpr = orderValue / 100;
-            pointsToAdd = this.techCoinAwarder(
-              orderValueInNpr,
-            ) as unknown as number;
-            // pointsToAdd = Math.floor(orderValueInNpr / amountToLoyaltyPoints);
-          }
-          if (currency == CurrencyCode.AUD) {
-            // const nprEquivalentToAud =
-            //   globalSettings.customFields.nprEquvalentToAud || 0;
-            const orderValueInNpr = orderValue / 100;
-            pointsToAdd = this.techCoinAwarder(
-              orderValueInNpr,
-            ) as unknown as number;
-            // pointsToAdd = Math.floor(orderValueInNpr / amountToLoyaltyPoints);
-          }
-          console.log(pointsToAdd);
+          pointsToAdd = this.techCoinAwarder(
+            orderValue,
+            event.ctx.channel,
+          ) as unknown as number;
+
           await this.customerService.update(event.ctx, {
             id: customer.id,
             customFields: {
@@ -278,20 +265,21 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
   }
 
   // helper function to determine to coins based on given criteria
-  private async techCoinAwarder(amount: any) {
-    let coins;
-    if (200 <= amount && amount <= 1000) {
-      coins = 10;
-      return coins;
-    } else if (1000 <= amount && amount <= 100000) {
-      coins = Math.floor(amount / 100);
-      return coins;
-    } else if (100000 <= amount && amount <= 1000000) {
-      coins = Math.floor(amount / 200);
-      return coins;
-    } else {
-      coins = Math.floor(amount / 500);
-      return coins;
+  private async techCoinAwarder(amount: any, channel: Channel) {
+    const sortedSchemas = channel.customFields.techCoinsSchema.sort(
+      (a: any, b: any) => {
+        return a.range - b.range;
+      },
+    );
+
+    for (const schema of sortedSchemas) {
+      if (schema.per === null && amount < schema.range) return schema.coins;
+
+      if (schema.per && amount <= schema.range)
+        return Math.floor(amount / schema.per) * schema.coins;
+
+      // got confused for this final condition so have commented for review in pr
+      //return Math.floor(amount / 500);
     }
   }
 

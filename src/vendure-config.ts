@@ -11,6 +11,7 @@ import {
   DefaultSchedulerPlugin,
   defaultPromotionConditions,
   defaultPromotionActions,
+  Asset,
 } from "@vendure/core";
 import { defaultEmailHandlers, EmailPlugin } from "@vendure/email-plugin";
 import {
@@ -81,6 +82,7 @@ import { ProductOnSalePlugin } from "./plugins/product-on-sale/product-on-sale.p
 import { WishlistPlugin } from "./plugins/wishlist/wishlist.plugin";
 import { ProfilePicturePlugin } from "./plugins/profile-picture/profile-picture.plugin";
 import { ContactPlugin } from "./plugins/contact/contact.plugin";
+import { AuthPlugin } from "./plugins/google-auth/plugin";
 
 const IS_DEV = process.env.APP_ENV === "dev";
 const UI_DEV = process.env.UI_ENV === "dev";
@@ -288,6 +290,61 @@ export const config: VendureConfig = {
         ],
       },
     ],
+    Channel: [
+      {
+        name: "banner",
+        type: "relation",
+        list: true,
+        entity: Asset,
+        label: [{ languageCode: LanguageCode.en, value: "Banner" }],
+      },
+      {
+        name: "techCoinsSchema",
+        type: "struct",
+        list: true,
+        fields: [
+          {
+            name: "range",
+            type: "int",
+            label: [{ languageCode: LanguageCode.en, value: "Range" }],
+            description: [
+              {
+                languageCode: LanguageCode.en,
+                value: "Price Range",
+              },
+            ],
+          },
+          {
+            name: "coins",
+            type: "int",
+            label: [{ languageCode: LanguageCode.en, value: "Coins" }],
+            description: [
+              {
+                languageCode: LanguageCode.en,
+                value: "Awarded coins",
+              },
+            ],
+          },
+          {
+            name: "per",
+            type: "int",
+            label: [{ languageCode: LanguageCode.en, value: "Per" }],
+            description: [
+              {
+                languageCode: LanguageCode.en,
+                value: "Coins per amount",
+              },
+            ],
+          },
+        ],
+        label: [
+          {
+            languageCode: LanguageCode.en,
+            value: "Price ranges and tech coins awarded",
+          },
+        ],
+      },
+    ],
     GlobalSettings: [
       {
         name: "thresholdWarningEmail",
@@ -425,5 +482,8 @@ export const config: VendureConfig = {
     WishlistPlugin,
     ProfilePicturePlugin,
     ContactPlugin.init({}),
+    AuthPlugin.init({
+      googleClientId: process.env.GOOGLE_CLIENT_ID as string,
+    }),
   ],
 };
