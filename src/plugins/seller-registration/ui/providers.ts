@@ -14,6 +14,12 @@ export default [
                     routerLink: ['/extensions/seller-registrations'],
                     icon: 'users',
                 },
+                {
+                    id: 'list-verified-sellers',
+                    label: 'Verified Sellers',
+                    routerLink: ['/extensions/seller-registrations/verified-seller'],
+                    icon: 'check-circle',
+                },
             ],
         },
         'settings',

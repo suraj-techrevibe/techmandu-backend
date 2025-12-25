@@ -100,4 +100,13 @@ export class SellerRegistrationAdminResolver {
         return this.sellerRegistrationService.verify(ctx, args.id);
     }
     
+    @Query()
+    @Allow(Permission.SuperAdmin)
+    async verifiedSellerRegistrations(
+        @Ctx() ctx: RequestContext,
+        @Args() args: { options: ListQueryOptions<SellerRegistration> },
+        @Relations(SellerRegistration) relations: RelationPaths<SellerRegistration>,
+    ): Promise<PaginatedList<SellerRegistration>> {
+        return this.sellerRegistrationService.verifiedFindAll(ctx, args.options || undefined, relations);
+    }
 }

@@ -1,25 +1,28 @@
-import { DeepPartial, VendureEntity, Asset } from '@vendure/core';
-import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { DeepPartial, VendureEntity, Asset } from "@vendure/core";
+import { Entity, Column, ManyToOne, JoinColumn } from "typeorm";
 
 @Entity()
 export class Banner extends VendureEntity {
-    constructor(input?: DeepPartial<Banner>) {
-        super(input);
-    }
+  constructor(input?: DeepPartial<Banner>) {
+    super(input);
+  }
 
-    @Column()
-    title: string;
+  @Column()
+  title: string;
 
-    @Column()
-    description: string;
+  @Column()
+  description: string;
 
-    @Column()
-    ctaText: string;
+  @Column()
+  ctaText: string;
 
-    @Column()
-    ctaLink: string;
+  @Column()
+  ctaLink: string;
 
-    @ManyToOne(() => Asset)
-    @JoinColumn()
-    image: Asset;
+  @ManyToOne(() => Asset)
+  @JoinColumn()
+  image: Asset;
+
+  @Column({ default: 0 })
+  price: number;
 }

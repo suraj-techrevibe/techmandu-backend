@@ -96,6 +96,35 @@ export class SellerRegistrationService {
             });
     }
 
+    verifiedFindAll(
+        ctx: RequestContext,
+        options?: ListQueryOptions<SellerRegistration>,
+        relations?: RelationPaths<SellerRegistration>,
+    ): Promise<PaginatedList<SellerRegistration>> {
+        const relationsArray = relations && Array.isArray(relations) ? relations : [];
+        const uniqueRelations = Array.from(new Set<string>([...relationsArray, 'panPhoto']));
+        
+        const modifiedOptions = {
+            ...options,
+            filter: {
+                ...(options?.filter || {}),
+                isVerified: { eq: true },
+            },
+        };
+
+        return this.listQueryBuilder
+            .build(SellerRegistration, modifiedOptions, {
+                relations: uniqueRelations,
+                ctx,
+            })
+            .getManyAndCount()
+            .then(([items, totalItems]) => {
+                return {
+                    items,
+                    totalItems,
+                };
+            });
+    }
     findOne(
         ctx: RequestContext,
         id: ID,
