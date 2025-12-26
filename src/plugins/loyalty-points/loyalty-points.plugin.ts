@@ -25,6 +25,7 @@ import * as path from "path";
 
 import {
   InternalServerErrorException,
+  Logger,
   OnApplicationBootstrap,
 } from "@nestjs/common";
 import { filter } from "rxjs/operators";
@@ -193,7 +194,11 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
             .save(customer);
         }
       } catch (error) {
-        throw new InternalServerErrorException(error);
+        Logger.error(
+          error instanceof Error ? error.message : error,
+          "LoyaltyPointsPlugin",
+        );
+        return;
       }
     });
 
