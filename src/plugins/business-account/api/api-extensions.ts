@@ -1,19 +1,8 @@
 import gql from 'graphql-tag';
 
 const businessAccountAdminApiExtensions = gql`
-  input BusinessAccountListOptions {
-    skip: Int
-    take: Int
-    filter: BusinessAccountFilterInput
-  }
-
-  input BusinessAccountFilterInput {
-    isBusiness: Boolean
-    isVerified: Boolean
-  }
-
   extend type Query {
-    businessAccounts(options: BusinessAccountListOptions): CustomerList!
+    businessAccounts(options: CustomerListOptions): CustomerList!
     businessAccount(id: ID!): Customer
   }
 
