@@ -23,7 +23,11 @@ import {
 import { AdminUiExtension } from "@vendure/ui-devkit/compiler";
 import * as path from "path";
 
-import { OnApplicationBootstrap } from "@nestjs/common";
+import {
+  InternalServerErrorException,
+  Logger,
+  OnApplicationBootstrap,
+} from "@nestjs/common";
 import { filter } from "rxjs/operators";
 import { adminApiExtension } from "./api/admin-api-entension";
 import { AdminApiResolver } from "./api/admin-loyalty-coupon-resolver";
@@ -170,13 +174,31 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
   async onApplicationBootstrap() {
     // Add 25 tech coins to user on registration
     this.eventBus.ofType(AccountRegistrationEvent).subscribe(async (event) => {
-      const signupBonusPoints = event.ctx.channel.customFields.signupBonus;
+      try {
+        const signupBonusPoints =
+          event.ctx.channel.customFields?.signupBonus || 0;
 
-      const customer = await this.getCustomerForUser(event.ctx, event.user.id);
-      if (customer.customFields.loyaltyPoints) {
-        customer.customFields.loyaltyPoints += signupBonusPoints;
-      } else {
-        customer.customFields.loyaltyPoints = signupBonusPoints;
+        const customer = await this.getCustomerForUser(
+          event.ctx,
+          event.user.id,
+        );
+        if (customer.customFields.loyaltyPoints) {
+          customer.customFields.loyaltyPoints += signupBonusPoints;
+          await this.connection
+            .getRepository(event.ctx, Customer)
+            .save(customer);
+        } else {
+          customer.customFields.loyaltyPoints = signupBonusPoints;
+          await this.connection
+            .getRepository(event.ctx, Customer)
+            .save(customer);
+        }
+      } catch (error) {
+        Logger.error(
+          error instanceof Error ? error.message : error,
+          "LoyaltyPointsPlugin",
+        );
+        return;
       }
     });
 
@@ -267,8 +289,10 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
 
   // helper function to determine to coins based on given criteria
   private async techCoinAwarder(amount: number, channel: Channel) {
-    const schemas = channel.customFields.orderBonus.sort(
-      (a: any, b: any) => a.minOrderValue - b.maxOrderValue,
+    if (!channel.customFields.orderBonus) return 0;
+
+    const schemas = channel.customFields?.orderBonus.sort(
+      (a: any, b: any) => a.minOrderValue - b.minOrderValue,
     );
 
     for (const schema of schemas) {
