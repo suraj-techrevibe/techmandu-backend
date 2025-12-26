@@ -112,6 +112,7 @@ export class BannerResolver {
 
     const banner = new Banner({
       ...args,
+      image: asset,
     });
 
     const savedBanner = await this.connection
@@ -121,7 +122,7 @@ export class BannerResolver {
     return this.connection.getRepository(ctx, Banner).findOne({
       where: { id: savedBanner.id },
       relations: ["image"],
-    }) as Promise<Banner>;
+    }) as unknown as Promise<Banner>;
   }
 
   @Mutation()
