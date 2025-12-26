@@ -1,4 +1,6 @@
 import { LanguageCode, OrderItemPriceCalculationStrategy, PluginCommonModule, VendurePlugin } from '@vendure/core';
+import { AdminUiExtension } from '@vendure/ui-devkit/compiler';
+import path from 'path';
 import { adminApiExtensions } from './api/api-extensions';
 import { BusinessAccountAdminResolver } from './api/business-account-admin.resolver';
 import { BusinessAccountService } from './services/business-account.service';
@@ -9,6 +11,7 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
     isBusiness: boolean;
     vatPan: string | null;
     isVerified: boolean;
+    businessName: string | null;
   }
   interface CustomGlobalSettingsFields {
     businessAccountExtraDiscount: number;
@@ -66,6 +69,19 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
       ],
     });
 
+    config.customFields.Customer.push({
+      name: 'businessName',
+      type: 'string',
+      nullable: true,
+      label: [{ languageCode: LanguageCode.en, value: 'Business Name' }],
+      description: [
+        {
+          languageCode: LanguageCode.en,
+          value: 'The name of the business',
+        },
+      ],
+    });
+
     config.customFields.GlobalSettings.push({
       name: 'businessAccountExtraDiscount',
       type: 'float',
@@ -96,5 +112,13 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
 
     return config;
   },
+  compatibility: '^3.0.0',
 })
-export class BusinessAccountPlugin {}
+export class BusinessAccountPlugin {
+  static ui: AdminUiExtension = {
+    id: 'business-account-ui',
+    extensionPath: path.join(__dirname, 'ui'),
+    routes: [{ route: 'business-accounts', filePath: 'routes.ts' }],
+    providers: ['providers.ts'],
+  };
+}

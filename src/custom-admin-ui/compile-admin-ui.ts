@@ -16,6 +16,7 @@ import { BarcodePlugin } from '../plugins/barcode/barcode.plugin';
 import { PriceBiddingPlugin } from '../plugins/price-bidding/price-bidding.plugin';
 import { ReviewsPlugin } from '../plugins/reviews/reviews-plugin';
 import { NcmPlugin } from '../plugins/ncm/plugin';
+import { BusinessAccountPlugin } from '../plugins/business-account/business-account.plugin';
 
 const ROOT_DIR =
   process.env.APP_ENV === 'dev'
@@ -28,6 +29,10 @@ if (require.main === module) {
     .compile?.()
     .then(() => {
       process.exit(0);
+    })
+    .catch(err => {
+      console.error('Error compiling admin UI:', err);
+      process.exit(1);
     });
 }
 
@@ -60,6 +65,7 @@ export function customAdminUi(options: {
         BarcodePlugin.ui,
         PriceBiddingPlugin.ui,
         ReviewsPlugin.uiExtensions,
+        BusinessAccountPlugin.ui,
         setBranding({
           // The small logo appears in the top left of the screen
           //smallLogoPath: path.join(__dirname, "images/maipic-ai.png"),
