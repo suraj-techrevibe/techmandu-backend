@@ -1,7 +1,7 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { Permission, UpdateOrderItemsResult } from '@vendure/common/lib/generated-types';
 import { ID } from '@vendure/common/lib/shared-types';
-import { Allow, Ctx, ErrorResultUnion, Order, RequestContext, Transaction,OrderService, OrderLine, TransactionalConnection } from '@vendure/core';
+import { Allow, Ctx, ErrorResultUnion, Order, RequestContext, Transaction,OrderService, OrderLine, TransactionalConnection, ProductVariantService } from '@vendure/core';
 import { BarcodeService } from '../services/barcode.service';
 
 @Resolver()
@@ -10,6 +10,7 @@ export class BarcodeAdminResolver {
         private barcodeService: BarcodeService,
         private orderService: OrderService,
         private connection: TransactionalConnection,
+        private productVariantService: ProductVariantService,
         
     ) {}
 
@@ -38,7 +39,14 @@ async addItemToDraftOrder(
     @Args() { orderId, input }: any,
 ) {
     // 1. Add item to the order
-    const serialCode = (input as any).serialCode;
+    let serialCode
+    serialCode = (input as any).serialCode;
+    if(!serialCode){
+        const productVariant = await this.productVariantService.findOne(ctx, input.productVariantId);
+        if(productVariant?.customFields.variantSerialCode){
+        serialCode = productVariant?.customFields.variantSerialCode[0]
+        }
+    }
     let order: any = await this.orderService.addItemToOrder(
         ctx,
         orderId,
@@ -46,7 +54,6 @@ async addItemToDraftOrder(
         input.quantity,
         (input as any).customFields,
     );
-
     if (!order) {
         return order;
     }
@@ -61,13 +68,23 @@ async addItemToDraftOrder(
         return order;
     }
     const existingCodes: string[] = line.customFields?.serialCodes ?? [];
+    console.log(serialCode)
     // 3. Update that line with the new serialCode
+    let customFields={}
+    if(serialCode){
+        customFields = {
+           serialCodes: [...existingCodes, ...serialCode]
+        }
+    }
+    else{
+        customFields = {
+            serialCodes: [...existingCodes]
+         }
+    }
     await this.connection.getRepository(ctx, OrderLine).update({
         id: line.id
     },{
-        customFields: {
-           serialCodes: [...existingCodes, ...serialCode]
-        }
+        customFields
     })
 
     return order;

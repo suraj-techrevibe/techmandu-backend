@@ -39,7 +39,7 @@ type verifySellerRegistrationResponse {
   
   extend type Mutation {
     deleteSellerRegistration(id: ID!): DeletionResponse!
-    verifySellerRegistration(id: ID!): verifySellerRegistrationResponse!
+    verifySellerRegistration(id: ID!,stockLocationId: ID): verifySellerRegistrationResponse!
   }
 `;
 

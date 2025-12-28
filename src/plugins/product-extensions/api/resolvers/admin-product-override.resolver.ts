@@ -177,7 +177,13 @@ export class AdminProductResolver {
               }
             })
           const initialPrice = existing?.productVariantPrices[0].price || 0;
-          const newPrice = (iv as any).prices[0].price;
+          let newPrice:any
+          if((iv as any).prices){
+          newPrice = (iv as any).prices[0].price;
+          }
+          else{
+            newPrice = initialPrice
+          }
           let priceUpdate=false
           if (initialPrice !== newPrice) {
             priceUpdate= true
@@ -212,19 +218,32 @@ export class AdminProductResolver {
           
         } 
         // Also just keep the price lock
-          const prices_:any= []
-          iv.prices.forEach((priceObj:any)=>{
+          let prices_:any= []
+          if(iv.prices){
+            iv.prices.forEach((priceObj:any)=>{
             prices_.push({
               ...priceObj,
               price:newPrice
             })
           })
-          if(priceUpdate){
+           if(priceUpdate){
             return existing ? { ...iv, enabled: false,prices: prices_ } : iv;
           }
           else{
               return existing ? { ...iv, enabled: (existing as any).enabled,prices: prices_ } : iv;
           }
+          }
+          else{
+            if(priceUpdate){
+            return existing ? { ...iv, enabled: false } : iv;
+          }
+          else{
+              return existing ? { ...iv, enabled: (existing as any).enabled } : iv;
+          }
+          }
+         
+          
+         
         }),
       );
       return this.productVariantService.update(ctx, lockedInputs);

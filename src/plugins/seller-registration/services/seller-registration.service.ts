@@ -23,7 +23,9 @@ import {
     isGraphQlErrorResult,
     RoleService,
     ConfigService,
-    Administrator, 
+    Administrator,
+    StockLocationService,
+    ApiType, 
 } from '@vendure/core';
 import { SELLER_REGISTRATION_PLUGIN_OPTIONS, SellerPermissions } from '../constants';
 import { SellerRegistration } from '../entities/seller-registration.entity';
@@ -31,6 +33,7 @@ import { PluginInitOptions } from '../types';
 import { SellerRegistrationVerifiedEvent } from '../events/seller-registration-verified.event';
 import { nanoid } from 'nanoid';
 import { normalizeString } from "@vendure/common/lib/normalize-string";
+import { getApiType } from '@vendure/core/dist/api/common/get-api-type';
 
 interface CreateSellerRegistrationInput {
     panNo: string;
@@ -72,6 +75,7 @@ export class SellerRegistrationService {
         private administratorService: AdministratorService,
         private roleService: RoleService,
         private configService: ConfigService,
+        private stockLocationService: StockLocationService,
     ) {}
 
     findAll(
@@ -255,10 +259,11 @@ export class SellerRegistrationService {
         }
     }
 
-    async verify(ctx: RequestContext, id: ID): Promise<{ message: string; success: boolean }> {
+    async verify(ctx: RequestContext, id: ID, stockLocationId: ID): Promise<{ message: string; success: boolean }> {
         const entity = await this.connection.getEntityOrThrow(ctx, SellerRegistration, id);
-        
+        console.log("Hit: ", stockLocationId)
         if (entity.isVerified) {
+            console.log("Already verified entity")
             try {
                 const tempPassword = nanoid(8);
                 console.log(`Password: ${tempPassword}`)
@@ -343,7 +348,7 @@ export class SellerRegistrationService {
             await this.connection.getRepository(ctx, SellerRegistration).save(entity);
             
          
-            const superAdminCtx = await this.getSuperAdminContext(ctx);
+            const superAdminCtx = await this.getSuperAdminContext(ctx,'shop');
             const existingAdmin = await this.connection
                 .getRepository(superAdminCtx, Administrator)
                 .findOne({
@@ -357,7 +362,8 @@ export class SellerRegistrationService {
            
             const channel = await this.createSellerChannelRoleAdmin(
                 superAdminCtx,
-                entity
+                entity,
+                stockLocationId
             );
             
             return {
@@ -374,7 +380,8 @@ export class SellerRegistrationService {
 
     private async createSellerChannelRoleAdmin(
         ctx: RequestContext,
-        entity: SellerRegistration
+        entity: SellerRegistration,
+        stockLocationId?:ID,
     ) {
         const defaultChannel = await this.channelService.getDefaultChannel(ctx);
         const shopCode = normalizeString(entity.businessName, "-");
@@ -409,9 +416,11 @@ export class SellerRegistrationService {
             },
         });
 
+        
         if (isGraphQlErrorResult(channel)) {
             throw new InternalServerError(channel.message);
         }
+       
         const tempPassword = nanoid(8);
         const parts = entity.ownerName.trim().split(/\s+/);
 
@@ -448,12 +457,21 @@ export class SellerRegistrationService {
 
         await this.roleService.assignRoleToChannel(ctx, trialRole.id, channel.id);
 
-        const newAdminCtx = await this.getSuperAdminContext(ctx);
+        const newAdminCtx = await this.getSuperAdminContext(ctx,'shop');
         await this.administratorService.assignRole(
             newAdminCtx,
             administrator.id,
             trialRole.id
         );
+        try{
+        const data=await this.stockLocationService.assignStockLocationsToChannel(newAdminCtx,{
+            channelId:channel.id,
+            stockLocationIds:[stockLocationId as ID]
+        })
+        }
+        catch(error:any){
+            console.log("Stock location assignment error:",error.message)
+        }
         this.eventBus.publish(
             new SellerRegistrationVerifiedEvent(
                 ctx,
@@ -468,7 +486,8 @@ export class SellerRegistrationService {
     }
 
     private async getSuperAdminContext(
-        ctx: RequestContext
+        ctx: RequestContext,
+        apiType: ApiType,
     ): Promise<RequestContext> {
         const { superadminCredentials } = this.configService.authOptions;
         const superAdminUser = await this.connection
@@ -477,7 +496,7 @@ export class SellerRegistrationService {
                 where: {
                     identifier: superadminCredentials.identifier,
                 },
-                relations: ["roles", "roles.channels"],
+                relations: ["roles", "roles.channels", "roles.channels.stockLocations"],
             });
         if (!superAdminUser) {
             throw new InternalServerError("Super admin not found");
@@ -491,7 +510,7 @@ export class SellerRegistrationService {
             }
         }
         return this.requestContextService.create({
-            apiType: "shop",
+            apiType,
             user: superAdminUser,
         });
     }
