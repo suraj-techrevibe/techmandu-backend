@@ -438,8 +438,8 @@ export class NcmService {
          ${order.customer?.lastName ?? ""}`.trim() 
          ?? "unknown",
          // remove initial +977 if present
-        phone: order.shippingAddress.phoneNumber?.replace(/^\+977/, '') ?? '9841234567',
-        phone2: '9841234567',
+        phone: order.shippingAddress.phoneNumber?.replace(/^\+977/, '') ?? '9768520433',
+        phone2: '9768520433',
         cod_charge: order.total,
         address: addressParts.join(", "),
         fbranch: channelConfig.creationBranch,
