@@ -84,6 +84,7 @@ import { WishlistPlugin } from "./plugins/wishlist/wishlist.plugin";
 import { ProfilePicturePlugin } from "./plugins/profile-picture/profile-picture.plugin";
 import { ContactPlugin } from "./plugins/contact/contact.plugin";
 import { AuthPlugin } from "./plugins/google-auth/plugin";
+import { NavbarCollectionPlugin } from "./plugins/navbar-collection/navbar-collection.plugin";
 
 const IS_DEV = process.env.APP_ENV === "dev";
 const UI_DEV = process.env.UI_ENV === "dev";
@@ -519,6 +520,7 @@ export const config: VendureConfig = {
     ProductEnhancementsPlugin,
     SellerRegistrationPlugin.init({}),
     DiscountPlugin,
+    NavbarCollectionPlugin,
     NewsletterPlugin.init({}),
     StructCustomFieldsPlugin,
     GraphiqlPlugin.init(),
