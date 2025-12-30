@@ -87,34 +87,7 @@ export const initialData: InitialData = {
   ],
   collections: [
     {
-      name: "Electronics",
-      description: "Laptops, Keyboards and other electronics",
-      filters: [
-        {
-          code: "facet-value-filter",
-          args: {
-            facetValueNames: ["Electronics"],
-            containsAny: false,
-          },
-        },
-      ],
-    },
-    {
-      name: "Computers",
-      parentName: "Electronics",
-      filters: [
-        {
-          code: "facet-value-filter",
-          args: {
-            facetValueNames: ["Computers"],
-            containsAny: true,
-          },
-        },
-      ],
-    },
-    {
       name: "Technology",
-      description: "Earbuds, Power Banks, Smartwatches & Accessories",
       filters: [
         {
           code: "facet-value-filter",
@@ -133,12 +106,7 @@ export const initialData: InitialData = {
         {
           code: "facet-value-filter",
           args: {
-            facetValueNames: [
-              "earbuds",
-              "airpods",
-              "Power Bank",
-              "Smart Watch",
-            ],
+            facetValueNames: ["earbuds", "airpods"],
             containsAny: true,
           },
         },
@@ -151,7 +119,7 @@ export const initialData: InitialData = {
         {
           code: "facet-value-filter",
           args: {
-            facetValueNames: ["Power Bank"],
+            facetValueNames: ["power-bank"],
             containsAny: true,
           },
         },
@@ -164,7 +132,7 @@ export const initialData: InitialData = {
         {
           code: "facet-value-filter",
           args: {
-            facetValueNames: ["Smart Watch"],
+            facetValueNames: ["smart-watch"],
             containsAny: true,
           },
         },
@@ -177,7 +145,7 @@ export const initialData: InitialData = {
         {
           code: "facet-value-filter",
           args: {
-            facetValueNames: ["Smartphones"],
+            facetValueNames: ["iphone, ipad"],
             containsAny: true,
           },
         },
@@ -204,6 +172,108 @@ export const initialData: InitialData = {
           code: "facet-value-filter",
           args: {
             facetValueNames: ["Canon"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Office Supplies",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: [
+              "printer",
+              "combo",
+              "keyboard",
+              "mouse",
+              "macbook",
+            ],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Furniture",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Furniture"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Paper",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Paper"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Print & Create",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["printer"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "IT Solutions",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: [
+              "printer",
+              "combo",
+              "keyboard",
+              "mouse",
+              "macbook",
+            ],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Tech Service",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: [
+              "printer",
+              "combo",
+              "keyboard",
+              "mouse",
+              "macbook",
+            ],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Workplace Supplies",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Workplace Supplies"],
             containsAny: true,
           },
         },
