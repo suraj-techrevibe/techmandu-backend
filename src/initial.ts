@@ -87,68 +87,127 @@ export const initialData: InitialData = {
   ],
   collections: [
     {
-      name: "Mobile",
+      name: "Electronics",
+      description: "Laptops, Keyboards and other electronics",
       filters: [
         {
           code: "facet-value-filter",
-          args: { facetValueNames: ["Mobile"], containsAny: false },
+          args: {
+            facetValueNames: ["Electronics"],
+            containsAny: false,
+          },
         },
       ],
     },
     {
-      name: "Apple",
+      name: "Computers",
+      parentName: "Electronics",
       filters: [
         {
           code: "facet-value-filter",
-          args: { facetValueNames: ["Apple"], containsAny: false },
+          args: {
+            facetValueNames: ["Computers"],
+            containsAny: true,
+          },
         },
       ],
-      parentName: "Mobile",
-      // assetPaths: ["rose-bouquets.jpg"],
     },
     {
-      name: "Oneplus",
+      name: "Technology",
+      description: "Earbuds, Power Banks, Smartwatches & Accessories",
       filters: [
         {
           code: "facet-value-filter",
-          args: { facetValueNames: ["Playstation"], containsAny: false },
+          args: {
+            facetValueNames: ["Technology"],
+            containsAny: false,
+          },
         },
       ],
-      parentName: "Mobile",
-      // assetPaths: ["mixed-flowers.jpg"],
     },
     {
-      name: "Gionee",
+      name: "Earbuds",
+      parentName: "Technology",
+      description: "All TWS Earbuds and Airpods-style products",
       filters: [
         {
           code: "facet-value-filter",
-          args: { facetValueNames: ["Gionee"], containsAny: false },
+          args: {
+            facetValueNames: [
+              "earbuds",
+              "airpods",
+              "Power Bank",
+              "Smart Watch",
+            ],
+            containsAny: true,
+          },
         },
       ],
-      parentName: "Mobile",
-      // assetPaths: ["mixed-flowers.jpg"],
     },
     {
-      name: "Vivo",
+      name: "Power Banks",
+      parentName: "Technology",
       filters: [
         {
           code: "facet-value-filter",
-          args: { facetValueNames: ["Vivo"], containsAny: false },
+          args: {
+            facetValueNames: ["Power Bank"],
+            containsAny: true,
+          },
         },
       ],
-      parentName: "Mobile",
-      // assetPaths: ["mixed-flowers.jpg"],
     },
     {
-      name: "Oppo",
+      name: "Smartwatches",
+      parentName: "Technology",
       filters: [
         {
           code: "facet-value-filter",
-          args: { facetValueNames: ["Oppo"], containsAny: false },
+          args: {
+            facetValueNames: ["Smart Watch"],
+            containsAny: true,
+          },
         },
       ],
-      parentName: "Mobile",
-      // assetPaths: ["mixed-flowers.jpg"],
+    },
+    {
+      name: "Smartphones",
+      parentName: "Technology",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Smartphones"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Brother",
+      parentName: "Technology",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Brother"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Canon",
+      parentName: "Technology",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Canon"],
+            containsAny: true,
+          },
+        },
+      ],
     },
   ],
   countries: [{ name: "Nepal", code: "NP", zone: "Asia" }],
