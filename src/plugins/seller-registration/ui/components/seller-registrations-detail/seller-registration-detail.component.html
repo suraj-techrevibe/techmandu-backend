@@ -45,7 +45,7 @@
             [ngClass]="registration.isVerified ? 'text-success' : 'text-danger'"
           ></clr-icon>
           <span>
-            {{ registration.isVerified ? 'Verified Seller' : 'Not Verified' }}
+            {{ registration.isVerified ? 'Verified Vendor' : 'Not Verified' }}
           </span>
         </div>
       </vdr-card>
@@ -75,7 +75,7 @@
     <!-- ================= CONTENT ================= -->
     <vdr-page-block>
 
-      <vdr-card title="Seller Details">
+      <vdr-card title="Vendor Details">
         <div class="form-grid">
           <vdr-form-field label="Business Name">
             <input

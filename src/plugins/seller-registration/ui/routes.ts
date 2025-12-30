@@ -8,31 +8,31 @@ export default [
     registerRouteComponent({
         path: '',
         component: SellerRegistrationListComponent,
-        title: 'Seller Registrations',
-        breadcrumb: 'Seller Registrations',
+        title: 'Vendor Registrations',
+        breadcrumb: 'Vendor Registrations',
     }),
 
     // VERIFIED LIST (STATIC PATH MUST COME BEFORE :id)
     registerRouteComponent({
-        path: 'verified-seller',
+        path: 'verified-vendor',
         component: VerifiedSellerRegistrationListComponent,
-        title: 'Verified Seller Registrations',
-        breadcrumb: 'Verified Seller Registrations',
+        title: 'Verified Vendor Registrations',
+        breadcrumb: 'Verified Vendor Registrations',
     }),
 
     // DETAIL (DYNAMIC — ALWAYS LAST)
     registerRouteComponent({
         path: ':id',
         component: SellerRegistrationDetailComponent,
-        title: 'Seller Registration Detail',
+        title: 'Vendor Registration Detail',
         breadcrumb: [
             {
-                label: 'Seller Registrations',
-                link: ['/extensions', 'seller-registrations'],
+                label: 'Vendor Registrations',
+                link: ['/extensions', 'vendor-registrations'],
             },
             {
                 label: 'Detail',
-                link: ['/extensions', 'seller-registrations', ':id'],
+                link: ['/extensions', 'vendor-registrations', ':id'],
             },
         ],
     }),

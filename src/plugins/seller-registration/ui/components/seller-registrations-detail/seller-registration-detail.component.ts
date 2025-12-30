@@ -107,7 +107,7 @@ export class SellerRegistrationDetailComponent implements OnInit {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) {
       this.notificationService.error('Invalid registration id');
-      this.router.navigate(['/extensions/seller-registrations']);
+      this.router.navigate(['/extensions/vendor-registrations']);
       return;
     }
 
@@ -129,7 +129,7 @@ export class SellerRegistrationDetailComponent implements OnInit {
         error: err => {
           this.loading = false;
           this.notificationService.error('Failed to load registration');
-          this.router.navigate(['/extensions/seller-registrations']);
+          this.router.navigate(['/extensions/vendor-registrations']);
         },
       });
   }
@@ -152,7 +152,7 @@ export class SellerRegistrationDetailComponent implements OnInit {
 
 
   backToList() {
-    this.router.navigate(['/extensions/seller-registrations']);
+    this.router.navigate(['/extensions/vendor-registrations']);
   }
 
   onDelete() {
@@ -213,7 +213,7 @@ export class SellerRegistrationDetailComponent implements OnInit {
             message ||
               (isResend
                 ? 'Verification email resent'
-                : 'Seller verified successfully'),
+                : 'Vendor verified successfully'),
           );
 
           if (!isResend) {
