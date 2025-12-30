@@ -87,68 +87,197 @@ export const initialData: InitialData = {
   ],
   collections: [
     {
-      name: "Mobile",
+      name: "Technology",
       filters: [
         {
           code: "facet-value-filter",
-          args: { facetValueNames: ["Mobile"], containsAny: false },
+          args: {
+            facetValueNames: ["Technology"],
+            containsAny: false,
+          },
         },
       ],
     },
     {
-      name: "Apple",
+      name: "Earbuds",
+      parentName: "Technology",
+      description: "All TWS Earbuds and Airpods-style products",
       filters: [
         {
           code: "facet-value-filter",
-          args: { facetValueNames: ["Apple"], containsAny: false },
+          args: {
+            facetValueNames: ["earbuds", "airpods"],
+            containsAny: true,
+          },
         },
       ],
-      parentName: "Mobile",
-      // assetPaths: ["rose-bouquets.jpg"],
     },
     {
-      name: "Oneplus",
+      name: "Power Banks",
+      parentName: "Technology",
       filters: [
         {
           code: "facet-value-filter",
-          args: { facetValueNames: ["Playstation"], containsAny: false },
+          args: {
+            facetValueNames: ["power-bank"],
+            containsAny: true,
+          },
         },
       ],
-      parentName: "Mobile",
-      // assetPaths: ["mixed-flowers.jpg"],
     },
     {
-      name: "Gionee",
+      name: "Smartwatches",
+      parentName: "Technology",
       filters: [
         {
           code: "facet-value-filter",
-          args: { facetValueNames: ["Gionee"], containsAny: false },
+          args: {
+            facetValueNames: ["smart-watch"],
+            containsAny: true,
+          },
         },
       ],
-      parentName: "Mobile",
-      // assetPaths: ["mixed-flowers.jpg"],
     },
     {
-      name: "Vivo",
+      name: "Smartphones",
+      parentName: "Technology",
       filters: [
         {
           code: "facet-value-filter",
-          args: { facetValueNames: ["Vivo"], containsAny: false },
+          args: {
+            facetValueNames: ["iphone, ipad"],
+            containsAny: true,
+          },
         },
       ],
-      parentName: "Mobile",
-      // assetPaths: ["mixed-flowers.jpg"],
     },
     {
-      name: "Oppo",
+      name: "Brother",
+      parentName: "Technology",
       filters: [
         {
           code: "facet-value-filter",
-          args: { facetValueNames: ["Oppo"], containsAny: false },
+          args: {
+            facetValueNames: ["Brother"],
+            containsAny: true,
+          },
         },
       ],
-      parentName: "Mobile",
-      // assetPaths: ["mixed-flowers.jpg"],
+    },
+    {
+      name: "Canon",
+      parentName: "Technology",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Canon"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Office Supplies",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: [
+              "printer",
+              "combo",
+              "keyboard",
+              "mouse",
+              "macbook",
+            ],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Furniture",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Furniture"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Paper",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Paper"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Print & Create",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["printer"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "IT Solutions",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: [
+              "printer",
+              "combo",
+              "keyboard",
+              "mouse",
+              "macbook",
+            ],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Tech Service",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: [
+              "printer",
+              "combo",
+              "keyboard",
+              "mouse",
+              "macbook",
+            ],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Workplace Supplies",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Workplace Supplies"],
+            containsAny: true,
+          },
+        },
+      ],
     },
   ],
   countries: [{ name: "Nepal", code: "NP", zone: "Asia" }],
