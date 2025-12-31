@@ -91,6 +91,6 @@ export class SellerRegistrationListComponent implements OnInit {
   }
 
   openDetail(id: string) {
-    this.router.navigate(['/extensions/seller-registrations', id]);
+    this.router.navigate(['/extensions/vendor-registrations', id]);
   }
 }

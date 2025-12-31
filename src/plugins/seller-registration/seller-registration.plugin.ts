@@ -68,7 +68,7 @@ export class SellerRegistrationPlugin {
   static ui: AdminUiExtension = {
     id: 'seller-registration-ui',
     extensionPath: path.join(__dirname, 'ui'),
-    routes: [{ route: 'seller-registrations', filePath: 'routes.ts' }],
+    routes: [{ route: 'vendor-registrations', filePath: 'routes.ts' }],
     providers: ['providers.ts'],
   };
 }
