@@ -260,6 +260,14 @@ export const config: VendureConfig = {
         entity: ProductReview,
         ui: { tab: "Reviews", component: "review-selector-form-input" },
       },
+      {
+        name: "isFeatured",
+        label: [
+          { languageCode: LanguageCode.en, value: "Is product featured" },
+        ],
+        type: "boolean",
+        defaultValue: false,
+      },
     ],
     ProductVariant: [
       {
