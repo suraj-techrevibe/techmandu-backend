@@ -98,97 +98,84 @@ export const initialData: InitialData = {
         },
       ],
     },
+
     {
-      name: "Earbuds",
+      name: "Computers",
       parentName: "Technology",
-      description: "All TWS Earbuds and Airpods-style products",
       filters: [
         {
           code: "facet-value-filter",
           args: {
-            facetValueNames: ["earbuds", "airpods"],
+            facetValueNames: ["Computers"],
             containsAny: true,
           },
         },
       ],
     },
     {
-      name: "Power Banks",
-      parentName: "Technology",
+      name: "Laptops",
+      parentName: "Computers",
       filters: [
         {
           code: "facet-value-filter",
           args: {
-            facetValueNames: ["power-bank"],
+            facetValueNames: ["Laptops"],
             containsAny: true,
           },
         },
       ],
     },
     {
-      name: "Smartwatches",
-      parentName: "Technology",
+      name: "Monitors",
+      parentName: "Computers",
       filters: [
         {
           code: "facet-value-filter",
           args: {
-            facetValueNames: ["smart-watch"],
+            facetValueNames: ["Monitors"],
             containsAny: true,
           },
         },
       ],
     },
     {
-      name: "Smartphones",
-      parentName: "Technology",
+      name: "Desktop & iMacs",
+      parentName: "Computers",
       filters: [
         {
           code: "facet-value-filter",
           args: {
-            facetValueNames: ["iphone, ipad"],
+            facetValueNames: ["Desktop", "iMacs"],
             containsAny: true,
           },
         },
       ],
     },
     {
-      name: "Brother",
-      parentName: "Technology",
+      name: "Keyboards & Mouse",
+      parentName: "Computers",
       filters: [
         {
           code: "facet-value-filter",
           args: {
-            facetValueNames: ["Brother"],
+            facetValueNames: ["Keyboard", "Mouse"],
             containsAny: true,
           },
         },
       ],
     },
     {
-      name: "Canon",
-      parentName: "Technology",
-      filters: [
-        {
-          code: "facet-value-filter",
-          args: {
-            facetValueNames: ["Canon"],
-            containsAny: true,
-          },
-        },
-      ],
-    },
-    {
-      name: "Office Supplies",
+      name: "Computer Accessories",
+      parentName: "Computers",
       filters: [
         {
           code: "facet-value-filter",
           args: {
             facetValueNames: [
-              "printer",
-              "combo",
-              "keyboard",
-              "mouse",
-              "macbook",
+              "Computer Accessories",
+              "Keyboard",
+              "Mouse",
+              "Monitors",
             ],
             containsAny: true,
           },
@@ -196,53 +183,137 @@ export const initialData: InitialData = {
       ],
     },
     {
-      name: "Furniture",
+      name: "USB, SD, & Hard Drives",
+      parentName: "Computers",
       filters: [
         {
           code: "facet-value-filter",
           args: {
-            facetValueNames: ["Furniture"],
+            facetValueNames: ["USB", "SD", "Hard Drives"],
             containsAny: true,
           },
         },
       ],
     },
     {
-      name: "Paper",
+      name: "Laptop Bags & Sleeves",
+      parentName: "Computers",
       filters: [
         {
           code: "facet-value-filter",
           args: {
-            facetValueNames: ["Paper"],
+            facetValueNames: ["Laptop Bags", "Sleeves"],
             containsAny: true,
           },
         },
       ],
     },
     {
-      name: "Print & Create",
+      name: "Gaming",
+      parentName: "Computers",
       filters: [
         {
           code: "facet-value-filter",
           args: {
-            facetValueNames: ["printer"],
+            facetValueNames: ["Gaming"],
             containsAny: true,
           },
         },
       ],
     },
     {
-      name: "IT Solutions",
+      name: "MacBook",
+      parentName: "Computers",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["MacBook"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Mobile Phones",
+      parentName: "Technology",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Mobile Phones"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "iPhone",
+      parentName: "Mobile Phones",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["iPhone", "Phones"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Samsung Galaxy Phones",
+      parentName: "Mobile Phones",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Samsung", "Galaxy", "Phones"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Google Pixel Phones",
+      parentName: "Mobile Phones",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Google Pixel", "Phones"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Shop All Phones",
+      parentName: "Mobile Phones",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Phones"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Mobile Accessories",
+      parentName: "Mobile Phones",
       filters: [
         {
           code: "facet-value-filter",
           args: {
             facetValueNames: [
-              "printer",
-              "combo",
-              "keyboard",
-              "mouse",
-              "macbook",
+              "Mobile Accessories",
+              "Powerbanks",
+              "Headphones",
+              "Earbuds",
+              "Airpods",
+              "Charger",
+              "Battery",
             ],
             containsAny: true,
           },
@@ -250,30 +321,427 @@ export const initialData: InitialData = {
       ],
     },
     {
-      name: "Tech Service",
+      name: "iPads & Tablets",
+      parentName: "Technology",
       filters: [
         {
           code: "facet-value-filter",
           args: {
-            facetValueNames: [
-              "printer",
-              "combo",
-              "keyboard",
-              "mouse",
-              "macbook",
-            ],
+            facetValueNames: ["iPads", "Tablets"],
             containsAny: true,
           },
         },
       ],
     },
     {
-      name: "Workplace Supplies",
+      name: "iPads",
+      parentName: "iPads & Tablets",
       filters: [
         {
           code: "facet-value-filter",
           args: {
-            facetValueNames: ["Workplace Supplies"],
+            facetValueNames: ["iPads", "Tablets"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Tablet Cases & Accessories",
+      parentName: "iPads & Tablets",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Tablet Cases", "Accessories"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Tech Services",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Tech Services"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Trade-in Your Tech",
+      parentName: "Tech Services",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Trade-in Your Tech"], containsAny: true },
+        },
+      ],
+    },
+    {
+      name: "Geeks2U",
+      parentName: "Tech Services",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Geeks2U"], containsAny: true },
+        },
+      ],
+    },
+    {
+      name: "NTC / Ncell Sims",
+      parentName: "Tech Services",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Sim", "NTC", "Ncell"], containsAny: true },
+        },
+      ],
+    },
+
+    {
+      name: "Audio & Visual",
+      parentName: "Technology",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Audio & Visual"], containsAny: true },
+        },
+      ],
+    },
+    {
+      name: "Headphones & Earphones",
+      parentName: "Audio & Visual",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Headphones", "Earbuds", "Airpods"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "TVs & Streaming",
+      parentName: "Audio & Visual",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["TV", "Streaming"], containsAny: true },
+        },
+      ],
+    },
+    {
+      name: "Speakers & Microphones",
+      parentName: "Audio & Visual",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Speaker", "Microphone"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Cameras",
+      parentName: "Audio & Visual",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Camera"], containsAny: true },
+        },
+      ],
+    },
+    {
+      name: "Projectors",
+      parentName: "Audio & Visual",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Projector"], containsAny: true },
+        },
+      ],
+    },
+    {
+      name: "Gaming Consoles",
+      parentName: "Audio & Visual",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Console"], containsAny: true },
+        },
+      ],
+    },
+
+    {
+      name: "Smart Tech",
+      parentName: "Technology",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Smart Tech"], containsAny: true },
+        },
+      ],
+    },
+    {
+      name: "Internet & WiFi",
+      parentName: "Smart Tech",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Router", "Wi-Fi"], containsAny: true },
+        },
+      ],
+    },
+    {
+      name: "Security Cameras",
+      parentName: "Smart Tech",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Security Cameras"], containsAny: true },
+        },
+      ],
+    },
+    {
+      name: "Smart Home",
+      parentName: "Smart Tech",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Smart Home"], containsAny: true },
+        },
+      ],
+    },
+
+    {
+      name: "Fitness & Health",
+      parentName: "Technology",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Fitness & Health"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Smart Watches",
+      parentName: "Fitness & Health",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Smart Watch"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Fitness Trackers",
+      parentName: "Fitness & Health",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Fitness Trackers"], containsAny: true },
+        },
+      ],
+    },
+    {
+      name: "Health Tech",
+      parentName: "Fitness & Health",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Health Tech"], containsAny: true },
+        },
+      ],
+    },
+
+    {
+      name: "Ink & Toner",
+      parentName: "Technology",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Ink", "Toner"], containsAny: true },
+        },
+      ],
+    },
+    {
+      name: "Shop All Ink & Toner",
+      parentName: "Ink & Toner",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Ink", "Toner"], containsAny: true },
+        },
+      ],
+    },
+    {
+      name: "Ink & Toner Finder",
+      parentName: "Ink & Toner",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Ink", "Toner"], containsAny: true },
+        },
+      ],
+    },
+
+    {
+      name: "Home & Office Equipment",
+      parentName: "Technology",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Home & Office Equipment"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Printers",
+      parentName: "Home & Office Equipment",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Printer"], containsAny: true },
+        },
+      ],
+    },
+    {
+      name: "Scanners",
+      parentName: "Home & Office Equipment",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Scanner"], containsAny: true },
+        },
+      ],
+    },
+    {
+      name: "Shredders",
+      parentName: "Home & Office Equipment",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Shredder"], containsAny: true },
+        },
+      ],
+    },
+    {
+      name: "POS & Mobile Payments",
+      parentName: "Home & Office Equipment",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["POS", "Mobile Payment"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+    {
+      name: "Appliances",
+      parentName: "Home & Office Equipment",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: { facetValueNames: ["Appliance"], containsAny: true },
+        },
+      ],
+    },
+    {
+      name: "Cables & Power",
+      parentName: "Technology",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Cables & Power"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+
+    {
+      name: "Cables",
+      parentName: "Cables & Power",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Cable"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+
+    {
+      name: "Chargers",
+      parentName: "Cables & Power",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Charger"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+
+    {
+      name: "Powerbanks",
+      parentName: "Cables & Power",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Powerbanks"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+
+    {
+      name: "Batteries",
+      parentName: "Cables & Power",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Battery"],
+            containsAny: true,
+          },
+        },
+      ],
+    },
+
+    {
+      name: "Power Supplies",
+      parentName: "Cables & Power",
+      filters: [
+        {
+          code: "facet-value-filter",
+          args: {
+            facetValueNames: ["Power Supplies"],
             containsAny: true,
           },
         },

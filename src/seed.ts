@@ -19,6 +19,7 @@ import {
   User,
   ZoneService,
   ProductVariant,
+  SearchService,
 } from "@vendure/core";
 import { populate } from "@vendure/core/cli";
 import { initialData } from "./initial";
@@ -69,7 +70,7 @@ async function populateServer() {
   await populateVariantSpecifications(ctx, app.get(TransactionalConnection));
 
   // 3️⃣ Reindex
-  const searchIndexService = app.get(SearchIndexService);
+  const searchIndexService = app.get(SearchService);
   await searchIndexService.reindex(ctx);
 }
 
