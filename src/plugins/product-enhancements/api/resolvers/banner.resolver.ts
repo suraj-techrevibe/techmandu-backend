@@ -46,20 +46,17 @@ export class BannerResolver {
     @Ctx() ctx: RequestContext,
     @Args() args: { productSlug: string },
   ): Promise<Product[]> {
-    const product = await this.connection.getRepository(ctx, Product).findOne({
-      where: {
-        translations: {
-          slug: args.productSlug,
-        },
-      },
-      relations: ["facetValues", "facetValues.facet", "translations"],
-    });
+    const product = await this.productService.findOneBySlug(
+      ctx,
+      args.productSlug,
+      ["facetValues"],
+    );
 
     if (!product) {
       return [];
     }
 
-    const facetValueIds = product.facetValues.map((fv) => fv.id);
+    const facetValueIds = product.facetValues.map((fv: any) => fv.id);
 
     if (facetValueIds.length === 0) {
       return [];
@@ -69,11 +66,13 @@ export class BannerResolver {
       .getRepository(ctx, Product)
       .createQueryBuilder("product")
       .leftJoin("product.facetValues", "facetValue")
+      // .innerJoin("product.facetValues", "facetValue")
+      // .leftJoin("product.translations", "translations")
       .where("facetValue.id IN (:...facetValueIds)", { facetValueIds })
       .andWhere("product.id != :productId", { productId: product.id })
-      .andWhere("product.enabled = :enabled", { enabled: true })
-      .groupBy("product.id")
-      .addGroupBy("translations.id")
+      .andWhere("product.enabled = true")
+      .distinct(true)
+      .orderBy("product.updatedAt", "DESC")
       .take(6)
       .getMany();
 
