@@ -215,20 +215,20 @@ export const config: VendureConfig = {
   customFields: {
     Product: [
       {
-        name: "sellerBusinessName",
+        name: "vendorBusinessName",
         type: "string",
         public: true,
         readonly: true,
         label: [
-          { languageCode: LanguageCode.en, value: "Seller Business Name" },
+          { languageCode: LanguageCode.en, value: "Vendor Business Name" },
         ],
       },
       {
-        name: "sellerName",
+        name: "vendorName",
         type: "string",
         public: true,
         readonly: true,
-        label: [{ languageCode: LanguageCode.en, value: "Seller Name" }],
+        label: [{ languageCode: LanguageCode.en, value: "Vendor Name" }],
       },
       {
         name: "youtubeVideoLink",
