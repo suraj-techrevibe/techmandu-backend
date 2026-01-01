@@ -15,6 +15,8 @@ import {
   TransactionalConnection,
   User,
   ZoneService,
+  ProductVariant,
+  SearchService,
 } from "@vendure/core";
 import { populate } from "@vendure/core/cli";
 import { config } from "../src/vendure-config";
@@ -58,24 +60,15 @@ async function populateServer() {
     dbConnectionOptions: { ...config.dbConnectionOptions, synchronize: true },
   });
   const ctx = await getSuperadminContext(app);
-  console.log(
-    `[${new Date().toISOString()}] Populating Vendure server with initial data...`,
-  );
 
-  await populate(
-    () => Promise.resolve(app),
-    initialData,
-    path.join(__dirname, "./products.csv"),
-  );
-  console.log(
-    `[${new Date().toISOString()}] Initial data with products populated successfully.`,
-  );
+  // 1️⃣ Normal Vendure populate (variants get created)
+  await populate(() => Promise.resolve(app), initialData, CSV_PATH);
 
-  console.log(`[${new Date().toISOString()}] Populating channels...`);
-  await populateChannels(app, ctx);
+  // 2️⃣ Populate struct[] custom field manually
+  await populateVariantSpecifications(ctx, app.get(TransactionalConnection));
 
-  console.log(`[${new Date().toISOString()}] Rebuilding search index...`);
-  const searchIndexService = app.get(SearchIndexService);
+  // 3️⃣ Reindex
+  const searchIndexService = app.get(SearchService);
   await searchIndexService.reindex(ctx);
 }
 
