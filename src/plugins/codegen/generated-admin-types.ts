@@ -433,17 +433,6 @@ export type BooleanStructFieldConfig = StructField & {
   ui?: Maybe<Scalars['JSON']['output']>;
 };
 
-export type BusinessAccountFilterInput = {
-  isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
-  isVerified?: InputMaybe<Scalars['Boolean']['input']>;
-};
-
-export type BusinessAccountListOptions = {
-  filter?: InputMaybe<BusinessAccountFilterInput>;
-  skip?: InputMaybe<Scalars['Int']['input']>;
-  take?: InputMaybe<Scalars['Int']['input']>;
-};
-
 /** Returned if an attempting to cancel lines from an Order which is still active */
 export type CancelActiveOrderError = ErrorResult & {
   __typename?: 'CancelActiveOrderError';
@@ -521,10 +510,10 @@ export type ChannelCustomFields = {
   ncmCreationBranch?: Maybe<Scalars['String']['output']>;
   orderBonus?: Maybe<Array<ChannelOrderBonusStruct>>;
   pickupLocation?: Maybe<Scalars['String']['output']>;
-  sellerBusinessName?: Maybe<Scalars['String']['output']>;
-  sellerName?: Maybe<Scalars['String']['output']>;
   signupBonus?: Maybe<Scalars['Int']['output']>;
   socialLinks?: Maybe<ChannelSocialLinksStruct>;
+  vendorBusinessName?: Maybe<Scalars['String']['output']>;
+  vendorName?: Maybe<Scalars['String']['output']>;
 };
 
 /**
@@ -557,12 +546,12 @@ export type ChannelFilterParameter = {
   outOfStockThreshold?: InputMaybe<NumberOperators>;
   pickupLocation?: InputMaybe<StringOperators>;
   pricesIncludeTax?: InputMaybe<BooleanOperators>;
-  sellerBusinessName?: InputMaybe<StringOperators>;
-  sellerName?: InputMaybe<StringOperators>;
   signupBonus?: InputMaybe<NumberOperators>;
   token?: InputMaybe<StringOperators>;
   trackInventory?: InputMaybe<BooleanOperators>;
   updatedAt?: InputMaybe<DateOperators>;
+  vendorBusinessName?: InputMaybe<StringOperators>;
+  vendorName?: InputMaybe<StringOperators>;
 };
 
 export type ChannelHeroSectionStruct = {
@@ -655,11 +644,11 @@ export type ChannelSortParameter = {
   ncmCreationBranch?: InputMaybe<SortOrder>;
   outOfStockThreshold?: InputMaybe<SortOrder>;
   pickupLocation?: InputMaybe<SortOrder>;
-  sellerBusinessName?: InputMaybe<SortOrder>;
-  sellerName?: InputMaybe<SortOrder>;
   signupBonus?: InputMaybe<SortOrder>;
   token?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
+  vendorBusinessName?: InputMaybe<SortOrder>;
+  vendorName?: InputMaybe<SortOrder>;
 };
 
 export type Collection = Node & {
@@ -701,6 +690,7 @@ export type CollectionBreadcrumb = {
 export type CollectionCustomFields = {
   __typename?: 'CollectionCustomFields';
   popularityScore?: Maybe<Scalars['Int']['output']>;
+  showInNavBar?: Maybe<Scalars['Boolean']['output']>;
 };
 
 export type CollectionFilterParameter = {
@@ -716,6 +706,7 @@ export type CollectionFilterParameter = {
   parentId?: InputMaybe<IdOperators>;
   popularityScore?: InputMaybe<NumberOperators>;
   position?: InputMaybe<NumberOperators>;
+  showInNavBar?: InputMaybe<BooleanOperators>;
   slug?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
 };
@@ -758,6 +749,7 @@ export type CollectionSortParameter = {
   parentId?: InputMaybe<SortOrder>;
   popularityScore?: InputMaybe<SortOrder>;
   position?: InputMaybe<SortOrder>;
+  showInNavBar?: InputMaybe<SortOrder>;
   slug?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
 };
@@ -1042,10 +1034,10 @@ export type CreateChannelCustomFieldsInput = {
   ncmCreationBranch?: InputMaybe<Scalars['String']['input']>;
   orderBonus?: InputMaybe<Array<ChannelOrderBonusStructInput>>;
   pickupLocation?: InputMaybe<Scalars['String']['input']>;
-  sellerBusinessName?: InputMaybe<Scalars['String']['input']>;
-  sellerName?: InputMaybe<Scalars['String']['input']>;
   signupBonus?: InputMaybe<Scalars['Int']['input']>;
   socialLinks?: InputMaybe<ChannelSocialLinksStructInput>;
+  vendorBusinessName?: InputMaybe<Scalars['String']['input']>;
+  vendorName?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CreateChannelInput = {
@@ -1068,6 +1060,7 @@ export type CreateChannelResult = Channel | LanguageNotAvailableError;
 
 export type CreateCollectionCustomFieldsInput = {
   popularityScore?: InputMaybe<Scalars['Int']['input']>;
+  showInNavBar?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type CreateCollectionInput = {
@@ -1099,6 +1092,7 @@ export type CreateCountryInput = {
 export type CreateCustomerCustomFieldsInput = {
   avatarUrlId?: InputMaybe<Scalars['ID']['input']>;
   bankAccount?: InputMaybe<CustomerBankAccountStructInput>;
+  businessName?: InputMaybe<Scalars['String']['input']>;
   isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   isVerified?: InputMaybe<Scalars['Boolean']['input']>;
   loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
@@ -1187,6 +1181,7 @@ export type CreateProductCustomFieldsInput = {
   featuredReviewId?: InputMaybe<Scalars['ID']['input']>;
   height?: InputMaybe<Scalars['String']['input']>;
   isBusinessExclusive?: InputMaybe<Scalars['Boolean']['input']>;
+  isFeatured?: InputMaybe<Scalars['Boolean']['input']>;
   length?: InputMaybe<Scalars['String']['input']>;
   popularityScore?: InputMaybe<Scalars['Int']['input']>;
   reviewCount?: InputMaybe<Scalars['Float']['input']>;
@@ -1793,6 +1788,7 @@ export type CustomerCustomFields = {
   avatar?: Maybe<Asset>;
   avatarUrl?: Maybe<Asset>;
   bankAccount?: Maybe<CustomerBankAccountStruct>;
+  businessName?: Maybe<Scalars['String']['output']>;
   isBusiness?: Maybe<Scalars['Boolean']['output']>;
   isVerified?: Maybe<Scalars['Boolean']['output']>;
   loyaltyPoints?: Maybe<Scalars['Int']['output']>;
@@ -1803,6 +1799,7 @@ export type CustomerCustomFields = {
 export type CustomerFilterParameter = {
   _and?: InputMaybe<Array<CustomerFilterParameter>>;
   _or?: InputMaybe<Array<CustomerFilterParameter>>;
+  businessName?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   emailAddress?: InputMaybe<StringOperators>;
   firstName?: InputMaybe<StringOperators>;
@@ -1891,6 +1888,7 @@ export type CustomerListOptions = {
 export type CustomerSortParameter = {
   avatar?: InputMaybe<SortOrder>;
   avatarUrl?: InputMaybe<SortOrder>;
+  businessName?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
   emailAddress?: InputMaybe<SortOrder>;
   firstName?: InputMaybe<SortOrder>;
@@ -4608,6 +4606,7 @@ export type MutationVerifyBusinessAccountArgs = {
 
 export type MutationVerifySellerRegistrationArgs = {
   id: Scalars['ID']['input'];
+  stockLocationId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type NativeAuthInput = {
@@ -5738,12 +5737,13 @@ export type ProductCustomFields = {
   featuredReview?: Maybe<ProductReview>;
   height?: Maybe<Scalars['String']['output']>;
   isBusinessExclusive?: Maybe<Scalars['Boolean']['output']>;
+  isFeatured?: Maybe<Scalars['Boolean']['output']>;
   length?: Maybe<Scalars['String']['output']>;
   popularityScore?: Maybe<Scalars['Int']['output']>;
   reviewCount?: Maybe<Scalars['Float']['output']>;
   reviewRating?: Maybe<Scalars['Float']['output']>;
-  sellerBusinessName?: Maybe<Scalars['String']['output']>;
-  sellerName?: Maybe<Scalars['String']['output']>;
+  vendorBusinessName?: Maybe<Scalars['String']['output']>;
+  vendorName?: Maybe<Scalars['String']['output']>;
   weight?: Maybe<Scalars['String']['output']>;
   width?: Maybe<Scalars['String']['output']>;
   youtubeVideoLink?: Maybe<Scalars['String']['output']>;
@@ -5761,17 +5761,18 @@ export type ProductFilterParameter = {
   height?: InputMaybe<StringOperators>;
   id?: InputMaybe<IdOperators>;
   isBusinessExclusive?: InputMaybe<BooleanOperators>;
+  isFeatured?: InputMaybe<BooleanOperators>;
   languageCode?: InputMaybe<StringOperators>;
   length?: InputMaybe<StringOperators>;
   name?: InputMaybe<StringOperators>;
   popularityScore?: InputMaybe<NumberOperators>;
   reviewCount?: InputMaybe<NumberOperators>;
   reviewRating?: InputMaybe<NumberOperators>;
-  sellerBusinessName?: InputMaybe<StringOperators>;
-  sellerName?: InputMaybe<StringOperators>;
   sku?: InputMaybe<StringOperators>;
   slug?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
+  vendorBusinessName?: InputMaybe<StringOperators>;
+  vendorName?: InputMaybe<StringOperators>;
   weight?: InputMaybe<StringOperators>;
   width?: InputMaybe<StringOperators>;
   youtubeVideoLink?: InputMaybe<StringOperators>;
@@ -5951,15 +5952,16 @@ export type ProductSortParameter = {
   height?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
   isBusinessExclusive?: InputMaybe<SortOrder>;
+  isFeatured?: InputMaybe<SortOrder>;
   length?: InputMaybe<SortOrder>;
   name?: InputMaybe<SortOrder>;
   popularityScore?: InputMaybe<SortOrder>;
   reviewCount?: InputMaybe<SortOrder>;
   reviewRating?: InputMaybe<SortOrder>;
-  sellerBusinessName?: InputMaybe<SortOrder>;
-  sellerName?: InputMaybe<SortOrder>;
   slug?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
+  vendorBusinessName?: InputMaybe<SortOrder>;
+  vendorName?: InputMaybe<SortOrder>;
   weight?: InputMaybe<SortOrder>;
   width?: InputMaybe<SortOrder>;
   youtubeVideoLink?: InputMaybe<SortOrder>;
@@ -7942,10 +7944,10 @@ export type UpdateChannelCustomFieldsInput = {
   ncmCreationBranch?: InputMaybe<Scalars['String']['input']>;
   orderBonus?: InputMaybe<Array<ChannelOrderBonusStructInput>>;
   pickupLocation?: InputMaybe<Scalars['String']['input']>;
-  sellerBusinessName?: InputMaybe<Scalars['String']['input']>;
-  sellerName?: InputMaybe<Scalars['String']['input']>;
   signupBonus?: InputMaybe<Scalars['Int']['input']>;
   socialLinks?: InputMaybe<ChannelSocialLinksStructInput>;
+  vendorBusinessName?: InputMaybe<Scalars['String']['input']>;
+  vendorName?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateChannelInput = {
@@ -7969,6 +7971,7 @@ export type UpdateChannelResult = Channel | LanguageNotAvailableError;
 
 export type UpdateCollectionCustomFieldsInput = {
   popularityScore?: InputMaybe<Scalars['Int']['input']>;
+  showInNavBar?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type UpdateCollectionInput = {
@@ -8003,6 +8006,7 @@ export type UpdateCountryInput = {
 export type UpdateCustomerCustomFieldsInput = {
   avatarUrlId?: InputMaybe<Scalars['ID']['input']>;
   bankAccount?: InputMaybe<CustomerBankAccountStructInput>;
+  businessName?: InputMaybe<Scalars['String']['input']>;
   isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   isVerified?: InputMaybe<Scalars['Boolean']['input']>;
   loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
@@ -8142,6 +8146,7 @@ export type UpdateProductCustomFieldsInput = {
   featuredReviewId?: InputMaybe<Scalars['ID']['input']>;
   height?: InputMaybe<Scalars['String']['input']>;
   isBusinessExclusive?: InputMaybe<Scalars['Boolean']['input']>;
+  isFeatured?: InputMaybe<Scalars['Boolean']['input']>;
   length?: InputMaybe<Scalars['String']['input']>;
   popularityScore?: InputMaybe<Scalars['Int']['input']>;
   reviewCount?: InputMaybe<Scalars['Float']['input']>;
