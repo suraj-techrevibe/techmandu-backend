@@ -2022,6 +2022,7 @@ export type Mutation = {
   /** Add a Payment to the Order */
   addPaymentToOrder: AddPaymentToOrderResult;
   addQrPaymentProof: AddQrPaymentProofResponse;
+  addQuestion: QuestionResponse;
   addToWishlist: WishlistItem;
   /** Adjusts an OrderLine. If custom fields are defined on the OrderLine entity, a third argument 'customFields' of type `OrderLineCustomFieldsInput` will be available. */
   adjustOrderLine: UpdateOrderItemsResult;
@@ -2038,6 +2039,8 @@ export type Mutation = {
   deleteBanner: DeleteBannerResponse;
   /** Delete an existing Address */
   deleteCustomerAddress: Success;
+  deleteQuestion: QuestionResponse;
+  editQuestion: QuestionResponse;
   /**
    * Authenticates the user using the native authentication strategy. This mutation is an alias for authenticate({ native: { ... }})
    *
@@ -2163,6 +2166,11 @@ export type MutationAddQrPaymentProofArgs = {
 };
 
 
+export type MutationAddQuestionArgs = {
+  input?: InputMaybe<QuestionCreateInput>;
+};
+
+
 export type MutationAddToWishlistArgs = {
   productVariantId: Scalars['ID']['input'];
 };
@@ -2218,6 +2226,16 @@ export type MutationDeleteBannerArgs = {
 
 export type MutationDeleteCustomerAddressArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteQuestionArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationEditQuestionArgs = {
+  input?: InputMaybe<QuestionEditInput>;
 };
 
 
@@ -3823,6 +3841,8 @@ export type Query = {
   product?: Maybe<Product>;
   /** Get a list of Products */
   products: ProductList;
+  questionForProduct: Array<Question>;
+  questionForVariant: Array<Question>;
   relatedProducts: Array<Product>;
   /** Search Products based on the criteria set by the `SearchInput` */
   search: SearchResponse;
@@ -3936,6 +3956,16 @@ export type QueryProductsArgs = {
 };
 
 
+export type QueryQuestionForProductArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryQuestionForVariantArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
 export type QueryRelatedProductsArgs = {
   productSlug: Scalars['String']['input'];
 };
@@ -3954,6 +3984,34 @@ export type QueryTrackOrderArgs = {
 
 export type QueryWishlistsArgs = {
   options?: InputMaybe<WishlistItemListOptions>;
+};
+
+export type Question = Node & {
+  __typename?: 'Question';
+  answer?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  product?: Maybe<Product>;
+  productVariant?: Maybe<ProductVariant>;
+  question: Scalars['String']['output'];
+};
+
+export type QuestionCreateInput = {
+  product?: InputMaybe<Scalars['ID']['input']>;
+  productVariant?: InputMaybe<Scalars['ID']['input']>;
+  question: Scalars['String']['input'];
+};
+
+export type QuestionEditInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  product?: InputMaybe<Scalars['ID']['input']>;
+  productVariant?: InputMaybe<Scalars['ID']['input']>;
+  question?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type QuestionResponse = {
+  __typename?: 'QuestionResponse';
+  message: Scalars['String']['output'];
+  success: Scalars['Boolean']['output'];
 };
 
 export type RefreshCustomerVerificationResult = NativeAuthStrategyError | Success;
