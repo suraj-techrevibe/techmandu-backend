@@ -85,6 +85,7 @@ import { ProfilePicturePlugin } from "./plugins/profile-picture/profile-picture.
 import { ContactPlugin } from "./plugins/contact/contact.plugin";
 import { AuthPlugin } from "./plugins/google-auth/plugin";
 import { NavbarCollectionPlugin } from "./plugins/navbar-collection/navbar-collection.plugin";
+import { ProductVariantQuantitySoldPlugin } from "./plugins/product-variant-quantity-sold/product-variant-quantity-sold.plugin";
 
 const IS_DEV = process.env.APP_ENV === "dev";
 const UI_DEV = process.env.UI_ENV === "dev";
@@ -553,5 +554,6 @@ export const config: VendureConfig = {
     AuthPlugin.init({
       googleClientId: process.env.GOOGLE_CLIENT_ID as string,
     }),
+    ProductVariantQuantitySoldPlugin.init({}),
   ],
 };
