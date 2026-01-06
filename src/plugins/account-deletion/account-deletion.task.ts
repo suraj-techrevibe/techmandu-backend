@@ -13,17 +13,32 @@ export const deleteInactiveAccountsTask = new ScheduledTask({
     const customerService = injector.get(CustomerService);
 
     const now = new Date();
-    const customers = await connection
-      .getRepository(scheduledContext, Customer)
-      .createQueryBuilder("customer")
-      .where("customer.deletedAt IS NULL")
-      .andWhere("customer.customFieldsScheduleDeleteAt IS NOT NULL")
-      .andWhere("customer.customFieldsScheduleDeleteAt <= :now", { now })
-      .getMany();
+    let customers: Customer[] = [];
+    try {
+      customers = await connection
+        .getRepository(scheduledContext, Customer)
+        .createQueryBuilder("customer")
+        .where("customer.deletedAt IS NULL")
+        .andWhere(`"customer"."customFieldsScheduledeleteat" IS NOT NULL`)
+        .andWhere(`"customer"."customFieldsScheduledeleteat" <= :now`, { now })
+        .getMany();
+    } catch (e) {
+      Logger.error(
+        `Failed to query customers for deletion. If you recently added the account-deletion custom field, run migrations so the "customer"."customFieldsScheduledeleteat" column exists.`,
+        e instanceof Error ? e.stack : String(e),
+        loggerCtx,
+      );
+      return;
+    }
 
     if (customers.length) {
       Logger.log(
         `Found ${customers.length} customer(s) to soft-delete`,
+        loggerCtx,
+      );
+    }else {
+      Logger.log(
+        `No customers to soft-delete`,
         loggerCtx,
       );
     }
