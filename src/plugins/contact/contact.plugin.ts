@@ -1,4 +1,6 @@
 import { PluginCommonModule, Type, VendurePlugin } from '@vendure/core';
+import { AdminUiExtension } from '@vendure/ui-devkit/compiler';
+import * as path from 'path';
 
 import { adminApiExtensions, shopApiExtensions } from './api/api-extensions';
 import { ContactAdminResolver } from './api/contact-admin.resolver';
@@ -33,4 +35,11 @@ export class ContactPlugin {
         this.options = options;
         return ContactPlugin;
     }
+
+    static ui: AdminUiExtension = {
+        id: 'contact-ui',
+        extensionPath: path.join(__dirname, 'ui'),
+        routes: [{ route: 'contacts', filePath: 'routes.ts' }],
+        providers: ['providers.ts'],
+    };
 }
