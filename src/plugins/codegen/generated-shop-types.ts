@@ -3989,6 +3989,7 @@ export type QueryWishlistsArgs = {
 export type Question = Node & {
   __typename?: 'Question';
   answer?: Maybe<Scalars['String']['output']>;
+  askedBy: Customer;
   id: Scalars['ID']['output'];
   product?: Maybe<Product>;
   productVariant?: Maybe<ProductVariant>;

@@ -1,4 +1,5 @@
 import {
+  Customer,
   DeepPartial,
   Product,
   ProductVariant,
@@ -25,4 +26,7 @@ export class Question extends VendureEntity {
 
   @ManyToOne(() => ProductVariant, { nullable: true })
   productVariant?: ProductVariant;
+
+  @ManyToOne(() => Customer)
+  askedBy: Customer;
 }

@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from "@nestjs/common";
 import {
   TransactionalConnection,
@@ -9,6 +10,7 @@ import {
   ID,
   Product,
   ProductVariant,
+  Customer,
 } from "@vendure/core";
 import { Question } from "../entities/question.entity";
 
@@ -31,20 +33,15 @@ export class QuestionShopService {
 
   async fetchQuestionForProduct(ctx: RequestContext, id: ID) {
     try {
-      console.log("id", id);
       const questions = await this.connection
         .getRepository(ctx, Question)
         .find({
-          relations: ["product"],
+          relations: ["product", "askedBy"],
         });
       if (!questions)
         throw new NotFoundException("No any questions found for this product");
 
-      console.log("questions", questions);
-
       return questions.filter((ques) => {
-        console.log("ques", ques);
-
         if (ques.product && ques.product.id === id) return ques;
       });
     } catch (error) {
@@ -62,7 +59,7 @@ export class QuestionShopService {
       const questions = await this.connection
         .getRepository(ctx, Question)
         .find({
-          relations: ["productVariant"],
+          relations: ["productVariant", "askedBy"],
         });
       if (!questions)
         throw new NotFoundException("No any questions found for this variant");
@@ -82,7 +79,21 @@ export class QuestionShopService {
 
   async addQuestion(ctx: RequestContext, data: questionDto) {
     try {
-      console.log("this is the data", data);
+      if (!ctx.activeUserId) {
+        throw new UnauthorizedException();
+      }
+
+      const activeUser = await this.connection
+        .getRepository(ctx, Customer)
+        .findOne({
+          where: {
+            // id: ctx.activeUserId,
+            id: "1",
+          },
+        });
+
+      if (!activeUser) throw new NotFoundException("Customer not found");
+
       if (!data.product && !data.productVariant) {
         throw new BadRequestException(
           "A question must be related to a Product or its Variant",
@@ -93,6 +104,7 @@ export class QuestionShopService {
         question: data.question,
         ...(data.product && { product: data.product }),
         ...(data.productVariant && { productVariant: data.productVariant }),
+        askedBy: activeUser,
       });
 
       return {
@@ -111,11 +123,14 @@ export class QuestionShopService {
 
   async editQuestion(ctx: RequestContext, data: editQuestionDto) {
     try {
+      if (!ctx.activeUserId) {
+        throw new UnauthorizedException();
+      }
+
       const questionExists = (await this.questionExists(
         ctx,
         data.id,
       )) as Question;
-      console.log("questionExists", questionExists);
       let fieldsToUpdate: Record<string, any> = {};
       if (data.question) fieldsToUpdate.question = data.question;
       if (data.product) fieldsToUpdate.product = data.product;
@@ -124,7 +139,6 @@ export class QuestionShopService {
       const result = await this.connection
         .getRepository(ctx, Question)
         .update(data.id, fieldsToUpdate);
-      console.log("result", result);
       return {
         success: true,
         message: "Question edited successfully",
@@ -141,6 +155,10 @@ export class QuestionShopService {
 
   async deleteQuestion(ctx: RequestContext, id: ID) {
     try {
+      if (!ctx.activeUserId) {
+        throw new UnauthorizedException();
+      }
+
       (await this.questionExists(ctx, id)) as Question;
       this.connection.getRepository(ctx, Question).delete({
         id,

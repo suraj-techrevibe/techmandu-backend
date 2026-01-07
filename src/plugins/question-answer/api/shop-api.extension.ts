@@ -7,6 +7,7 @@ export const questionShopApiExtension = gql`
     answer: String
     product: Product
     productVariant: ProductVariant
+    askedBy: Customer!
   }
 
   input QuestionCreateInput {
