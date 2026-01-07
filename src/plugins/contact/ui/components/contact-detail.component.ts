@@ -81,7 +81,9 @@ export class ContactDetailComponent {
             .pipe(take(1))
             .subscribe(({ deleteContact }) => {
                 if (deleteContact.result === DeletionResult.DELETED) {
-                    this.notificationService.success('common.notify-delete-success');
+                    this.notificationService.success('common.notify-delete-success', {
+                        entity: 'Contact message',
+                    });
                     this.router.navigate(['/extensions', 'contacts']);
                 } else {
                     const message = deleteContact.message || 'Unable to delete contact message';

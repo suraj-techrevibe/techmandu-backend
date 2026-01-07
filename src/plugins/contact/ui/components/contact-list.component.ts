@@ -110,7 +110,9 @@ export class ContactListComponent {
             .pipe(take(1))
             .subscribe(({ deleteContact }) => {
                 if (deleteContact.result === DeletionResult.DELETED) {
-                    this.notificationService.success('common.notify-delete-success');
+                    this.notificationService.success('common.notify-delete-success', {
+                        entity: 'Contact message',
+                    });
                     const shouldGoBackOnePage =
                         !!this.latestListSnapshot &&
                         this.latestListSnapshot.items.length === 1 &&
