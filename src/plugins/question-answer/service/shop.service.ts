@@ -87,8 +87,7 @@ export class QuestionShopService {
         .getRepository(ctx, Customer)
         .findOne({
           where: {
-            // id: ctx.activeUserId,
-            id: "1",
+            id: ctx.activeUserId,
           },
         });
 
