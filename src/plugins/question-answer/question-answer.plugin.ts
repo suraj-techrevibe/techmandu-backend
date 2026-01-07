@@ -6,13 +6,20 @@ import { Question } from "./entities/question.entity";
 import { QuestionShopService } from "./service/shop.service";
 import { questionShopApiExtension } from "./api/shop-api.extension";
 import { QuestionShopResolver } from "./api/resolver/shop.resolver";
+import { questionAdminApiExtension } from "./api/admin-api.extension";
+import { QuestionAdminResolver } from "./api/resolver/admin.resolver";
+import { QuestionAdminService } from "./service/admin.service";
 
 @VendurePlugin({
   imports: [PluginCommonModule],
-  providers: [QuestionShopService],
+  providers: [QuestionShopService, QuestionAdminService],
   shopApiExtensions: {
     schema: questionShopApiExtension,
     resolvers: [QuestionShopResolver],
+  },
+  adminApiExtensions: {
+    schema: questionAdminApiExtension,
+    resolvers: [QuestionAdminResolver],
   },
   configuration: (config) => {
     return config;
