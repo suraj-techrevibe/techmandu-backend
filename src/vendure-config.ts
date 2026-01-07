@@ -302,6 +302,11 @@ export const config: VendureConfig = {
             type: "string",
             label: [{ languageCode: LanguageCode.en, value: "Value" }],
           },
+          {
+            name: "isPinned",
+            type: "boolean",
+            label: [{ languageCode: LanguageCode.en, value: "Is Pinned" }],
+          },
         ],
       },
       {
