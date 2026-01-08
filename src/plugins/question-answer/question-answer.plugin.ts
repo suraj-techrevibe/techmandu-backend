@@ -9,6 +9,7 @@ import { QuestionShopResolver } from "./api/resolver/shop.resolver";
 import { questionAdminApiExtension } from "./api/admin-api.extension";
 import { QuestionAdminResolver } from "./api/resolver/admin.resolver";
 import { QuestionAdminService } from "./service/admin.service";
+import { Answer } from "./entities/answer.entity";
 
 @VendurePlugin({
   imports: [PluginCommonModule],
@@ -25,7 +26,7 @@ import { QuestionAdminService } from "./service/admin.service";
     return config;
   },
   compatibility: "^3.0.0",
-  entities: [Question],
+  entities: [Question, Answer],
 })
 export class QuestionAnswerPlugin {
   static options: PluginInitOptions;

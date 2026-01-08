@@ -44,13 +44,8 @@ export class QuestionShopService {
       return questions.filter((ques) => {
         if (ques.product && ques.product.id === id) return ques;
       });
-    } catch (error) {
-      error instanceof Error
-        ? console.log(error.message)
-        : console.log(
-            "Something went wrong while adding the question, ",
-            error as string,
-          );
+    } catch (error: any) {
+      throw new Error(error);
     }
   }
 
@@ -67,13 +62,8 @@ export class QuestionShopService {
       return questions.filter((ques) => {
         if (ques.product && ques.product.id === id) return ques;
       });
-    } catch (error) {
-      error instanceof Error
-        ? console.log(error.message)
-        : console.log(
-            "Something went wrong while adding the question, ",
-            error as string,
-          );
+    } catch (error: any) {
+      throw new Error(error);
     }
   }
 
@@ -99,24 +89,17 @@ export class QuestionShopService {
         );
       }
 
-      this.connection.getRepository(ctx, Question).save({
-        question: data.question,
-        ...(data.product && { product: data.product }),
-        ...(data.productVariant && { productVariant: data.productVariant }),
-        askedBy: activeUser,
-      });
-
-      return {
-        success: true,
-        message: "Question created successfully",
-      };
-    } catch (error) {
-      error instanceof Error
-        ? console.log(error.message)
-        : console.log(
-            "Something went wrong while adding the question, ",
-            error as string,
-          );
+      const newQuestion = await this.connection
+        .getRepository(ctx, Question)
+        .save({
+          question: data.question,
+          ...(data.product && { product: data.product }),
+          ...(data.productVariant && { productVariant: data.productVariant }),
+          askedBy: activeUser,
+        });
+      return newQuestion;
+    } catch (error: any) {
+      throw new Error(error);
     }
   }
 
@@ -138,17 +121,13 @@ export class QuestionShopService {
       const result = await this.connection
         .getRepository(ctx, Question)
         .update(data.id, fieldsToUpdate);
-      return {
-        success: true,
-        message: "Question edited successfully",
-      };
-    } catch (error) {
-      error instanceof Error
-        ? console.log(error.message)
-        : console.log(
-            "Something went wrong while adding the question, ",
-            error as string,
-          );
+      return this.connection.getRepository(ctx, Question).findOne({
+        where: {
+          id: data.id,
+        },
+      });
+    } catch (error: any) {
+      throw new Error(error);
     }
   }
 
@@ -166,13 +145,8 @@ export class QuestionShopService {
         success: true,
         message: "Question deleted successfully",
       };
-    } catch (error) {
-      error instanceof Error
-        ? console.log(error.message)
-        : console.log(
-            "Something went wrong while adding the question, ",
-            error as string,
-          );
+    } catch (error: any) {
+      throw new Error(error);
     }
   }
 
@@ -190,13 +164,8 @@ export class QuestionShopService {
       }
 
       return questionExists;
-    } catch (error) {
-      error instanceof Error
-        ? console.log(error.message)
-        : console.log(
-            "Something went wrong while adding the question, ",
-            error as string,
-          );
+    } catch (error: any) {
+      throw new Error(error);
     }
   }
 }

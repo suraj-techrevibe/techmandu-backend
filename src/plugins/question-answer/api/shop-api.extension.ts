@@ -4,10 +4,16 @@ export const questionShopApiExtension = gql`
   type Question implements Node {
     id: ID!
     question: String!
-    answer: String
+    answer: Answer
     product: Product
     productVariant: ProductVariant
     askedBy: Customer!
+  }
+
+  type Answer implements Node {
+    id: ID!
+    text: String!
+    question: Question!
   }
 
   input QuestionCreateInput {
@@ -17,7 +23,7 @@ export const questionShopApiExtension = gql`
   }
 
   input QuestionEditInput {
-    id: ID
+    id: ID!
     question: String
     product: ID
     productVariant: ID
@@ -32,8 +38,8 @@ export const questionShopApiExtension = gql`
     questionForVariant(id: ID!): [Question!]!
   }
   extend type Mutation {
-    addQuestion(input: QuestionCreateInput): QuestionResponse!
-    editQuestion(input: QuestionEditInput): QuestionResponse!
+    createQuestion(input: QuestionCreateInput): Question!
+    updateQuestion(input: QuestionEditInput): Question!
     deleteQuestion(id: ID!): QuestionResponse!
   }
 `;

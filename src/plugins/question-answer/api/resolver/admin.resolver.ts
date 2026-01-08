@@ -13,12 +13,18 @@ interface answerDto {
   answer: string;
 }
 
+interface updateAnswerDto {
+  id: ID;
+  answerId: ID;
+  answer: string;
+}
+
 @Resolver()
 export class QuestionAdminResolver {
   constructor(private readonly questionService: QuestionAdminService) {}
 
   @Mutation()
-  async addAnswer(
+  async createAnswer(
     @Ctx() ctx: RequestContext,
     @Args("input")
     input: answerDto,
@@ -31,9 +37,9 @@ export class QuestionAdminResolver {
   }
 
   @Mutation()
-  async editAnswer(
+  async updateAnswer(
     @Ctx() ctx: RequestContext,
-    @Args("input") input: answerDto,
+    @Args("input") input: updateAnswerDto,
   ) {
     try {
       return this.questionService.editAnswer(ctx, input);

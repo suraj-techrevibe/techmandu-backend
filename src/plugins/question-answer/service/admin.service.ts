@@ -5,9 +5,16 @@ import {
 } from "@nestjs/common";
 import { ID, RequestContext, TransactionalConnection } from "@vendure/core";
 import { Question } from "../entities/question.entity";
+import { Answer } from "../entities/answer.entity";
 
 interface AnswerInput {
   id: ID;
+  answer: string;
+}
+
+interface AnswerUpdateInput {
+  id: ID;
+  answerId: ID;
   answer: string;
 }
 
@@ -25,77 +32,58 @@ export class QuestionAdminService {
 
       if (
         questionExits?.answer !== null &&
-        questionExits?.answer?.length !== 0
+        questionExits?.answer?.text.length !== 0
       ) {
-        return {
-          success: false,
-          message: "This question has already been answered",
-        };
+        throw new BadRequestException(
+          "This question has already been answered",
+        );
       }
 
-      await this.connection
-        .getRepository(ctx, Question)
-        .update({ id: data.id }, { answer: data.answer });
+      const newAnswer = await this.connection
+        .getRepository(ctx, Answer)
+        .save({ text: data.answer, question: questionExits });
 
-      return {
-        success: true,
-        message: "Answer created successfully",
-      };
-    } catch (error) {
-      error instanceof Error
-        ? console.log(error.message)
-        : console.log(
-            "Something went wrong while adding the answer, ",
-            error as string,
-          );
+      return newAnswer;
+    } catch (error: any) {
+      throw new Error(error);
     }
   }
 
-  async editAnswer(ctx: RequestContext, data: AnswerInput) {
+  async editAnswer(ctx: RequestContext, data: AnswerUpdateInput) {
     try {
       if (!data.id || !data.answer || data.answer.length === 0) {
         throw new BadRequestException("Answer cannot be left empty");
       }
 
-      await this.questionExists(ctx, data.id);
+      const questionExits = await this.questionExists(ctx, data.id);
 
       await this.connection
-        .getRepository(ctx, Question)
-        .update({ id: data.id }, { answer: data.answer });
-      return {
-        success: true,
-        message: "Answer edited successfully",
-      };
-    } catch (error) {
-      error instanceof Error
-        ? console.log(error.message)
-        : console.log(
-            "Something went wrong while adding the answer, ",
-            error as string,
-          );
+        .getRepository(ctx, Answer)
+        .update({ id: data.answerId }, { text: data.answer });
+
+      const result = await this.connection.getRepository(ctx, Answer).findOne({
+        where: {
+          id: questionExits.answer?.id,
+        },
+        relations: ["question"],
+      });
+
+      return result;
+    } catch (error: any) {
+      throw new Error(error);
     }
   }
 
   async deleteAnswer(ctx: RequestContext, id: ID) {
     try {
       (await this.questionExists(ctx, id)) as Question;
-      this.connection.getRepository(ctx, Question).update(
-        {
-          id,
-        },
-        { answer: null as any },
-      );
+      await this.connection.getRepository(ctx, Answer).delete({ id: id });
       return {
         success: true,
         message: "Answer deleted successfully",
       };
-    } catch (error) {
-      error instanceof Error
-        ? console.log(error.message)
-        : console.log(
-            "Something went wrong while adding the question, ",
-            error as string,
-          );
+    } catch (error: any) {
+      throw new Error(error);
     }
   }
 
@@ -107,19 +95,15 @@ export class QuestionAdminService {
           where: {
             id,
           },
+          relations: ["answer"],
         });
       if (!questionExists) {
         throw new NotFoundException("No any question with such id found");
       }
 
       return questionExists;
-    } catch (error) {
-      error instanceof Error
-        ? console.log(error.message)
-        : console.log(
-            "Something went wrong while adding the question, ",
-            error as string,
-          );
+    } catch (error: any) {
+      throw new Error(error);
     }
   }
 }

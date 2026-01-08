@@ -180,17 +180,6 @@ export type AlreadyRefundedError = ErrorResult & {
   refundId: Scalars['ID']['output'];
 };
 
-export type AnswerInput = {
-  answer: Scalars['String']['input'];
-  id: Scalars['ID']['input'];
-};
-
-export type AnswerResponse = {
-  __typename?: 'AnswerResponse';
-  message: Scalars['String']['output'];
-  success: Scalars['Boolean']['output'];
-};
-
 export type ApplyCouponCodeResult = CouponCodeExpiredError | CouponCodeInvalidError | CouponCodeLimitError | Order;
 
 export type Asset = Node & {
@@ -3233,7 +3222,6 @@ export type MultipleOrderError = ErrorResult & {
 
 export type Mutation = {
   __typename?: 'Mutation';
-  addAnswer: AnswerResponse;
   /** Add Customers to a CustomerGroup */
   addCustomersToGroup: CustomerGroup;
   addFulfillmentToOrder: AddFulfillmentToOrderResult;
@@ -3348,7 +3336,6 @@ export type Mutation = {
   deleteAdministrator: DeletionResponse;
   /** Delete multiple Administrators */
   deleteAdministrators: Array<DeletionResponse>;
-  deleteAnswer: AnswerResponse;
   /** Delete an Asset */
   deleteAsset: DeletionResponse;
   /** Delete multiple Assets */
@@ -3444,7 +3431,6 @@ export type Mutation = {
    * Since v2.2.0.
    */
   duplicateEntity: DuplicateEntityResult;
-  editAnswer: AnswerResponse;
   /**
    * Export the given invoice to the configured accounting platform.
    * This is done via the Job Queue, so monitor invoice.accountingReference to see if the export succeeded.
@@ -3597,11 +3583,6 @@ export type Mutation = {
   upsertInvoiceConfig: InvoiceConfig;
   verifyBusinessAccount: Customer;
   verifySellerRegistration: VerifySellerRegistrationResponse;
-};
-
-
-export type MutationAddAnswerArgs = {
-  input?: InputMaybe<AnswerInput>;
 };
 
 
@@ -3920,11 +3901,6 @@ export type MutationDeleteAdministratorsArgs = {
 };
 
 
-export type MutationDeleteAnswerArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type MutationDeleteAssetArgs = {
   input: DeleteAssetInput;
 };
@@ -4192,11 +4168,6 @@ export type MutationDeleteZonesArgs = {
 
 export type MutationDuplicateEntityArgs = {
   input: DuplicateEntityInput;
-};
-
-
-export type MutationEditAnswerArgs = {
-  input?: InputMaybe<AnswerInput>;
 };
 
 

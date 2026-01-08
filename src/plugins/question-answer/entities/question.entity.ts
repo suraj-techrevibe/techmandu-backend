@@ -5,7 +5,8 @@ import {
   ProductVariant,
   VendureEntity,
 } from "@vendure/core";
-import { Column, Entity, ManyToOne } from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, OneToOne } from "typeorm";
+import { Answer } from "./answer.entity";
 
 export class QuestionCustomFields {}
 
@@ -18,8 +19,9 @@ export class Question extends VendureEntity {
   @Column()
   question: string;
 
-  @Column({ nullable: true, default: null })
-  answer?: string;
+  @OneToOne(() => Answer, (answer) => answer.question)
+  @JoinColumn()
+  answer?: Answer;
 
   @ManyToOne(() => Product, { nullable: true })
   product?: Product;

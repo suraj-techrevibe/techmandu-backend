@@ -44,7 +44,7 @@ export class QuestionShopResolver {
   }
 
   @Mutation()
-  async addQuestion(
+  async createQuestion(
     @Ctx() ctx: RequestContext,
     @Args("input")
     input: questionDto,
@@ -57,7 +57,7 @@ export class QuestionShopResolver {
   }
 
   @Mutation()
-  async editQuestion(
+  async updateQuestion(
     @Ctx() ctx: RequestContext,
     @Args("input") input: editQuestionDto,
   ) {
