@@ -180,6 +180,30 @@ export type AlreadyRefundedError = ErrorResult & {
   refundId: Scalars['ID']['output'];
 };
 
+export type Answer = Node & {
+  __typename?: 'Answer';
+  id: Scalars['ID']['output'];
+  question: Question;
+  text: Scalars['String']['output'];
+};
+
+export type AnswerInput = {
+  answer: Scalars['String']['input'];
+  id: Scalars['ID']['input'];
+};
+
+export type AnswerResponse = {
+  __typename?: 'AnswerResponse';
+  message: Scalars['String']['output'];
+  success: Scalars['Boolean']['output'];
+};
+
+export type AnswerUpdateInput = {
+  answer: Scalars['String']['input'];
+  answerId: Scalars['ID']['input'];
+  id: Scalars['ID']['input'];
+};
+
 export type ApplyCouponCodeResult = CouponCodeExpiredError | CouponCodeInvalidError | CouponCodeLimitError | Order;
 
 export type Asset = Node & {
@@ -3277,6 +3301,7 @@ export type Mutation = {
   cancelPayment: CancelPaymentResult;
   /** Create a new Administrator */
   createAdministrator: Administrator;
+  createAnswer: Answer;
   /** Create a new Asset */
   createAssets: Array<CreateAssetResult>;
   createBlog: Blog;
@@ -3336,6 +3361,7 @@ export type Mutation = {
   deleteAdministrator: DeletionResponse;
   /** Delete multiple Administrators */
   deleteAdministrators: Array<DeletionResponse>;
+  deleteAnswer: AnswerResponse;
   /** Delete an Asset */
   deleteAsset: DeletionResponse;
   /** Delete multiple Assets */
@@ -3519,6 +3545,7 @@ export type Mutation = {
   updateActiveAdministrator: Administrator;
   /** Update an existing Administrator */
   updateAdministrator: Administrator;
+  updateAnswer: Answer;
   /** Update an existing Asset */
   updateAsset: Asset;
   updateBanner: Banner;
@@ -3734,6 +3761,11 @@ export type MutationCreateAdministratorArgs = {
 };
 
 
+export type MutationCreateAnswerArgs = {
+  input?: InputMaybe<AnswerInput>;
+};
+
+
 export type MutationCreateAssetsArgs = {
   input: Array<CreateAssetInput>;
 };
@@ -3898,6 +3930,11 @@ export type MutationDeleteAdministratorArgs = {
 
 export type MutationDeleteAdministratorsArgs = {
   ids: Array<Scalars['ID']['input']>;
+};
+
+
+export type MutationDeleteAnswerArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -4396,6 +4433,11 @@ export type MutationUpdateActiveAdministratorArgs = {
 
 export type MutationUpdateAdministratorArgs = {
   input: UpdateAdministratorInput;
+};
+
+
+export type MutationUpdateAnswerArgs = {
+  input?: InputMaybe<AnswerUpdateInput>;
 };
 
 
@@ -6857,6 +6899,16 @@ export type QueryZoneArgs = {
 
 export type QueryZonesArgs = {
   options?: InputMaybe<ZoneListOptions>;
+};
+
+export type Question = Node & {
+  __typename?: 'Question';
+  answer?: Maybe<Answer>;
+  askedBy: Customer;
+  id: Scalars['ID']['output'];
+  product?: Maybe<Product>;
+  productVariant?: Maybe<ProductVariant>;
+  question: Scalars['String']['output'];
 };
 
 export type Refund = Node & {
