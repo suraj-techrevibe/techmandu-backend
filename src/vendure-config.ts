@@ -86,6 +86,7 @@ import { ContactPlugin } from "./plugins/contact/contact.plugin";
 import { AuthPlugin } from "./plugins/google-auth/plugin";
 import { NavbarCollectionPlugin } from "./plugins/navbar-collection/navbar-collection.plugin";
 import { ProductVariantQuantitySoldPlugin } from "./plugins/product-variant-quantity-sold/product-variant-quantity-sold.plugin";
+import { AccountDeletionPlugin } from "./plugins/account-deletion/account-deletion.plugin";
 import { QuestionAnswerPlugin } from './plugins/question-answer/question-answer.plugin';
 
 const IS_DEV = process.env.APP_ENV === "dev";
@@ -302,6 +303,11 @@ export const config: VendureConfig = {
             name: "value",
             type: "string",
             label: [{ languageCode: LanguageCode.en, value: "Value" }],
+          },
+          {
+            name: "isPinned",
+            type: "boolean",
+            label: [{ languageCode: LanguageCode.en, value: "Is Pinned" }],
           },
         ],
       },
@@ -556,6 +562,7 @@ export const config: VendureConfig = {
       googleClientId: process.env.GOOGLE_CLIENT_ID as string,
     }),
     ProductVariantQuantitySoldPlugin.init({}),
+    AccountDeletionPlugin,
       QuestionAnswerPlugin.init({}),
 ],
 };
