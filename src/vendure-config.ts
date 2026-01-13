@@ -86,6 +86,8 @@ import { ContactPlugin } from "./plugins/contact/contact.plugin";
 import { AuthPlugin } from "./plugins/google-auth/plugin";
 import { NavbarCollectionPlugin } from "./plugins/navbar-collection/navbar-collection.plugin";
 import { ProductVariantQuantitySoldPlugin } from "./plugins/product-variant-quantity-sold/product-variant-quantity-sold.plugin";
+import { AccountDeletionPlugin } from "./plugins/account-deletion/account-deletion.plugin";
+import { QuestionAnswerPlugin } from './plugins/question-answer/question-answer.plugin';
 import { ShippingPlugin } from "./plugins/shipping/shipping.plugin";
 
 const IS_DEV = process.env.APP_ENV === "dev";
@@ -217,20 +219,20 @@ export const config: VendureConfig = {
   customFields: {
     Product: [
       {
-        name: "sellerBusinessName",
+        name: "vendorBusinessName",
         type: "string",
         public: true,
         readonly: true,
         label: [
-          { languageCode: LanguageCode.en, value: "Seller Business Name" },
+          { languageCode: LanguageCode.en, value: "Vendor Business Name" },
         ],
       },
       {
-        name: "sellerName",
+        name: "vendorName",
         type: "string",
         public: true,
         readonly: true,
-        label: [{ languageCode: LanguageCode.en, value: "Seller Name" }],
+        label: [{ languageCode: LanguageCode.en, value: "Vendor Name" }],
       },
       {
         name: "youtubeVideoLink",
@@ -561,6 +563,8 @@ export const config: VendureConfig = {
       googleClientId: process.env.GOOGLE_CLIENT_ID as string,
     }),
     ProductVariantQuantitySoldPlugin.init({}),
+    AccountDeletionPlugin,
+      QuestionAnswerPlugin.init({}),
     ShippingPlugin,
-  ],
+],
 };

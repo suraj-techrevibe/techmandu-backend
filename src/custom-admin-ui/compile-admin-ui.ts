@@ -17,6 +17,7 @@ import { PriceBiddingPlugin } from '../plugins/price-bidding/price-bidding.plugi
 import { ReviewsPlugin } from '../plugins/reviews/reviews-plugin';
 import { NcmPlugin } from '../plugins/ncm/plugin';
 import { BusinessAccountPlugin } from '../plugins/business-account/business-account.plugin';
+import { ContactPlugin } from '../plugins/contact/contact.plugin';
 
 const ROOT_DIR =
   process.env.APP_ENV === 'dev'
@@ -66,6 +67,7 @@ export function customAdminUi(options: {
         PriceBiddingPlugin.ui,
         ReviewsPlugin.uiExtensions,
         BusinessAccountPlugin.ui,
+        ContactPlugin.ui,
         setBranding({
           // The small logo appears in the top left of the screen
           //smallLogoPath: path.join(__dirname, "images/maipic-ai.png"),
