@@ -1,5 +1,8 @@
 import path from "path";
+import fs from "fs";
 import * as dotenv from "dotenv";
+import { IsNull } from "typeorm";
+
 dotenv.config({ path: path.join(__dirname, "../.env") });
 
 import { INestApplicationContext } from "@nestjs/common";
@@ -15,11 +18,16 @@ import {
   TransactionalConnection,
   User,
   ZoneService,
+  ProductVariant,
+  SearchService,
 } from "@vendure/core";
 import { populate } from "@vendure/core/cli";
-import { config } from "../src/vendure-config";
 import { initialData } from "./initial";
+import { config } from "../src/vendure-config";
 import { SearchIndexService } from "@vendure/core/dist/plugin/default-search-plugin/indexer/search-index.service";
+import { parse } from "csv-parse/sync";
+
+const CSV_PATH = path.join(__dirname, "./final.csv");
 
 const populateConfig = {
   ...config,
@@ -30,20 +38,12 @@ const populateConfig = {
 
 if (require.main === module) {
   (async () => {
-    // await clearAllTables(populateConfig, true);
-    // process.exit(0);
-
     try {
       await populateServer();
-      console.log(
-        `[${new Date().toISOString()}] Vendure server populated successfully.`,
-      );
+      console.log("✅ Vendure populated successfully");
       process.exit(0);
-    } catch (error) {
-      console.error(
-        `[${new Date().toISOString()}] Error during server population:`,
-        error,
-      );
+    } catch (err) {
+      console.error("❌ Population failed", err);
       process.exit(1);
     }
   })();
@@ -51,79 +51,127 @@ if (require.main === module) {
 
 async function populateServer() {
   const { app } = await bootstrapWorker({
-    ...config,
+    ...populateConfig,
     importExportOptions: {
       importAssetsDir: path.join(__dirname, "./data/assets"),
     },
-    dbConnectionOptions: { ...config.dbConnectionOptions, synchronize: true },
+    dbConnectionOptions: {
+      ...config.dbConnectionOptions,
+      synchronize: true,
+    },
   });
+
   const ctx = await getSuperadminContext(app);
-  console.log(
-    `[${new Date().toISOString()}] Populating Vendure server with initial data...`,
-  );
 
-  await populate(
-    () => Promise.resolve(app),
-    initialData,
-    path.join(__dirname, "./products.csv"),
-  );
-  console.log(
-    `[${new Date().toISOString()}] Initial data with products populated successfully.`,
-  );
+  // 1️⃣ Normal Vendure populate (variants get created)
+  await populate(() => Promise.resolve(app), initialData, CSV_PATH);
 
-  console.log(`[${new Date().toISOString()}] Populating channels...`);
-  await populateChannels(app, ctx);
+  // 2️⃣ Populate struct[] custom field manually
+  await populateVariantSpecifications(ctx, app.get(TransactionalConnection));
 
-  console.log(`[${new Date().toISOString()}] Rebuilding search index...`);
-  const searchIndexService = app.get(SearchIndexService);
+  // 3️⃣ Reindex
+  const searchIndexService = app.get(SearchService);
   await searchIndexService.reindex(ctx);
 }
 
-export async function getSuperadminContext(
-  app: INestApplicationContext,
-): Promise<RequestContext> {
-  const { superadminCredentials } = app.get(ConfigService).authOptions;
-  const channelService = app.get(ChannelService);
-  const defaultChannel = await channelService.getDefaultChannel();
-
-  const superAdminUser = await app
-    .get(TransactionalConnection)
-    .rawConnection.getRepository(User)
-    .findOneOrFail({ where: { identifier: superadminCredentials.identifier } });
-  return app.get(RequestContextService).create({
-    apiType: "admin",
-    user: superAdminUser,
-    channelOrToken: defaultChannel.token,
+/**
+ * Reads `variant:specification` from CSV
+ * and populates ProductVariant.customFields.specification
+ */
+async function populateVariantSpecifications(
+  ctx: RequestContext,
+  connection: TransactionalConnection,
+) {
+  const csv = fs.readFileSync(CSV_PATH);
+  const rows = parse(csv, {
+    columns: true,
+    skip_empty_lines: true,
   });
+
+  const variantRepo = connection.getRepository(ctx, ProductVariant);
+
+  for (const row of rows) {
+    const sku = row["sku"]?.trim();
+    let rawSpec = row["variant:specification"];
+    const vendorSupplier = row["Vendor/Supplier"]?.trim();
+
+    if (!sku) {
+      console.warn(`⚠️ Skipping row - missing SKU`);
+      continue;
+    }
+
+    let specification = null;
+    if (rawSpec) {
+      rawSpec = rawSpec
+        .trim()
+        .replace(/^"+|"+$/g, "")
+        .replace(/""/g, '"');
+
+      try {
+        specification = JSON.parse(rawSpec);
+      } catch (e) {
+        console.error("❌ JSON parse failed for SKU:", sku, e);
+        // Continue — we can still set sellerBusinessName
+      }
+    }
+
+    // Fetch variant with product relation
+    const variant = await variantRepo.findOne({
+      where: { sku, deletedAt: IsNull() },
+      relations: ["product"], // Load the product to access its customFields
+    });
+
+    if (!variant) {
+      console.error("❌ Variant NOT FOUND for SKU:", sku);
+      continue;
+    }
+
+    // Update variant specification if valid
+    if (specification !== null) {
+      await variantRepo.update(variant.id, {
+        customFields: {
+          ...variant.customFields,
+          specification,
+        },
+      });
+    }
+
+    // Update product's sellerBusinessName if vendorSupplier exists
+    if (vendorSupplier && variant.product) {
+      await variantRepo.manager.update(
+        "Product",
+        { id: variant.product.id },
+        {
+          customFields: {
+            ...variant.product.customFields,
+            sellerBusinessName: vendorSupplier,
+            sellerName: vendorSupplier,
+          },
+        },
+      );
+    }
+  }
 }
 
-async function populateChannels(
+async function getSuperadminContext(
   app: INestApplicationContext,
-  ctx: RequestContext,
-) {
+): Promise<RequestContext> {
+  const configService = app.get(ConfigService);
   const channelService = app.get(ChannelService);
   const connection = app.get(TransactionalConnection);
-  const roleService = app.get(RoleService);
-  const zoneService = app.get(ZoneService);
+  const requestContextService = app.get(RequestContextService);
 
-  const superAdminRole = await roleService.getSuperAdminRole(ctx);
-  const defaultSeller = await connection.rawConnection
-    .getRepository(Seller)
-    .findOne({
-      select: ["id"],
-      where: { name: "Default Seller" },
-    });
-  if (!defaultSeller) {
-    throw new Error(
-      "Default Seller not found. Please create a seller before running this script.",
-    );
-  }
-  const asiaZone = await zoneService.findAll(ctx, {
-    filter: { name: { eq: "Asia" } },
+  const defaultChannel = await channelService.getDefaultChannel();
+  const superadminIdentifier =
+    configService.authOptions.superadminCredentials.identifier;
+
+  const user = await connection.rawConnection
+    .getRepository(User)
+    .findOneOrFail({ where: { identifier: superadminIdentifier } });
+
+  return requestContextService.create({
+    apiType: "admin",
+    user,
+    channelOrToken: defaultChannel.token,
   });
-  if (asiaZone.items.length === 0) {
-    throw new Error(
-      "Asia zone not found. Please create the Asia zone before running this script.",
-    );
-  }
 }

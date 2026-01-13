@@ -84,6 +84,10 @@ import { WishlistPlugin } from "./plugins/wishlist/wishlist.plugin";
 import { ProfilePicturePlugin } from "./plugins/profile-picture/profile-picture.plugin";
 import { ContactPlugin } from "./plugins/contact/contact.plugin";
 import { AuthPlugin } from "./plugins/google-auth/plugin";
+import { NavbarCollectionPlugin } from "./plugins/navbar-collection/navbar-collection.plugin";
+import { ProductVariantQuantitySoldPlugin } from "./plugins/product-variant-quantity-sold/product-variant-quantity-sold.plugin";
+import { AccountDeletionPlugin } from "./plugins/account-deletion/account-deletion.plugin";
+import { QuestionAnswerPlugin } from './plugins/question-answer/question-answer.plugin';
 import { CellpayPlugin } from './plugins/cellpay/cellpay.plugin';
 
 const IS_DEV = process.env.APP_ENV === "dev";
@@ -215,20 +219,20 @@ export const config: VendureConfig = {
   customFields: {
     Product: [
       {
-        name: "sellerBusinessName",
+        name: "vendorBusinessName",
         type: "string",
         public: true,
         readonly: true,
         label: [
-          { languageCode: LanguageCode.en, value: "Seller Business Name" },
+          { languageCode: LanguageCode.en, value: "Vendor Business Name" },
         ],
       },
       {
-        name: "sellerName",
+        name: "vendorName",
         type: "string",
         public: true,
         readonly: true,
-        label: [{ languageCode: LanguageCode.en, value: "Seller Name" }],
+        label: [{ languageCode: LanguageCode.en, value: "Vendor Name" }],
       },
       {
         name: "youtubeVideoLink",
@@ -259,6 +263,14 @@ export const config: VendureConfig = {
         type: "relation",
         entity: ProductReview,
         ui: { tab: "Reviews", component: "review-selector-form-input" },
+      },
+      {
+        name: "isFeatured",
+        label: [
+          { languageCode: LanguageCode.en, value: "Is product featured" },
+        ],
+        type: "boolean",
+        defaultValue: false,
       },
     ],
     ProductVariant: [
@@ -292,6 +304,11 @@ export const config: VendureConfig = {
             name: "value",
             type: "string",
             label: [{ languageCode: LanguageCode.en, value: "Value" }],
+          },
+          {
+            name: "isPinned",
+            type: "boolean",
+            label: [{ languageCode: LanguageCode.en, value: "Is Pinned" }],
           },
         ],
       },
@@ -520,6 +537,7 @@ export const config: VendureConfig = {
     ProductEnhancementsPlugin,
     SellerRegistrationPlugin.init({}),
     DiscountPlugin,
+    NavbarCollectionPlugin,
     NewsletterPlugin.init({}),
     StructCustomFieldsPlugin,
     GraphiqlPlugin.init(),
@@ -544,6 +562,8 @@ export const config: VendureConfig = {
     AuthPlugin.init({
       googleClientId: process.env.GOOGLE_CLIENT_ID as string,
     }),
-      // CellpayPlugin.init({}),
+    ProductVariantQuantitySoldPlugin.init({}),
+    AccountDeletionPlugin,
+      QuestionAnswerPlugin.init({}),
 ],
 };
