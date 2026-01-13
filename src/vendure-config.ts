@@ -84,6 +84,7 @@ import { WishlistPlugin } from "./plugins/wishlist/wishlist.plugin";
 import { ProfilePicturePlugin } from "./plugins/profile-picture/profile-picture.plugin";
 import { ContactPlugin } from "./plugins/contact/contact.plugin";
 import { AuthPlugin } from "./plugins/google-auth/plugin";
+import { CellpayPlugin } from './plugins/cellpay/cellpay.plugin';
 
 const IS_DEV = process.env.APP_ENV === "dev";
 const UI_DEV = process.env.UI_ENV === "dev";
@@ -543,5 +544,6 @@ export const config: VendureConfig = {
     AuthPlugin.init({
       googleClientId: process.env.GOOGLE_CLIENT_ID as string,
     }),
-  ],
+      // CellpayPlugin.init({}),
+],
 };

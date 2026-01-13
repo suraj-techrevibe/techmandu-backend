@@ -17,6 +17,7 @@ import { insideValleyChecker, ncmChecker } from './checker/checker';
 import { NcmEventHandler } from './events/ncm-event-handler';
 import path from 'path';
 import { AdminUiExtension } from '@vendure/ui-devkit/compiler';
+import { NcmWebhookController } from './api/ncm-callback.controller';
 
 declare module '@vendure/core/dist/entity/custom-entity-fields' {
   interface CustomOrderFields {
@@ -38,6 +39,7 @@ declare module '@vendure/core/dist/entity/custom-entity-fields' {
 
 @VendurePlugin({
   imports: [PluginCommonModule],
+  controllers:[NcmWebhookController],
   providers: [NcmService, NcmEventHandler],
   shopApiExtensions: {
     schema: shopApiExtension,
