@@ -576,6 +576,7 @@ export type CreateCustomerCustomFieldsInput = {
   isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   isVerified?: InputMaybe<Scalars['Boolean']['input']>;
   loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
+  scheduleDeleteAt?: InputMaybe<Scalars['DateTime']['input']>;
   vatPan?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -1001,6 +1002,7 @@ export type CustomerCustomFields = {
   isBusiness?: Maybe<Scalars['Boolean']['output']>;
   isVerified?: Maybe<Scalars['Boolean']['output']>;
   loyaltyPoints?: Maybe<Scalars['Int']['output']>;
+  scheduleDeleteAt?: Maybe<Scalars['DateTime']['output']>;
   vatPan?: Maybe<Scalars['String']['output']>;
 };
 
@@ -1017,6 +1019,7 @@ export type CustomerFilterParameter = {
   lastName?: InputMaybe<StringOperators>;
   loyaltyPoints?: InputMaybe<NumberOperators>;
   phoneNumber?: InputMaybe<StringOperators>;
+  scheduleDeleteAt?: InputMaybe<DateOperators>;
   title?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
   vatPan?: InputMaybe<StringOperators>;
@@ -1069,6 +1072,7 @@ export type CustomerSortParameter = {
   lastName?: InputMaybe<SortOrder>;
   loyaltyPoints?: InputMaybe<SortOrder>;
   phoneNumber?: InputMaybe<SortOrder>;
+  scheduleDeleteAt?: InputMaybe<SortOrder>;
   title?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
   vatPan?: InputMaybe<SortOrder>;
@@ -2083,6 +2087,7 @@ export type Mutation = {
   removeFromWishlist: DeletionResponse;
   /** Remove an OrderLine from the Order */
   removeOrderLine: RemoveOrderItemsResult;
+  requestAccountDeletion: Success;
   /** Requests a password reset email to be sent */
   requestPasswordReset?: Maybe<RequestPasswordResetResult>;
   /**
@@ -2545,6 +2550,7 @@ export type OrderCustomFields = {
   orderNotes?: Maybe<Scalars['String']['output']>;
   outOfValley?: Maybe<Scalars['Boolean']['output']>;
   paymentId?: Maybe<Scalars['String']['output']>;
+  pickupTime?: Maybe<Scalars['String']['output']>;
   qrPaymentProof?: Maybe<Asset>;
   scanDetails?: Maybe<Array<OrderScanDetailsStruct>>;
 };
@@ -2566,6 +2572,7 @@ export type OrderFilterParameter = {
   orderPlacedAt?: InputMaybe<DateOperators>;
   outOfValley?: InputMaybe<BooleanOperators>;
   paymentId?: InputMaybe<StringOperators>;
+  pickupTime?: InputMaybe<StringOperators>;
   shipping?: InputMaybe<NumberOperators>;
   shippingWithTax?: InputMaybe<NumberOperators>;
   state?: InputMaybe<StringOperators>;
@@ -2724,6 +2731,7 @@ export type OrderSortParameter = {
   orderPlacedAt?: InputMaybe<SortOrder>;
   outOfValley?: InputMaybe<SortOrder>;
   paymentId?: InputMaybe<SortOrder>;
+  pickupTime?: InputMaybe<SortOrder>;
   qrPaymentProof?: InputMaybe<SortOrder>;
   shipping?: InputMaybe<SortOrder>;
   shippingWithTax?: InputMaybe<SortOrder>;
@@ -3695,6 +3703,7 @@ export type ProductVariantSortParameter = {
 
 export type ProductVariantSpecificationStruct = {
   __typename?: 'ProductVariantSpecificationStruct';
+  isPinned?: Maybe<Scalars['Boolean']['output']>;
   key?: Maybe<Scalars['String']['output']>;
   value?: Maybe<Scalars['String']['output']>;
 };
@@ -4099,6 +4108,7 @@ export type RegisterCustomerCustomFieldsInput = {
   isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   isVerified?: InputMaybe<Scalars['Boolean']['input']>;
   loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
+  scheduleDeleteAt?: InputMaybe<Scalars['DateTime']['input']>;
   vatPan?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -4559,6 +4569,7 @@ export type UpdateCustomerCustomFieldsInput = {
   isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   isVerified?: InputMaybe<Scalars['Boolean']['input']>;
   loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
+  scheduleDeleteAt?: InputMaybe<Scalars['DateTime']['input']>;
   vatPan?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -4583,6 +4594,7 @@ export type UpdateOrderCustomFieldsInput = {
   orderNotes?: InputMaybe<Scalars['String']['input']>;
   outOfValley?: InputMaybe<Scalars['Boolean']['input']>;
   paymentId?: InputMaybe<Scalars['String']['input']>;
+  pickupTime?: InputMaybe<Scalars['String']['input']>;
   qrPaymentProofId?: InputMaybe<Scalars['ID']['input']>;
   scanDetails?: InputMaybe<Array<OrderScanDetailsStructInput>>;
 };
