@@ -576,6 +576,7 @@ export type CreateCustomerCustomFieldsInput = {
   isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   isVerified?: InputMaybe<Scalars['Boolean']['input']>;
   loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
+  scheduleDeleteAt?: InputMaybe<Scalars['DateTime']['input']>;
   vatPan?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -1001,6 +1002,7 @@ export type CustomerCustomFields = {
   isBusiness?: Maybe<Scalars['Boolean']['output']>;
   isVerified?: Maybe<Scalars['Boolean']['output']>;
   loyaltyPoints?: Maybe<Scalars['Int']['output']>;
+  scheduleDeleteAt?: Maybe<Scalars['DateTime']['output']>;
   vatPan?: Maybe<Scalars['String']['output']>;
 };
 
@@ -1017,6 +1019,7 @@ export type CustomerFilterParameter = {
   lastName?: InputMaybe<StringOperators>;
   loyaltyPoints?: InputMaybe<NumberOperators>;
   phoneNumber?: InputMaybe<StringOperators>;
+  scheduleDeleteAt?: InputMaybe<DateOperators>;
   title?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
   vatPan?: InputMaybe<StringOperators>;
@@ -1069,6 +1072,7 @@ export type CustomerSortParameter = {
   lastName?: InputMaybe<SortOrder>;
   loyaltyPoints?: InputMaybe<SortOrder>;
   phoneNumber?: InputMaybe<SortOrder>;
+  scheduleDeleteAt?: InputMaybe<SortOrder>;
   title?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
   vatPan?: InputMaybe<SortOrder>;
@@ -2083,6 +2087,7 @@ export type Mutation = {
   removeFromWishlist: DeletionResponse;
   /** Remove an OrderLine from the Order */
   removeOrderLine: RemoveOrderItemsResult;
+  requestAccountDeletion: Success;
   /** Requests a password reset email to be sent */
   requestPasswordReset?: Maybe<RequestPasswordResetResult>;
   /**
@@ -4103,6 +4108,7 @@ export type RegisterCustomerCustomFieldsInput = {
   isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   isVerified?: InputMaybe<Scalars['Boolean']['input']>;
   loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
+  scheduleDeleteAt?: InputMaybe<Scalars['DateTime']['input']>;
   vatPan?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -4563,6 +4569,7 @@ export type UpdateCustomerCustomFieldsInput = {
   isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   isVerified?: InputMaybe<Scalars['Boolean']['input']>;
   loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
+  scheduleDeleteAt?: InputMaybe<Scalars['DateTime']['input']>;
   vatPan?: InputMaybe<Scalars['String']['input']>;
 };
 

@@ -1120,6 +1120,7 @@ export type CreateCustomerCustomFieldsInput = {
   isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   isVerified?: InputMaybe<Scalars['Boolean']['input']>;
   loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
+  scheduleDeleteAt?: InputMaybe<Scalars['DateTime']['input']>;
   vatPan?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -1816,6 +1817,7 @@ export type CustomerCustomFields = {
   isBusiness?: Maybe<Scalars['Boolean']['output']>;
   isVerified?: Maybe<Scalars['Boolean']['output']>;
   loyaltyPoints?: Maybe<Scalars['Int']['output']>;
+  scheduleDeleteAt?: Maybe<Scalars['DateTime']['output']>;
   stripeCustomerId?: Maybe<Scalars['String']['output']>;
   vatPan?: Maybe<Scalars['String']['output']>;
 };
@@ -1834,6 +1836,7 @@ export type CustomerFilterParameter = {
   loyaltyPoints?: InputMaybe<NumberOperators>;
   phoneNumber?: InputMaybe<StringOperators>;
   postalCode?: InputMaybe<StringOperators>;
+  scheduleDeleteAt?: InputMaybe<DateOperators>;
   stripeCustomerId?: InputMaybe<StringOperators>;
   title?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
@@ -1922,6 +1925,7 @@ export type CustomerSortParameter = {
   lastName?: InputMaybe<SortOrder>;
   loyaltyPoints?: InputMaybe<SortOrder>;
   phoneNumber?: InputMaybe<SortOrder>;
+  scheduleDeleteAt?: InputMaybe<SortOrder>;
   stripeCustomerId?: InputMaybe<SortOrder>;
   title?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
@@ -8067,6 +8071,7 @@ export type UpdateCustomerCustomFieldsInput = {
   isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   isVerified?: InputMaybe<Scalars['Boolean']['input']>;
   loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
+  scheduleDeleteAt?: InputMaybe<Scalars['DateTime']['input']>;
   vatPan?: InputMaybe<Scalars['String']['input']>;
 };
 
