@@ -172,18 +172,18 @@ function buildEpisItems(selected: SelectedLine[]): EpisItem[] {
 
     // Daraz units: length/width/height in cm, weight in grams
     const lengthCm = pv?.customFields?.length ?? 20;
-    const widthCm  = pv?.customFields?.width  ?? 20;
+    const widthCm = pv?.customFields?.width ?? 20;
     const heightCm = pv?.customFields?.height ?? 10;
-    const weightG  = pv?.weight ?? 1;
+    const weightG = pv?.weight ?? 1;
 
     return {
       unitPrice: toStr(unitPrice, '0'),
       quantity: qty,
       dimWeight: {
         length: toStr(lengthCm, '1'),
-        width:  toStr(widthCm,  '1'),
+        width: toStr(widthCm, '1'),
         height: toStr(heightCm, '1'),
-        weight: toStr(weightG,  '1'),
+        weight: toStr(weightG, '1'),
       },
       name,
       id: String(pv?.id ?? line.id),
@@ -204,7 +204,7 @@ function buildPackageDimWeight(selected: SelectedLine[]): EpisDimWeight {
 
   return {
     length: '20',
-    width:  '20',
+    width: '20',
     height: '10',
     weight: toStr(Math.max(1, Math.ceil(totalWeightG || 1)), '1'),
   };
@@ -293,12 +293,12 @@ export const DarazFulfillmentHandler = new FulfillmentHandler({
   args: {
     deliveryOption: {
       type: 'string',
-      defaultValue:"standard",
+      defaultValue: "standard",
       ui: { component: 'select-form-input', options: [{ value: 'standard' }, { value: 'economy' }] },
     },
     dangerousGood: { type: 'boolean' },
-    warehouseCode: { type: 'string',defaultValue:"BDP-211" },
-    externalSellerId: { type: 'string',defaultValue:"123-warehouse" }, // required by Daraz
+    warehouseCode: { type: 'string', defaultValue: "BDP-211" },
+    externalSellerId: { type: 'string', defaultValue: "123-warehouse" }, // required by Daraz
   },
 
   /** Grab the DB connection for loading lines */
@@ -393,7 +393,7 @@ export const DarazFulfillmentHandler = new FulfillmentHandler({
         darazPortCode: res?.data?.portCode,
         darazTrackingNumber: res?.data?.trackingNumber,
         darazRespTraceId: res?.traceId ?? res?.request_id,
-      },
+      } as any,
     };
   },
 
