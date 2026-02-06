@@ -88,6 +88,7 @@ import { NavbarCollectionPlugin } from "./plugins/navbar-collection/navbar-colle
 import { ProductVariantQuantitySoldPlugin } from "./plugins/product-variant-quantity-sold/product-variant-quantity-sold.plugin";
 import { AccountDeletionPlugin } from "./plugins/account-deletion/account-deletion.plugin";
 import { QuestionAnswerPlugin } from './plugins/question-answer/question-answer.plugin';
+import { ShippingPlugin } from "./plugins/shipping/shipping.plugin";
 import { CellpayPlugin } from './plugins/cellpay/cellpay.plugin';
 
 const IS_DEV = process.env.APP_ENV === "dev";
@@ -565,5 +566,6 @@ export const config: VendureConfig = {
     ProductVariantQuantitySoldPlugin.init({}),
     AccountDeletionPlugin,
       QuestionAnswerPlugin.init({}),
+    ShippingPlugin,
 ],
 };
