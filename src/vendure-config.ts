@@ -1,7 +1,7 @@
 import {
   dummyPaymentHandler,
   DefaultJobQueuePlugin,
-  DefaultSearchPlugin,
+  // DefaultSearchPlugin,
   VendureConfig,
   LanguageCode,
   DefaultAssetNamingStrategy,
