@@ -5,6 +5,7 @@ export default [
         {
             id: 'banners',
             label: 'Banners',
+            requiresPermission:'SuperAdmin',
             items: [
                 {
                     id: 'banner-list',

@@ -8,11 +8,13 @@ const sellerRegistrationAdminApiExtensions = gql`
     panNo: String!
     businessName: String!
     businessRegistrationNo: String!
-    address: String!
+    address: String
     ownerName: String!
     phone: String!
     email: String!
     isVerified: Boolean!
+    panPhoto: Asset
+    documents: [Asset!]!
   }
 
   input SellerRegistrationListOptions
@@ -25,6 +27,7 @@ const sellerRegistrationAdminApiExtensions = gql`
   extend type Query {
     sellerRegistration(id: ID!): SellerRegistration
     sellerRegistrations(options: SellerRegistrationListOptions): SellerRegistrationList!
+    verifiedSellerRegistrations(options: SellerRegistrationListOptions): SellerRegistrationList!
   }
 
 
@@ -36,7 +39,7 @@ type verifySellerRegistrationResponse {
   
   extend type Mutation {
     deleteSellerRegistration(id: ID!): DeletionResponse!
-    verifySellerRegistration(id: ID!): verifySellerRegistrationResponse!
+    verifySellerRegistration(id: ID!,stockLocationId: ID): verifySellerRegistrationResponse!
   }
 `;
 

@@ -1,5 +1,4 @@
 name: Build and deploy to the server.
-
 on:
   push:
     branches:
@@ -8,7 +7,9 @@ on:
 jobs:
   build:
     name: Build and Deploy!
+    if: github.ref == 'refs/heads/deploy'   # Change branch name if not using deploy branch
     runs-on: ubuntu-latest
+    environment: development  # Deploying to development environment
     steps:
       - name: Checkout Repositories.
         uses: actions/checkout@v5

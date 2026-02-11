@@ -8,18 +8,18 @@ type SellerRegistration implements Node {
     panNo: String!
     businessName: String!
     businessRegistrationNo: String!
-    address: String!
+    address: String
     ownerName: String!
     phone: String!
     email: String!
     isVerified: Boolean!
   }
 
-input CreateSellerRegistrationInput {
+  input CreateSellerRegistrationInput {
     panNo: String!
     businessName: String!
     businessRegistrationNo: String!
-    address: String!
+    address: String
     ownerName: String!
     phone: String!
     email: String!
@@ -36,9 +36,9 @@ input createSellerUserInput {
   }
 
   extend type Mutation {
+    
+    # createSeller(input: createSellerUserInput!): createSellerResponse
     createSellerRegistration(input: CreateSellerRegistrationInput!): SellerRegistration!
-    createSeller(input: createSellerUserInput!): createSellerResponse
-
   }
 `;
 

@@ -1,9 +1,13 @@
 import {
     DeepPartial,
     HasCustomFields,
-    VendureEntity
+    VendureEntity,
+    Asset,
+    
+    
+    
 } from '@vendure/core';
-import { Column, Entity } from 'typeorm';
+import { Column, Entity,OneToOne,JoinColumn,ManyToOne,ManyToMany,JoinTable  } from 'typeorm';
 
 export class SellerRegistrationCustomFields {}
 
@@ -36,4 +40,10 @@ export class SellerRegistration extends VendureEntity {
 
     @Column({ type: 'boolean', nullable: true,default:false })
     isVerified: boolean;
+    @ManyToOne(() => Asset, { nullable: true })
+     @JoinColumn({ name: 'panPhotoId' })
+    panPhoto: Asset;
+    @ManyToMany(() => Asset)
+    @JoinTable()
+    documents: Asset[];
 }

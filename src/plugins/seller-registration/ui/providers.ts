@@ -5,13 +5,20 @@ export default [
     addNavMenuSection(
         {
             id: 'seller-registrations',
-            label: 'Seller Registrations',
+            label: 'Vendor Registrations',
+            requiresPermission:"SuperAdmin",
             items: [
                 {
                     id: 'list-all-sellers',
-                    label: 'Seller Registrations',
-                    routerLink: ['/extensions/seller-registrations'],
+                    label: 'Vendor Registrations',
+                    routerLink: ['/extensions/vendor-registrations'],
                     icon: 'users',
+                },
+                {
+                    id: 'list-verified-sellers',
+                    label: 'Verified Vendors',
+                    routerLink: ['/extensions/vendor-registrations/verified-vendor'],
+                    icon: 'check-circle',
                 },
             ],
         },

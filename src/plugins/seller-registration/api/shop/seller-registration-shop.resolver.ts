@@ -66,8 +66,8 @@ export class SellerRegistrationShopResolver {
     async createSellerRegistration(
         @Ctx() ctx: RequestContext,
         @Args() args: { input: CreateSellerRegistrationInput },
-    ): Promise<SellerRegistration> {
-        return this.sellerRegistrationService.create(ctx, args.input);
+    ) {
+        return this.sellerRegistrationService.legacyCreate(ctx, args.input);
     }
 
     // @Mutation()

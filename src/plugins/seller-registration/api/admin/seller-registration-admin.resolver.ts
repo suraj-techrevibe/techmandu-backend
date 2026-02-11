@@ -48,7 +48,12 @@ export class SellerRegistrationAdminResolver {
         @Args() args: { id: ID },
         @Relations(SellerRegistration) relations: RelationPaths<SellerRegistration>,
     ): Promise<SellerRegistration | null> {
-        return this.sellerRegistrationService.findOne(ctx, args.id, relations);
+        const allRelations = new Set(relations || []);
+        allRelations.add('panPhoto');
+        allRelations.add('documents');
+        
+        return this.sellerRegistrationService.findOne(ctx, args.id, Array.from(allRelations) as any);
+       
     }
 
     @Query()
@@ -91,8 +96,17 @@ export class SellerRegistrationAdminResolver {
     @Mutation()
     @Transaction()
     @Allow(Permission.SuperAdmin)
-    async verifySellerRegistration(@Ctx() ctx: RequestContext, @Args() args: { id: ID }): Promise<{message: string, success: boolean}> {
-        return this.sellerRegistrationService.verify(ctx, args.id);
+    async verifySellerRegistration(@Ctx() ctx: RequestContext, @Args() args: { id: ID, stockLocationId: ID }): Promise<{message: string, success: boolean}> {
+        return this.sellerRegistrationService.verify(ctx, args.id, args.stockLocationId);
     }
     
+    @Query()
+    @Allow(Permission.SuperAdmin)
+    async verifiedSellerRegistrations(
+        @Ctx() ctx: RequestContext,
+        @Args() args: { options: ListQueryOptions<SellerRegistration> },
+        @Relations(SellerRegistration) relations: RelationPaths<SellerRegistration>,
+    ): Promise<PaginatedList<SellerRegistration>> {
+        return this.sellerRegistrationService.verifiedFindAll(ctx, args.options || undefined, relations);
+    }
 }
