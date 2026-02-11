@@ -28,6 +28,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.864.0",
     "@aws-sdk/lib-storage": "^3.864.0",
+    "@elastic/elasticsearch": "^9.3.1",
     "@nestjs/schedule": "^6.0.0",
     "@pinelab/vendure-plugin-admin-ui-helpers": "^1.4.0",
     "@pinelab/vendure-plugin-campaign-tracker": "^0.1.0",
@@ -41,6 +42,7 @@
     "@vendure/admin-ui-plugin": "3.3.2",
     "@vendure/asset-server-plugin": "3.3.2",
     "@vendure/core": "3.3.2",
+    "@vendure/elasticsearch-plugin": "^3.5.3",
     "@vendure/email-plugin": "3.3.2",
     "@vendure/graphiql-plugin": "3.3.2",
     "@vendure/payments-plugin": "^3.5.1",
