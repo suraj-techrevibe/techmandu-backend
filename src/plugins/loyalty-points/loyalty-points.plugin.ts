@@ -2,7 +2,6 @@ import {
   AccountRegistrationEvent,
   Channel,
   CouponCodeEvent,
-  CurrencyCode,
   Customer,
   CustomerService,
   EventBus,
@@ -23,11 +22,7 @@ import {
 import { AdminUiExtension } from "@vendure/ui-devkit/compiler";
 import * as path from "path";
 
-import {
-  InternalServerErrorException,
-  Logger,
-  OnApplicationBootstrap,
-} from "@nestjs/common";
+import { BadRequestException, NotFoundException, OnApplicationBootstrap, UnauthorizedException } from "@nestjs/common";
 import { filter } from "rxjs/operators";
 import { adminApiExtension } from "./api/admin-api-entension";
 import { AdminApiResolver } from "./api/admin-loyalty-coupon-resolver";
@@ -148,11 +143,11 @@ declare module "@vendure/core/dist/entity/custom-entity-fields" {
   },
   shopApiExtensions: {
     schema: shopApiExtension,
-    resolvers: [ShopApiResolver],
+    resolvers: [ShopApiResolver, TechCoinResolver],
   },
   adminApiExtensions: {
     schema: adminApiExtension,
-    resolvers: [AdminApiResolver, TechCoinResolver],
+    resolvers: [AdminApiResolver],
   },
   compatibility: "^3.0.0",
 })
@@ -170,57 +165,35 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
     private orderService: OrderService,
     private promotionService: PromotionService,
     private connection: TransactionalConnection,
-  ) {}
+    private techCoinsService: TechCoinService
+  ) { }
   async onApplicationBootstrap() {
     // Add 25 tech coins to user on registration
     this.eventBus.ofType(AccountRegistrationEvent).subscribe(async (event) => {
-      try {
-        const signupBonusPoints =
-          event.ctx.channel.customFields?.signupBonus || 0;
+      const signupBonusPoints = event.ctx.channel.customFields.signupBonus;
 
-        const customer = await this.getCustomerForUser(
-          event.ctx,
-          event.user.id,
-        );
-        if (customer.customFields.loyaltyPoints) {
-          customer.customFields.loyaltyPoints += signupBonusPoints;
-          await this.connection
-            .getRepository(event.ctx, Customer)
-            .save(customer);
-        } else {
-          customer.customFields.loyaltyPoints = signupBonusPoints;
-          await this.connection
-            .getRepository(event.ctx, Customer)
-            .save(customer);
-        }
-      } catch (error) {
-        Logger.error(
-          error instanceof Error ? error.message : error,
-          "LoyaltyPointsPlugin",
-        );
-        return;
+      const customer = await this.getCustomerForUser(event.ctx, event.user.id);
+      if (customer.customFields.loyaltyPoints) {
+        customer.customFields.loyaltyPoints += signupBonusPoints;
+      } else {
+        customer.customFields.loyaltyPoints = signupBonusPoints;
+        await this.connection.getRepository(event.ctx, Customer).save(customer)
       }
     });
 
-    // Increase loyalty point of customer on order settlement
     this.eventBus
       .ofType(OrderStateTransitionEvent)
       .pipe(filter((event) => event.toState === "PaymentSettled"))
       .subscribe(async (event) => {
         const order = event.order;
         const customer = order.customer;
-        // Increment +1 point for every 100rs order value
+        if (!customer) throw new BadRequestException('No customer found')
         let pointsToAdd = 0;
         if (customer) {
           const redmeedPoints = order.customFields.loyaltyPointsRedeemed || 0;
-          // const globalSettings = await this.globalSettingsService.getSettings(
-          //   event.ctx,
-          // );
           const currentPoints = customer.customFields.loyaltyPoints || 0;
-          const orderValue = order.subTotal;
+          const orderValue = order.subTotalWithTax / 100;
           const currency = order.currencyCode;
-          // const amountToLoyaltyPoints =
-          //   globalSettings.customFields.amountToLoyaltyPoints || 0;
 
           pointsToAdd = (await this.techCoinAwarder(
             orderValue,
@@ -235,6 +208,37 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
           });
         }
       });
+
+    this.eventBus
+      .ofType(OrderStateTransitionEvent)
+      .pipe(filter((event) => event.toState === "Cancelled"))
+      .subscribe(async (event) => {
+        if (event.fromState === "PaymentSettled" && event.toState === "Cancelled") {
+          if (!event.ctx.activeUserId) throw new UnauthorizedException("Unauthorized")
+          const order = event.order
+          const customer = order.customer;
+          if (!customer) throw new BadRequestException('No customer found')
+          let pointsToAdd = 0;
+          const orderValue = order.subTotalWithTax / 100;
+
+          pointsToAdd = (await this.techCoinAwarder(
+            orderValue,
+            event.ctx.channel,
+          )) as unknown as number;
+
+          await this.techCoinsService.revertTechCoinRedemption(event.ctx, order.id)
+          const customerAfterCoinRevert = await this.customerService.findOne(event.ctx, customer.id)
+          customerAfterCoinRevert!.customFields.loyaltyPoints = customerAfterCoinRevert!.customFields.loyaltyPoints! - pointsToAdd
+          await this.connection.getRepository(event.ctx, Customer).save(customerAfterCoinRevert!)
+        } else {
+          if (event.order.surcharges.length !== 0) {
+            const order = event.order
+            await this.techCoinsService.revertTechCoinRedemption(event.ctx, order.id)
+          }
+        }
+
+      })
+
     // Adding redeemed loyalty points to order on coupon assigned event
     this.eventBus
       .ofType(CouponCodeEvent)
@@ -289,9 +293,8 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
 
   // helper function to determine to coins based on given criteria
   private async techCoinAwarder(amount: number, channel: Channel) {
-    if (!channel.customFields.orderBonus) return 0;
 
-    const schemas = channel.customFields?.orderBonus.sort(
+    const schemas = channel.customFields.orderBonus.sort(
       (a: any, b: any) => a.minOrderValue - b.minOrderValue,
     );
 
@@ -302,11 +305,13 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
 
       if (!isFixedSchema) continue;
 
-      if (!schema.per || schema.per === 0) {
+      if (!schema.rewardInterval || schema.rewardInterval === 0) {
         return schema.coins;
       }
 
-      return Math.floor(amount / schema.per) * schema.coins;
+      const coins = Math.floor(amount / schema.rewardInterval) * schema.coins;
+
+      return coins
     }
 
     return 0;

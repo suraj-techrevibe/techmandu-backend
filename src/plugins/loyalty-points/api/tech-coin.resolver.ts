@@ -1,10 +1,10 @@
-import { Query, Resolver } from "@nestjs/graphql";
-import { Ctx, RequestContext } from "@vendure/core";
+import { Args, Mutation, Query, Resolver } from "@nestjs/graphql";
+import { Ctx, ID, RequestContext } from "@vendure/core";
 import { TechCoinService } from "../service/tech-coin.service";
 
 @Resolver()
 export class TechCoinResolver {
-  constructor(private techCoinService: TechCoinService) {}
+  constructor(private techCoinService: TechCoinService) { }
 
   @Query()
   async orderPlacedBonus(@Ctx() ctx: RequestContext) {
@@ -14,5 +14,22 @@ export class TechCoinResolver {
   @Query()
   async signupBonus(@Ctx() ctx: RequestContext) {
     return this.techCoinService.fetchSignupBonus(ctx);
+  }
+
+  @Mutation()
+  async reedemTechCoins(
+    @Ctx() ctx: RequestContext,
+    @Args('orderId') orderId: ID,
+    @Args('coins') coins: number
+  ) {
+    return this.techCoinService.reedemTechCoins(ctx, orderId, coins)
+  }
+
+  @Mutation()
+  async revertTechCoinRedemption(
+    @Ctx() ctx: RequestContext,
+    @Args('orderId') orderId: ID,
+  ) {
+    return this.techCoinService.revertTechCoinRedemption(ctx, orderId)
   }
 }

@@ -333,88 +333,88 @@ export const config: VendureConfig = {
     ],
     Channel: [
       {
-        name: 'signupBonus',
-        type: 'int',
-        label: [{ languageCode: LanguageCode.en, value: 'Signup Bonus' }],
+        name: "signupBonus",
+        type: "int",
+        label: [{ languageCode: LanguageCode.en, value: "Signup Bonus" }],
         description: [
           {
             languageCode: LanguageCode.en,
-            value: 'Tech coins rewarded to customer on signup',
+            value: "Tech coins rewarded to customer on signup",
           },
         ],
       },
       {
-        name: 'orderBonus',
-        type: 'struct',
+        name: "orderBonus",
+        type: "struct",
         list: true,
         fields: [
           {
-            name: 'name',
-            type: 'string',
-            label: [{ languageCode: LanguageCode.en, value: 'Name' }],
+            name: "name",
+            type: "string",
+            label: [{ languageCode: LanguageCode.en, value: "Name" }],
             description: [
               {
                 languageCode: LanguageCode.en,
-                value: 'Name of bonus',
+                value: "Name of bonus",
               },
             ],
           },
           {
-            name: 'minOrderValue',
-            type: 'int',
+            name: "minOrderValue",
+            type: "int",
             label: [
-              { languageCode: LanguageCode.en, value: 'Minimum order value' },
+              { languageCode: LanguageCode.en, value: "Minimum order value" },
             ],
             description: [
               {
                 languageCode: LanguageCode.en,
-                value: 'Minimum value to be in placed order',
+                value: "Minimum value to be in placed order",
               },
             ],
           },
           {
-            name: 'maxOrderValue',
-            type: 'int',
+            name: "maxOrderValue",
+            type: "int",
             label: [
-              { languageCode: LanguageCode.en, value: 'Maximum order value' },
+              { languageCode: LanguageCode.en, value: "Maximum order value" },
             ],
             description: [
               {
                 languageCode: LanguageCode.en,
-                value: 'Maximum value to be in placed order',
+                value: "Maximum value to be in placed order",
               },
             ],
           },
           {
-            name: 'coins',
-            type: 'int',
-            label: [{ languageCode: LanguageCode.en, value: 'Coins' }],
+            name: "coins",
+            type: "int",
+            label: [{ languageCode: LanguageCode.en, value: "Coins" }],
             description: [
               {
                 languageCode: LanguageCode.en,
-                value: 'Tech coins awarded in this bonus',
+                value: "Tech coins awarded in this bonus",
               },
             ],
           },
           {
-            name: 'rewardInterval',
-            type: 'int',
-            label: [{ languageCode: LanguageCode.en, value: 'Per' }],
+            name: "rewardInterval",
+            type: "int",
+            label: [{ languageCode: LanguageCode.en, value: "Reward Per Amount" }],
             description: [
               {
                 languageCode: LanguageCode.en,
-                value: 'Reward interval',
+                value: "Reward interval",
               },
             ],
           },
           {
-            name: 'description',
-            type: 'string',
-            label: [{ languageCode: LanguageCode.en, value: 'Description' }],
+            name: "description",
+            type: "string",
+            label: [{ languageCode: LanguageCode.en, value: "Description" }],
             description: [
               {
                 languageCode: LanguageCode.en,
-                value: 'Description',
+                value: "Description",
               },
             ],
           },
@@ -422,7 +422,7 @@ export const config: VendureConfig = {
         label: [
           {
             languageCode: LanguageCode.en,
-            value: 'Order Bonus',
+            value: "Order Bonus",
           },
         ],
       },
@@ -452,17 +452,17 @@ export const config: VendureConfig = {
       previewStrategy: new SharpAssetPreviewStrategy(),
       storageStrategyFactory: !IS_DEV
         ? configureS3AssetStorage({
-            bucket: String(process.env.AWS_BUCKET),
-            credentials: {
-              accessKeyId: String(process.env.AWS_ACCESS_KEY_ID),
-              secretAccessKey: String(process.env.AWS_SECRET_ACCESS_KEY),
-            },
-            nativeS3Configuration: {
-              endpoint: String(process.env.AWS_ENDPOINT),
-              s3ForcePathStyle: true,
-              region: String(process.env.AWS_REGION),
-            },
-          })
+          bucket: String(process.env.AWS_BUCKET),
+          credentials: {
+            accessKeyId: String(process.env.AWS_ACCESS_KEY_ID),
+            secretAccessKey: String(process.env.AWS_SECRET_ACCESS_KEY),
+          },
+          nativeS3Configuration: {
+            endpoint: String(process.env.AWS_ENDPOINT),
+            s3ForcePathStyle: true,
+            region: String(process.env.AWS_REGION),
+          },
+        })
         : undefined,
       assetUrlPrefix: !IS_DEV ? `${process.env.SERVER_URL}/assets/` : undefined,
     }),
@@ -516,23 +516,23 @@ export const config: VendureConfig = {
     EmailPlugin.init({
       ...(IS_EMAIL_DEV
         ? {
-            devMode: true,
-            outputPath: path.join(__dirname, '../static/email/test-emails'),
-            route: 'mailbox',
-          }
+          devMode: true,
+          outputPath: path.join(__dirname, '../static/email/test-emails'),
+          route: 'mailbox',
+        }
         : {
-            transport: {
-              type: 'smtp',
-              host: process.env.SMTP_HOST,
-              port: Number(process.env.SMTP_PORT),
-              secure: false,
-              // tls: true,
-              auth: {
-                user: process.env.SMTP_USER,
-                pass: process.env.SMTP_PASS,
-              },
+          transport: {
+            type: 'smtp',
+            host: process.env.SMTP_HOST,
+            port: Number(process.env.SMTP_PORT),
+            secure: false,
+            // tls: true,
+            auth: {
+              user: process.env.SMTP_USER,
+              pass: process.env.SMTP_PASS,
             },
-          }),
+          },
+        }),
       handlers: [
         ...defaultEmailHandlers,
         ...emailHandlerExtensions,
