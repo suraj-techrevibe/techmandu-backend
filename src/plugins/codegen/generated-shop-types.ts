@@ -958,11 +958,6 @@ export type CustomField = {
 
 export type CustomFieldConfig = BooleanCustomFieldConfig | DateTimeCustomFieldConfig | FloatCustomFieldConfig | IntCustomFieldConfig | LocaleStringCustomFieldConfig | LocaleTextCustomFieldConfig | RelationCustomFieldConfig | StringCustomFieldConfig | StructCustomFieldConfig | TextCustomFieldConfig;
 
-export type CustomProductVariantMappings = {
-  __typename?: 'CustomProductVariantMappings';
-  discount?: Maybe<Scalars['Int']['output']>;
-};
-
 export type Customer = Node & {
   __typename?: 'Customer';
   addresses?: Maybe<Array<Address>>;
@@ -2065,6 +2060,7 @@ export type Mutation = {
   login: NativeAuthenticationResult;
   /** End the current authenticated session */
   logout: Success;
+  reedemTechCoins: TechCoinsReedemResponse;
   /** Regenerate and send a verification token for a new Customer registration. Only applicable if `authOptions.requireVerification` is set to true. */
   refreshCustomerVerification: RefreshCustomerVerificationResult;
   /**
@@ -2104,6 +2100,7 @@ export type Mutation = {
   requestUpdateCustomerEmailAddress: RequestUpdateCustomerEmailAddressResult;
   /** Resets a Customer's password based on the provided token */
   resetPassword: ResetPasswordResult;
+  revertTechCoinRedemption: TechCoinsReedemResponse;
   /** Set the Customer for the Order. Required only if the Customer is not currently logged in */
   setCustomerForOrder: SetCustomerForOrderResult;
   /** Sets the billing address for the active Order */
@@ -2258,6 +2255,12 @@ export type MutationLoginArgs = {
 };
 
 
+export type MutationReedemTechCoinsArgs = {
+  coins: Scalars['Int']['input'];
+  orderId: Scalars['ID']['input'];
+};
+
+
 export type MutationRefreshCustomerVerificationArgs = {
   emailAddress: Scalars['String']['input'];
 };
@@ -2298,6 +2301,11 @@ export type MutationRequestUpdateCustomerEmailAddressArgs = {
 export type MutationResetPasswordArgs = {
   password: Scalars['String']['input'];
   token: Scalars['String']['input'];
+};
+
+
+export type MutationRevertTechCoinRedemptionArgs = {
+  orderId: Scalars['ID']['input'];
 };
 
 
@@ -2543,6 +2551,17 @@ export type OrderAddress = {
   province?: Maybe<Scalars['String']['output']>;
   streetLine1?: Maybe<Scalars['String']['output']>;
   streetLine2?: Maybe<Scalars['String']['output']>;
+};
+
+export type OrderBonus = Node & {
+  __typename?: 'OrderBonus';
+  coins: Scalars['Int']['output'];
+  description: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  maxOrderValue?: Maybe<Scalars['Int']['output']>;
+  minOrderValue: Scalars['Int']['output'];
+  name: Scalars['String']['output'];
+  rewardInterval?: Maybe<Scalars['Int']['output']>;
 };
 
 export type OrderCustomFields = {
@@ -3333,17 +3352,6 @@ export type PriceRange = {
   min: Scalars['Money']['output'];
 };
 
-export type PriceRangeBucket = {
-  __typename?: 'PriceRangeBucket';
-  count: Scalars['Int']['output'];
-  to: Scalars['Int']['output'];
-};
-
-export type PriceRangeInput = {
-  max: Scalars['Int']['input'];
-  min: Scalars['Int']['input'];
-};
-
 export type Product = Node & {
   __typename?: 'Product';
   assets: Array<Asset>;
@@ -3867,6 +3875,7 @@ export type Query = {
    * general anonymous access to Order data.
    */
   orderByCode?: Maybe<Order>;
+  orderPlacedBonus: Array<OrderBonus>;
   /** Get a Page either by id or slug. If neither id nor slug is specified, an error will result. */
   page?: Maybe<Page>;
   pageGroup?: Maybe<PageGroup>;
@@ -3883,6 +3892,7 @@ export type Query = {
   relatedProducts: Array<Product>;
   /** Search Products based on the criteria set by the `SearchInput` */
   search: SearchResponse;
+  signupBonus: Scalars['Int']['output'];
   trackOrder?: Maybe<Order>;
   wishlists: WishlistItemList;
 };
@@ -4189,10 +4199,7 @@ export type SearchInput = {
   collectionSlug?: InputMaybe<Scalars['String']['input']>;
   facetValueFilters?: InputMaybe<Array<FacetValueFilterInput>>;
   groupByProduct?: InputMaybe<Scalars['Boolean']['input']>;
-  groupBySKU?: InputMaybe<Scalars['Boolean']['input']>;
   inStock?: InputMaybe<Scalars['Boolean']['input']>;
-  priceRange?: InputMaybe<PriceRangeInput>;
-  priceRangeWithTax?: InputMaybe<PriceRangeInput>;
   skip?: InputMaybe<Scalars['Int']['input']>;
   sort?: InputMaybe<SearchResultSortParameter>;
   take?: InputMaybe<Scalars['Int']['input']>;
@@ -4209,16 +4216,7 @@ export type SearchResponse = {
   collections: Array<CollectionResult>;
   facetValues: Array<FacetValueResult>;
   items: Array<SearchResult>;
-  prices: SearchResponsePriceData;
   totalItems: Scalars['Int']['output'];
-};
-
-export type SearchResponsePriceData = {
-  __typename?: 'SearchResponsePriceData';
-  buckets: Array<PriceRangeBucket>;
-  bucketsWithTax: Array<PriceRangeBucket>;
-  range: PriceRange;
-  rangeWithTax: PriceRange;
 };
 
 export type SearchResult = {
@@ -4226,13 +4224,10 @@ export type SearchResult = {
   /** An array of ids of the Collections in which this result appears */
   collectionIds: Array<Scalars['ID']['output']>;
   currencyCode: CurrencyCode;
-  /** @deprecated Use customProductMappings or customProductVariantMappings */
-  customMappings: CustomProductVariantMappings;
-  customProductVariantMappings: CustomProductVariantMappings;
   description: Scalars['String']['output'];
   facetIds: Array<Scalars['ID']['output']>;
   facetValueIds: Array<Scalars['ID']['output']>;
-  inStock?: Maybe<Scalars['Boolean']['output']>;
+  inStock: Scalars['Boolean']['output'];
   price: SearchResultPrice;
   priceWithTax: SearchResultPrice;
   prices: Array<ProductVariantPrice>;
@@ -4528,6 +4523,12 @@ export type TaxRateList = PaginatedList & {
   __typename?: 'TaxRateList';
   items: Array<TaxRate>;
   totalItems: Scalars['Int']['output'];
+};
+
+export type TechCoinsReedemResponse = {
+  __typename?: 'TechCoinsReedemResponse';
+  message: Scalars['String']['output'];
+  success: Scalars['Boolean']['output'];
 };
 
 export type TextCustomFieldConfig = CustomField & {

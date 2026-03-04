@@ -1767,11 +1767,6 @@ export type CustomFields = {
   Zone: Array<CustomFieldConfig>;
 };
 
-export type CustomProductVariantMappings = {
-  __typename?: 'CustomProductVariantMappings';
-  discount?: Maybe<Scalars['Int']['output']>;
-};
-
 export type Customer = Node & {
   __typename?: 'Customer';
   addresses?: Maybe<Array<Address>>;
@@ -5753,17 +5748,6 @@ export type PriceRange = {
   min: Scalars['Money']['output'];
 };
 
-export type PriceRangeBucket = {
-  __typename?: 'PriceRangeBucket';
-  count: Scalars['Int']['output'];
-  to: Scalars['Int']['output'];
-};
-
-export type PriceRangeInput = {
-  max: Scalars['Int']['input'];
-  min: Scalars['Int']['input'];
-};
-
 export type Product = Node & {
   __typename?: 'Product';
   assets: Array<Asset>;
@@ -7207,10 +7191,7 @@ export type SearchInput = {
   collectionSlug?: InputMaybe<Scalars['String']['input']>;
   facetValueFilters?: InputMaybe<Array<FacetValueFilterInput>>;
   groupByProduct?: InputMaybe<Scalars['Boolean']['input']>;
-  groupBySKU?: InputMaybe<Scalars['Boolean']['input']>;
   inStock?: InputMaybe<Scalars['Boolean']['input']>;
-  priceRange?: InputMaybe<PriceRangeInput>;
-  priceRangeWithTax?: InputMaybe<PriceRangeInput>;
   skip?: InputMaybe<Scalars['Int']['input']>;
   sort?: InputMaybe<SearchResultSortParameter>;
   take?: InputMaybe<Scalars['Int']['input']>;
@@ -7227,16 +7208,7 @@ export type SearchResponse = {
   collections: Array<CollectionResult>;
   facetValues: Array<FacetValueResult>;
   items: Array<SearchResult>;
-  prices: SearchResponsePriceData;
   totalItems: Scalars['Int']['output'];
-};
-
-export type SearchResponsePriceData = {
-  __typename?: 'SearchResponsePriceData';
-  buckets: Array<PriceRangeBucket>;
-  bucketsWithTax: Array<PriceRangeBucket>;
-  range: PriceRange;
-  rangeWithTax: PriceRange;
 };
 
 export type SearchResult = {
@@ -7246,14 +7218,11 @@ export type SearchResult = {
   /** An array of ids of the Collections in which this result appears */
   collectionIds: Array<Scalars['ID']['output']>;
   currencyCode: CurrencyCode;
-  /** @deprecated Use customProductMappings or customProductVariantMappings */
-  customMappings: CustomProductVariantMappings;
-  customProductVariantMappings: CustomProductVariantMappings;
   description: Scalars['String']['output'];
   enabled: Scalars['Boolean']['output'];
   facetIds: Array<Scalars['ID']['output']>;
   facetValueIds: Array<Scalars['ID']['output']>;
-  inStock?: Maybe<Scalars['Boolean']['output']>;
+  inStock: Scalars['Boolean']['output'];
   price: SearchResultPrice;
   priceWithTax: SearchResultPrice;
   productAsset?: Maybe<SearchResultAsset>;
