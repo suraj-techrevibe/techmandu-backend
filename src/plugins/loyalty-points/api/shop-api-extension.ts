@@ -1,10 +1,22 @@
 import { gql } from 'graphql-tag';
 
 export const shopApiExtension = gql`
+
+  enum TechCoinTransactionType {
+    EARNED
+    USED
+  }
+
+  enum TechCoinType {
+    ORDER
+    REGISTER
+  }
+
   extend type Query {
     loyaltyCouponCodes: [String]
     orderPlacedBonus: [OrderBonus!]!
     signupBonus: Int!
+    techcoinTrasnsactions: [TechCoinTransaction!]!
   }
 
 extend type Mutation{
@@ -20,6 +32,18 @@ revertTechCoinRedemption(orderId: ID!): TechCoinsReedemResponse!
     coins: Int!
     rewardInterval: Int
     description: String!
+  }
+
+  type TechCoinTransaction implements Node {
+    id: ID!
+    customer: Customer!
+    customerId: ID!
+    order: Order 
+    points: Int!
+    type: TechCoinTransactionType!
+    loyaltyPointsType: TechCoinType!
+    description: String
+    orderCode: String
   }
 
   type TechCoinsReedemResponse {

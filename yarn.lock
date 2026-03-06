@@ -2158,25 +2158,7 @@
   resolved "https://registry.yarnpkg.com/@discoveryjs/json-ext/-/json-ext-0.6.3.tgz#f13c7c205915eb91ae54c557f5e92bddd8be0e83"
   integrity sha512-4B4OijXeVNOPZlYA2oEwWOTkzyltLao+xbotHQeqN++Rv27Y6s818+n2Qkp8q+Fxhn0t/5lA5X1Mxktud8eayQ==
 
-"@elastic/elasticsearch@^9.3.1":
-  version "9.3.1"
-  resolved "https://registry.yarnpkg.com/@elastic/elasticsearch/-/elasticsearch-9.3.1.tgz#471eec6b9456d538781ce974ae6da65c6ee6de48"
-  integrity sha512-4oujxiqHWLMNRE5ClPR9O7CyWvnyCRCtAHlNItKbMIdP9Fo8YTn43WZaps0qzeYne4iaTwjjdjWmGlL4CrIz2w==
-  dependencies:
-    "@elastic/transport" "^9.3.3"
-    apache-arrow "18.x - 21.x"
-    tslib "^2.4.0"
 
-"@elastic/elasticsearch@~7.9.1":
-  version "7.9.1"
-  resolved "https://registry.yarnpkg.com/@elastic/elasticsearch/-/elasticsearch-7.9.1.tgz#40f1c38e8f70d783851c13be78a7cb346891c15e"
-  integrity sha512-NfPADbm9tRK/4ohpm9+aBtJ8WPKQqQaReyBKT225pi2oKQO1IzRlfM+OPplAvbhoH1efrSj1NKk27L+4BCrzXQ==
-  dependencies:
-    debug "^4.1.1"
-    decompress-response "^4.2.0"
-    ms "^2.1.1"
-    pump "^3.0.0"
-    secure-json-parse "^2.1.0"
 
 "@elastic/transport@^9.3.3":
   version "9.3.3"
@@ -5460,7 +5442,7 @@
     semver "^7.6.0"
     typeorm "^0.3.21"
 
-"@vendure/elasticsearch-plugin@^3.5.3":
+"@vendure/elasticsearch-plugin@3.5.3":
   version "3.5.3"
   resolved "https://registry.yarnpkg.com/@vendure/elasticsearch-plugin/-/elasticsearch-plugin-3.5.3.tgz#60781204264cbd4ecd2dc10fc8a08691b2890541"
   integrity sha512-0J0UHPZWHGr8sZeFnXw1uosq+uvx6FbuYH3L7wzM0j4zDmKUnLa+rgPcl82fHdcERTiSxCktY6/PlQR0hmBEJA==

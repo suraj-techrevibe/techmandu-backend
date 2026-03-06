@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import {
   TransactionalConnection,
   RequestContext,
@@ -11,6 +11,7 @@ import {
   Customer,
   Surcharge,
 } from "@vendure/core";
+import { TechCoinTransaction, TechCoinTransactionType, TechCoinType } from "../entities/loyalty-point-transaction.entity";
 
 @Injectable()
 export class TechCoinService {
@@ -74,6 +75,21 @@ export class TechCoinService {
       customer.customFields.loyaltyPoints = remainingCoins
       await this.connection.getRepository(ctx, Customer).save(customer)
       const surcharge = await this.orderService.getOrderSurcharges(ctx, order.id)
+
+      const transaction = await this.connection.getRepository(ctx, TechCoinTransaction).create({
+        customer,
+        customerId: customer.id,
+        order,
+        orderId: order.id,
+        points: coins,
+        type: TechCoinTransactionType.USED,
+        loyaltyPointsType: TechCoinType.ORDER,
+        description: `${customer.firstName} ${customer.lastName} reedemed ${coins} coins.`,
+        orderCode: order.code
+      })
+
+      await this.connection.getRepository(ctx, TechCoinTransaction).save(transaction)
+
       if (surcharge.length === 0) {
         await this.orderService.addSurchargeToOrder(ctx, order.id, {
           description: 'Loyalty discount',
@@ -87,6 +103,7 @@ export class TechCoinService {
           {
             listPrice: -(-(surcharge[0].listPrice) + techCoinsValue)
           })
+
       }
       return {
         success: true,
@@ -127,11 +144,48 @@ export class TechCoinService {
         customer.customFields.loyaltyPoints = customer.customFields.loyaltyPoints! + discountToCoins
         await this.connection.getRepository(ctx, Customer).save(customer)
 
+        const transaction = await this.connection.getRepository(ctx, TechCoinTransaction).create({
+          customer,
+          customerId: customer.id,
+          order,
+          orderId: order.id,
+          points: discountToCoins,
+          type: TechCoinTransactionType.USED,
+          loyaltyPointsType: TechCoinType.ORDER,
+          description: `${customer.firstName} ${customer.lastName} reverted ${discountToCoins} coins.`,
+          orderCode: order.code
+        })
+
+        await this.connection.getRepository(ctx, TechCoinTransaction).save(transaction)
+
         return {
           success: true,
           message: "Techcoins discount reverted successfully"
         }
       }
+    } catch (error) {
+      Logger.error(error as string)
+      throw new Error(error as string)
+    }
+  }
+
+  // commenting this, trying minimal payload methods to reduce payloads 
+  // async techcoinTrasnsactions(ctx: RequestContext, customerId: ID) {
+  async techcoinTrasnsactions(ctx: RequestContext) {
+    try {
+      if (!ctx.activeUserId) throw new UnauthorizedException('Unauthorized')
+
+      const customer = await this.customerService.findOneByUserId(ctx, ctx.activeUserId)
+
+      if (!customer) throw new NotFoundException('No such customer found')
+
+      return await this.connection.getRepository(ctx, TechCoinTransaction).find({
+        where: {
+          customerId: customer.id
+        },
+        relations: ['customer', 'order']
+      })
+
     } catch (error) {
       Logger.error(error as string)
       throw new Error(error as string)

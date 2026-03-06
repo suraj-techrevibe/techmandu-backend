@@ -32,6 +32,8 @@ import { LOYALTY_POINTS_PLUGIN_OPTIONS } from "./constants";
 import { PluginInitOptions } from "./types";
 import { TechCoinResolver } from "./api/tech-coin.resolver";
 import { TechCoinService } from "./service/tech-coin.service";
+import { TechCoinTransaction, TechCoinTransactionType, TechCoinType } from "./entities/loyalty-point-transaction.entity";
+
 declare module "@vendure/core/dist/entity/custom-entity-fields" {
   interface CustomCustomerFields {
     loyaltyPoints?: number;
@@ -150,6 +152,7 @@ declare module "@vendure/core/dist/entity/custom-entity-fields" {
     resolvers: [AdminApiResolver],
   },
   compatibility: "^3.0.0",
+  entities: [TechCoinTransaction],
 })
 export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
   static options: PluginInitOptions;
@@ -179,6 +182,17 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
         customer.customFields.loyaltyPoints = signupBonusPoints;
         await this.connection.getRepository(event.ctx, Customer).save(customer)
       }
+
+      const transaction = await this.connection.getRepository(event.ctx, TechCoinTransaction).create({
+        customer,
+        customerId: customer.id,
+        points: signupBonusPoints,
+        type: TechCoinTransactionType.EARNED,
+        loyaltyPointsType: TechCoinType.REGISTER,
+        description: `${customer.firstName} ${customer.lastName} earned ${signupBonusPoints} coins.`,
+      })
+
+      await this.connection.getRepository(event.ctx, TechCoinTransaction).save(transaction)
     });
 
     this.eventBus
@@ -206,6 +220,21 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
               loyaltyPoints: currentPoints + pointsToAdd - redmeedPoints,
             },
           });
+
+          const transaction = await this.connection.getRepository(event.ctx, TechCoinTransaction).create({
+            customer,
+            customerId: customer.id,
+            order,
+            orderId: order.id,
+            points: pointsToAdd,
+            type: TechCoinTransactionType.EARNED,
+            loyaltyPointsType: TechCoinType.ORDER,
+            description: `${customer.firstName} ${customer.lastName} earned ${pointsToAdd} coins.`,
+            orderCode: order.code
+          })
+
+          await this.connection.getRepository(event.ctx, TechCoinTransaction).save(transaction)
+
         }
       });
 

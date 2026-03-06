@@ -3893,6 +3893,7 @@ export type Query = {
   /** Search Products based on the criteria set by the `SearchInput` */
   search: SearchResponse;
   signupBonus: Scalars['Int']['output'];
+  techcoinTrasnsactions: Array<TechCoinTransaction>;
   trackOrder?: Maybe<Order>;
   wishlists: WishlistItemList;
 };
@@ -4030,6 +4031,11 @@ export type QueryRelatedProductsArgs = {
 
 export type QuerySearchArgs = {
   input: SearchInput;
+};
+
+
+export type QueryTechcoinTrasnsactionsArgs = {
+  customerId: Scalars['ID']['input'];
 };
 
 
@@ -4524,6 +4530,29 @@ export type TaxRateList = PaginatedList & {
   items: Array<TaxRate>;
   totalItems: Scalars['Int']['output'];
 };
+
+export type TechCoinTransaction = Node & {
+  __typename?: 'TechCoinTransaction';
+  customer: Customer;
+  customerId: Scalars['ID']['output'];
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  loyaltyPointsType: TechCoinType;
+  order?: Maybe<Order>;
+  orderCode?: Maybe<Scalars['String']['output']>;
+  points: Scalars['Int']['output'];
+  type: TechCoinTransactionType;
+};
+
+export enum TechCoinTransactionType {
+  EARNED = 'EARNED',
+  USED = 'USED'
+}
+
+export enum TechCoinType {
+  ORDER = 'ORDER',
+  REGISTER = 'REGISTER'
+}
 
 export type TechCoinsReedemResponse = {
   __typename?: 'TechCoinsReedemResponse';

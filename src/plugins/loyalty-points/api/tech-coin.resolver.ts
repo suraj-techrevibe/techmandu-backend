@@ -16,6 +16,11 @@ export class TechCoinResolver {
     return this.techCoinService.fetchSignupBonus(ctx);
   }
 
+  @Query()
+  async techcoinTrasnsactions(@Ctx() ctx: RequestContext) {
+    return this.techCoinService.techcoinTrasnsactions(ctx);
+  }
+
   @Mutation()
   async reedemTechCoins(
     @Ctx() ctx: RequestContext,
