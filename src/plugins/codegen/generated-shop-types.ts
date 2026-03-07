@@ -574,7 +574,6 @@ export type CreateCustomerCustomFieldsInput = {
   businessName?: InputMaybe<Scalars['String']['input']>;
   isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   isVerified?: InputMaybe<Scalars['Boolean']['input']>;
-  loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
   scheduleDeleteAt?: InputMaybe<Scalars['DateTime']['input']>;
   vatPan?: InputMaybe<Scalars['String']['input']>;
 };
@@ -961,6 +960,7 @@ export type CustomFieldConfig = BooleanCustomFieldConfig | DateTimeCustomFieldCo
 export type Customer = Node & {
   __typename?: 'Customer';
   addresses?: Maybe<Array<Address>>;
+  availableLoyaltyPoints: Scalars['Int']['output'];
   createdAt: Scalars['DateTime']['output'];
   customFields?: Maybe<CustomerCustomFields>;
   emailAddress: Scalars['String']['output'];
@@ -1000,7 +1000,6 @@ export type CustomerCustomFields = {
   businessName?: Maybe<Scalars['String']['output']>;
   isBusiness?: Maybe<Scalars['Boolean']['output']>;
   isVerified?: Maybe<Scalars['Boolean']['output']>;
-  loyaltyPoints?: Maybe<Scalars['Int']['output']>;
   scheduleDeleteAt?: Maybe<Scalars['DateTime']['output']>;
   vatPan?: Maybe<Scalars['String']['output']>;
 };
@@ -1008,6 +1007,7 @@ export type CustomerCustomFields = {
 export type CustomerFilterParameter = {
   _and?: InputMaybe<Array<CustomerFilterParameter>>;
   _or?: InputMaybe<Array<CustomerFilterParameter>>;
+  availableLoyaltyPoints?: InputMaybe<NumberOperators>;
   businessName?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   emailAddress?: InputMaybe<StringOperators>;
@@ -1016,7 +1016,6 @@ export type CustomerFilterParameter = {
   isBusiness?: InputMaybe<BooleanOperators>;
   isVerified?: InputMaybe<BooleanOperators>;
   lastName?: InputMaybe<StringOperators>;
-  loyaltyPoints?: InputMaybe<NumberOperators>;
   phoneNumber?: InputMaybe<StringOperators>;
   scheduleDeleteAt?: InputMaybe<DateOperators>;
   title?: InputMaybe<StringOperators>;
@@ -1059,6 +1058,7 @@ export type CustomerListOptions = {
 };
 
 export type CustomerSortParameter = {
+  availableLoyaltyPoints?: InputMaybe<SortOrder>;
   avatar?: InputMaybe<SortOrder>;
   avatarUrl?: InputMaybe<SortOrder>;
   businessName?: InputMaybe<SortOrder>;
@@ -1069,7 +1069,6 @@ export type CustomerSortParameter = {
   isBusiness?: InputMaybe<SortOrder>;
   isVerified?: InputMaybe<SortOrder>;
   lastName?: InputMaybe<SortOrder>;
-  loyaltyPoints?: InputMaybe<SortOrder>;
   phoneNumber?: InputMaybe<SortOrder>;
   scheduleDeleteAt?: InputMaybe<SortOrder>;
   title?: InputMaybe<SortOrder>;
@@ -4139,7 +4138,6 @@ export type RegisterCustomerCustomFieldsInput = {
   businessName?: InputMaybe<Scalars['String']['input']>;
   isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   isVerified?: InputMaybe<Scalars['Boolean']['input']>;
-  loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
   scheduleDeleteAt?: InputMaybe<Scalars['DateTime']['input']>;
   vatPan?: InputMaybe<Scalars['String']['input']>;
 };
@@ -4546,6 +4544,7 @@ export type TechCoinTransaction = Node & {
 
 export enum TechCoinTransactionType {
   EARNED = 'EARNED',
+  REVERTED = 'REVERTED',
   USED = 'USED'
 }
 
@@ -4629,7 +4628,6 @@ export type UpdateCustomerCustomFieldsInput = {
   businessName?: InputMaybe<Scalars['String']['input']>;
   isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   isVerified?: InputMaybe<Scalars['Boolean']['input']>;
-  loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
   scheduleDeleteAt?: InputMaybe<Scalars['DateTime']['input']>;
   vatPan?: InputMaybe<Scalars['String']['input']>;
 };

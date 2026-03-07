@@ -5,6 +5,7 @@ export const shopApiExtension = gql`
   enum TechCoinTransactionType {
     EARNED
     USED
+    REVERTED
   }
 
   enum TechCoinType {
@@ -16,7 +17,11 @@ export const shopApiExtension = gql`
     loyaltyCouponCodes: [String]
     orderPlacedBonus: [OrderBonus!]!
     signupBonus: Int!
-    techcoinTrasnsactions: [TechCoinTransaction!]!
+    techcoinTrasnsactions(customerId: ID!): [TechCoinTransaction!]!
+  }
+
+  extend type Customer {
+    availableLoyaltyPoints: Int!
   }
 
 extend type Mutation{

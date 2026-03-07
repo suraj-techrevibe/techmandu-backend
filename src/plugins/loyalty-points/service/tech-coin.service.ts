@@ -10,12 +10,15 @@ import {
   Order,
   Customer,
   Surcharge,
+  EventBus,
+  OrderStateTransitionEvent,
 } from "@vendure/core";
 import { TechCoinTransaction, TechCoinTransactionType, TechCoinType } from "../entities/loyalty-point-transaction.entity";
+import { filter } from 'rxjs/operators';
 
 @Injectable()
 export class TechCoinService {
-  constructor(private readonly connection: TransactionalConnection, private readonly customerService: CustomerService, private readonly orderService: OrderService) { }
+  constructor(private readonly connection: TransactionalConnection, private readonly customerService: CustomerService, private readonly orderService: OrderService, private eventBus: EventBus) { }
 
   async fetchAllOrderBonus(ctx: RequestContext) {
     const channel = await this.connection.getRepository(ctx, Channel).findOne({
@@ -25,8 +28,6 @@ export class TechCoinService {
     });
 
     if (!channel) throw new NotFoundException();
-
-    console.log("order bonus", channel.customFields.orderBonus);
 
     return channel.customFields.orderBonus;
   }
@@ -45,13 +46,38 @@ export class TechCoinService {
 
   async reedemTechCoins(ctx: RequestContext, orderId: ID, coins: number) {
     try {
+
+      if (coins < 0) return {
+        success: false,
+        message: "Coins cannot be redeemed in negative number"
+      }
+
+      const order = await this.orderService.findOne(ctx, orderId)
+
+      if (!order) return {
+        success: false,
+        message: "No such order exists"
+      }
+
+      if (order.state !== "ArrangingPayment") return {
+        success: false,
+        message: "Can only reedem the tech coins during arranging the payment"
+      }
+
       if (!ctx.activeUserId) throw new UnauthorizedException('Unauthorized')
 
       const customer = await this.customerService.findOneByUserId(ctx, ctx.activeUserId)
 
       if (!customer) throw new NotFoundException('No such customer')
 
-      const techCoins = customer.customFields?.loyaltyPoints
+      const availableLoyaltyPoints = await this.getAvailablePointsForCustomer(ctx, customer.id)
+
+      if (coins > availableLoyaltyPoints) return {
+        success: false,
+        message: "Insufficient tech coins"
+      }
+
+      const techCoins = availableLoyaltyPoints
       if (!techCoins) return {
         success: false,
         message: "Sorry, You do not contain any tech coins to reedem"
@@ -62,18 +88,9 @@ export class TechCoinService {
         message: "A minimum of 100 techcoins is required to reedem it"
       }
 
-      const order = await this.orderService.findOne(ctx, orderId)
-
-      if (!order) return {
-        success: false,
-        message: "No such order exists"
-      }
 
       // techcoins value are static as of now
       const techCoinsValue = ((coins / 10) * 5) * 100
-      const remainingCoins = techCoins - coins
-      customer.customFields.loyaltyPoints = remainingCoins
-      await this.connection.getRepository(ctx, Customer).save(customer)
       const surcharge = await this.orderService.getOrderSurcharges(ctx, order.id)
 
       const transaction = await this.connection.getRepository(ctx, TechCoinTransaction).create({
@@ -81,7 +98,7 @@ export class TechCoinService {
         customerId: customer.id,
         order,
         orderId: order.id,
-        points: coins,
+        points: -coins,
         type: TechCoinTransactionType.USED,
         loyaltyPointsType: TechCoinType.ORDER,
         description: `${customer.firstName} ${customer.lastName} reedemed ${coins} coins.`,
@@ -141,8 +158,6 @@ export class TechCoinService {
         const discountToCoins = ((-(order.surcharges[0].listPrice) * 10) / 5) / 100
 
         await this.orderService.removeSurchargeFromOrder(ctx, orderId, order.surcharges[0].id)
-        customer.customFields.loyaltyPoints = customer.customFields.loyaltyPoints! + discountToCoins
-        await this.connection.getRepository(ctx, Customer).save(customer)
 
         const transaction = await this.connection.getRepository(ctx, TechCoinTransaction).create({
           customer,
@@ -150,7 +165,7 @@ export class TechCoinService {
           order,
           orderId: order.id,
           points: discountToCoins,
-          type: TechCoinTransactionType.USED,
+          type: TechCoinTransactionType.REVERTED,
           loyaltyPointsType: TechCoinType.ORDER,
           description: `${customer.firstName} ${customer.lastName} reverted ${discountToCoins} coins.`,
           orderCode: order.code
@@ -169,26 +184,42 @@ export class TechCoinService {
     }
   }
 
-  // commenting this, trying minimal payload methods to reduce payloads 
-  // async techcoinTrasnsactions(ctx: RequestContext, customerId: ID) {
-  async techcoinTrasnsactions(ctx: RequestContext) {
+  async techcoinTrasnsactions(ctx: RequestContext, customerId: ID) {
     try {
       if (!ctx.activeUserId) throw new UnauthorizedException('Unauthorized')
 
-      const customer = await this.customerService.findOneByUserId(ctx, ctx.activeUserId)
+      // const customer = await this.customerService.findOneByUserId(ctx, ctx.activeUserId)
+      const customer = await this.customerService.findOne(ctx, customerId)
+
 
       if (!customer) throw new NotFoundException('No such customer found')
 
       return await this.connection.getRepository(ctx, TechCoinTransaction).find({
         where: {
-          customerId: customer.id
+          customerId: customerId
         },
-        relations: ['customer', 'order']
+        relations: ['customer', 'order'],
+        order: {
+          id: "DESC"
+        }
       })
 
     } catch (error) {
       Logger.error(error as string)
       throw new Error(error as string)
     }
+  }
+
+  async getAvailablePointsForCustomer(ctx: RequestContext, customerId: ID): Promise<number> {
+    // const now = new Date();
+    const result = await this.connection
+      .getRepository(ctx, TechCoinTransaction)
+      .createQueryBuilder('tx')
+      .select('COALESCE(SUM(tx.points), 0)', 'totalPoints')
+      .where('tx.customerId = :customerId', { customerId })
+      // .andWhere('tx.expiresAt > :now', { now })
+      .getRawOne();
+
+    return parseInt(result.totalPoints, 10);
   }
 }

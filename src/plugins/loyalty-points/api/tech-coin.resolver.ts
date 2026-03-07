@@ -17,8 +17,8 @@ export class TechCoinResolver {
   }
 
   @Query()
-  async techcoinTrasnsactions(@Ctx() ctx: RequestContext) {
-    return this.techCoinService.techcoinTrasnsactions(ctx);
+  async techcoinTrasnsactions(@Ctx() ctx: RequestContext, @Args('customerId') customerId: ID) {
+    return this.techCoinService.techcoinTrasnsactions(ctx, customerId);
   }
 
   @Mutation()

@@ -23,8 +23,7 @@ export type GoogleAuthData = {
 };
 
 export class GoogleAuthenticationStrategy
-  implements AuthenticationStrategy<GoogleAuthData>
-{
+  implements AuthenticationStrategy<GoogleAuthData> {
   readonly name = "google";
   private client: OAuth2Client;
   private externalAuthenticationService: ExternalAuthenticationService;
@@ -143,10 +142,6 @@ export class GoogleAuthenticationStrategy
     if (!customer) {
       throw new MethodNotAllowedException("Customer not found");
     }
-
-    customer.customFields.loyaltyPoints =
-      (customer.customFields.loyaltyPoints || 0) +
-      ctx.channel.customFields.signupBonus;
 
     await this.connection.getRepository(ctx, Customer).save(customer);
 

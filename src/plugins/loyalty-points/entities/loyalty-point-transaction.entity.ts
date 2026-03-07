@@ -4,6 +4,7 @@ import { Column, Entity, ManyToOne } from 'typeorm';
 export enum TechCoinTransactionType {
   EARNED = 'EARNED',
   USED = 'USED',
+  REVERTED = 'REVERTED',
 }
 
 export enum TechCoinType {
