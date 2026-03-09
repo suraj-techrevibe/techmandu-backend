@@ -1,7 +1,7 @@
 import {
   dummyPaymentHandler,
   DefaultJobQueuePlugin,
-  // DefaultSearchPlugin,
+  DefaultSearchPlugin,
   VendureConfig,
   LanguageCode,
   DefaultAssetNamingStrategy,
@@ -29,7 +29,7 @@ import { customAdminUi } from './custom-admin-ui/compile-admin-ui';
 import { OrderExportPlugin } from '@pinelab/vendure-plugin-order-export';
 import { PopularityScoresPlugin } from '@pinelab/vendure-plugin-popularity-scores';
 import { GraphiqlPlugin } from '@vendure/graphiql-plugin';
-import { ElasticsearchPlugin } from '@vendure/elasticsearch-plugin';
+// import { ElasticsearchPlugin } from '@vendure/elasticsearch-plugin';
 import path from 'path';
 import { InvoicePlugin, LocalFileStrategy } from './plugins/invoices';
 import { NcmPlugin } from './plugins/ncm/plugin';
@@ -469,49 +469,49 @@ export const config: VendureConfig = {
     DefaultSchedulerPlugin,
 
     DefaultJobQueuePlugin.init({ useDatabaseForBuffer: true }),
-    // DefaultSearchPlugin.init({ bufferUpdates: false, indexStockStatus: true }),
-    ElasticsearchPlugin.init({
-      host: process.env.ELASTIC_URL,
-      port: 443,
-
-      clientOptions: {
-        node: process.env.ELASTIC_URL,
-        auth: {
-          username: process.env.ELASTIC_USERNAME!,
-          password: process.env.ELASTIC_PASSWORD!,
-        },
-        ssl: {
-          rejectUnauthorized: false,
-        },
-      },
-
-      connectionAttempts: 5,
-      connectionAttemptInterval: 3000,
-      customProductVariantMappings: {
-        discount: {
-          graphQlType: 'Int',
-          valueFn: async (variant, _languageCode, _injector, _ctx) => {
-            const variantPriceService = _injector.get(ProductVariantService);
-            const prices = await variantPriceService.getProductVariantPrices(
-              _ctx,
-              variant.id,
-            );
-
-            return prices.reduce((maxDiscount, price) => {
-              const discountAmount = price.customFields.discountPrice;
-              return discountAmount > maxDiscount
-                ? discountAmount
-                : maxDiscount;
-            }, 0);
-          },
-        },
-      },
-      indexMappingProperties: {
-        'variant-discount': {
-          type: 'integer',
-        },
-      },
-    }),
+    DefaultSearchPlugin.init({ bufferUpdates: false, indexStockStatus: true }),
+    // ElasticsearchPlugin.init({
+    //   host: process.env.ELASTIC_URL,
+    //   port: 443,
+    //
+    //   clientOptions: {
+    //     node: process.env.ELASTIC_URL,
+    //     auth: {
+    //       username: process.env.ELASTIC_USERNAME!,
+    //       password: process.env.ELASTIC_PASSWORD!,
+    //     },
+    //     ssl: {
+    //       rejectUnauthorized: false,
+    //     },
+    //   },
+    //
+    //   connectionAttempts: 5,
+    //   connectionAttemptInterval: 3000,
+    //   customProductVariantMappings: {
+    //     discount: {
+    //       graphQlType: 'Int',
+    //       valueFn: async (variant, _languageCode, _injector, _ctx) => {
+    //         const variantPriceService = _injector.get(ProductVariantService);
+    //         const prices = await variantPriceService.getProductVariantPrices(
+    //           _ctx,
+    //           variant.id,
+    //         );
+    //
+    //         return prices.reduce((maxDiscount, price) => {
+    //           const discountAmount = price.customFields.discountPrice;
+    //           return discountAmount > maxDiscount
+    //             ? discountAmount
+    //             : maxDiscount;
+    //         }, 0);
+    //       },
+    //     },
+    //   },
+    //   indexMappingProperties: {
+    //     'variant-discount': {
+    //       type: 'integer',
+    //     },
+    //   },
+    // }),
 
     EmailPlugin.init({
       ...(IS_EMAIL_DEV

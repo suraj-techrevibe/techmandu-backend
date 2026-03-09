@@ -7,6 +7,7 @@ import {
   EventBus,
   ForbiddenError,
   GlobalSettingsService,
+  I18nService,
   ID,
   InternalServerError,
   LanguageCode,
@@ -26,16 +27,17 @@ import { BadRequestException, NotFoundException, OnApplicationBootstrap, Unautho
 import { filter } from "rxjs/operators";
 import { adminApiExtension } from "./api/admin-api-entension";
 import { AdminApiResolver } from "./api/admin-loyalty-coupon-resolver";
-import { ShopApiResolver } from "./api/remove-loyalty-coupon-resolver";
+// import { ShopApiResolver } from "./api/remove-loyalty-coupon-resolver";
 import { shopApiExtension } from "./api/shop-api-extension";
 import { LOYALTY_POINTS_PLUGIN_OPTIONS } from "./constants";
 import { PluginInitOptions } from "./types";
 import { TechCoinResolver } from "./api/tech-coin.resolver";
 import { TechCoinService } from "./service/tech-coin.service";
+import { TechCoinTransaction, TechCoinTransactionType, TechCoinType } from "./entities/loyalty-point-transaction.entity";
+import { CustomerEntityResolver } from "./api/customer-entity.resolver";
+import { ApplyTechCoinsResultResolver } from "./api/tech-coin-union.resolver";
+
 declare module "@vendure/core/dist/entity/custom-entity-fields" {
-  interface CustomCustomerFields {
-    loyaltyPoints?: number;
-  }
 
   interface CustomGlobalSettingsFields {
     nprEquivalentToUsd: number;
@@ -64,19 +66,6 @@ declare module "@vendure/core/dist/entity/custom-entity-fields" {
     TechCoinService,
   ],
   configuration: (config) => {
-    config.customFields.Customer.push({
-      name: "loyaltyPoints",
-      type: "int",
-      defaultValue: 0,
-      label: [{ languageCode: LanguageCode.en, value: "Loyalty Points" }],
-      description: [
-        {
-          languageCode: LanguageCode.en,
-          value: "The number of loyalty points accumulated by the customer",
-        },
-      ],
-    });
-
     config.customFields.GlobalSettings.push({
       name: "nprEquivalentToUsd",
       type: "float",
@@ -143,13 +132,14 @@ declare module "@vendure/core/dist/entity/custom-entity-fields" {
   },
   shopApiExtensions: {
     schema: shopApiExtension,
-    resolvers: [ShopApiResolver, TechCoinResolver],
+    resolvers: [TechCoinResolver, CustomerEntityResolver, ApplyTechCoinsResultResolver],
   },
   adminApiExtensions: {
     schema: adminApiExtension,
     resolvers: [AdminApiResolver],
   },
   compatibility: "^3.0.0",
+  entities: [TechCoinTransaction],
 })
 export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
   static options: PluginInitOptions;
@@ -165,20 +155,34 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
     private orderService: OrderService,
     private promotionService: PromotionService,
     private connection: TransactionalConnection,
-    private techCoinsService: TechCoinService
+    private techCoinsService: TechCoinService,
+    private i18nService: I18nService,
   ) { }
   async onApplicationBootstrap() {
+
+    this.i18nService.addTranslation(LanguageCode.en, {
+      errorResult: {
+        INSUFFICIENT_LOYALTY_POINTS_ERROR: 'Insufficient tech coins.',
+      },
+    })
+
+
     // Add 25 tech coins to user on registration
     this.eventBus.ofType(AccountRegistrationEvent).subscribe(async (event) => {
       const signupBonusPoints = event.ctx.channel.customFields.signupBonus;
 
       const customer = await this.getCustomerForUser(event.ctx, event.user.id);
-      if (customer.customFields.loyaltyPoints) {
-        customer.customFields.loyaltyPoints += signupBonusPoints;
-      } else {
-        customer.customFields.loyaltyPoints = signupBonusPoints;
-        await this.connection.getRepository(event.ctx, Customer).save(customer)
-      }
+
+      const transaction = await this.connection.getRepository(event.ctx, TechCoinTransaction).create({
+        customer,
+        customerId: customer.id,
+        points: signupBonusPoints,
+        type: TechCoinTransactionType.EARNED,
+        loyaltyPointsType: TechCoinType.REGISTER,
+        description: `${customer.firstName} ${customer.lastName} earned ${signupBonusPoints} coins.`,
+      })
+
+      await this.connection.getRepository(event.ctx, TechCoinTransaction).save(transaction)
     });
 
     this.eventBus
@@ -190,22 +194,25 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
         if (!customer) throw new BadRequestException('No customer found')
         let pointsToAdd = 0;
         if (customer) {
-          const redmeedPoints = order.customFields.loyaltyPointsRedeemed || 0;
-          const currentPoints = customer.customFields.loyaltyPoints || 0;
           const orderValue = order.subTotalWithTax / 100;
-          const currency = order.currencyCode;
 
           pointsToAdd = (await this.techCoinAwarder(
             orderValue,
             event.ctx.channel,
           )) as unknown as number;
 
-          await this.customerService.update(event.ctx, {
-            id: customer.id,
-            customFields: {
-              loyaltyPoints: currentPoints + pointsToAdd - redmeedPoints,
-            },
-          });
+          const transaction = await this.connection.getRepository(event.ctx, TechCoinTransaction).create({
+            customer,
+            customerId: customer.id,
+            order,
+            orderId: order.id,
+            points: pointsToAdd,
+            type: TechCoinTransactionType.EARNED,
+            loyaltyPointsType: TechCoinType.ORDER,
+            description: `${customer.firstName} ${customer.lastName} earned ${pointsToAdd} coins.`,
+            orderCode: order.code
+          })
+          await this.connection.getRepository(event.ctx, TechCoinTransaction).save(transaction)
         }
       });
 
@@ -218,63 +225,30 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
           const order = event.order
           const customer = order.customer;
           if (!customer) throw new BadRequestException('No customer found')
-          let pointsToAdd = 0;
-          const orderValue = order.subTotalWithTax / 100;
 
-          pointsToAdd = (await this.techCoinAwarder(
-            orderValue,
-            event.ctx.channel,
-          )) as unknown as number;
+          const transactionLogs = await this.techCoinsService.techcoinTrasnsactions(event.ctx, customer.id)
+
+          const transaction = await this.connection.getRepository(event.ctx, TechCoinTransaction).create({
+            customer,
+            customerId: customer.id,
+            order,
+            orderId: order.id,
+            points: -transactionLogs[0].points,
+            type: TechCoinTransactionType.REVERTED,
+            loyaltyPointsType: TechCoinType.ORDER,
+            description: `${customer.firstName} ${customer.lastName} reverted ${transactionLogs[0].points} coins.`,
+            orderCode: order.code
+          })
+          await this.connection.getRepository(event.ctx, TechCoinTransaction).save(transaction)
 
           await this.techCoinsService.revertTechCoinRedemption(event.ctx, order.id)
-          const customerAfterCoinRevert = await this.customerService.findOne(event.ctx, customer.id)
-          customerAfterCoinRevert!.customFields.loyaltyPoints = customerAfterCoinRevert!.customFields.loyaltyPoints! - pointsToAdd
-          await this.connection.getRepository(event.ctx, Customer).save(customerAfterCoinRevert!)
         } else {
           if (event.order.surcharges.length !== 0) {
             const order = event.order
             await this.techCoinsService.revertTechCoinRedemption(event.ctx, order.id)
           }
         }
-
       })
-
-    // Adding redeemed loyalty points to order on coupon assigned event
-    this.eventBus
-      .ofType(CouponCodeEvent)
-      .pipe(filter((event) => event.type === "assigned"))
-      .subscribe(async (event) => {
-        const orderInstance = await this.orderService.findOne(
-          event.ctx,
-          event.orderId,
-        );
-        const promotion =
-          await this.promotionService.getActivePromotionsOnOrder(
-            event.ctx,
-            event.orderId,
-          );
-        const isLoyaltyPromotion = promotion.find(
-          (promo) =>
-            promo.conditions.some(
-              (cond) => cond.code === "customer_loyalty_min_points",
-            ) &&
-            promo.actions.some(
-              (action) => action.code === "order_discount_per_loyalty_point",
-            ),
-        );
-        if (!isLoyaltyPromotion) {
-          return;
-        }
-        const data = await this.orderService.updateCustomFields(
-          event.ctx,
-          event.orderId,
-          {
-            loyaltyPointsRedeemed:
-              orderInstance?.customer?.customFields.loyaltyPoints || 0,
-          },
-        );
-        console.log(data);
-      });
   }
 
   private async getCustomerForUser(

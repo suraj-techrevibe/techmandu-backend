@@ -574,7 +574,6 @@ export type CreateCustomerCustomFieldsInput = {
   businessName?: InputMaybe<Scalars['String']['input']>;
   isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   isVerified?: InputMaybe<Scalars['Boolean']['input']>;
-  loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
   scheduleDeleteAt?: InputMaybe<Scalars['DateTime']['input']>;
   vatPan?: InputMaybe<Scalars['String']['input']>;
 };
@@ -961,6 +960,7 @@ export type CustomFieldConfig = BooleanCustomFieldConfig | DateTimeCustomFieldCo
 export type Customer = Node & {
   __typename?: 'Customer';
   addresses?: Maybe<Array<Address>>;
+  availableLoyaltyPoints: Scalars['Int']['output'];
   createdAt: Scalars['DateTime']['output'];
   customFields?: Maybe<CustomerCustomFields>;
   emailAddress: Scalars['String']['output'];
@@ -1000,7 +1000,6 @@ export type CustomerCustomFields = {
   businessName?: Maybe<Scalars['String']['output']>;
   isBusiness?: Maybe<Scalars['Boolean']['output']>;
   isVerified?: Maybe<Scalars['Boolean']['output']>;
-  loyaltyPoints?: Maybe<Scalars['Int']['output']>;
   scheduleDeleteAt?: Maybe<Scalars['DateTime']['output']>;
   vatPan?: Maybe<Scalars['String']['output']>;
 };
@@ -1008,6 +1007,7 @@ export type CustomerCustomFields = {
 export type CustomerFilterParameter = {
   _and?: InputMaybe<Array<CustomerFilterParameter>>;
   _or?: InputMaybe<Array<CustomerFilterParameter>>;
+  availableLoyaltyPoints?: InputMaybe<NumberOperators>;
   businessName?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   emailAddress?: InputMaybe<StringOperators>;
@@ -1016,7 +1016,6 @@ export type CustomerFilterParameter = {
   isBusiness?: InputMaybe<BooleanOperators>;
   isVerified?: InputMaybe<BooleanOperators>;
   lastName?: InputMaybe<StringOperators>;
-  loyaltyPoints?: InputMaybe<NumberOperators>;
   phoneNumber?: InputMaybe<StringOperators>;
   scheduleDeleteAt?: InputMaybe<DateOperators>;
   title?: InputMaybe<StringOperators>;
@@ -1059,6 +1058,7 @@ export type CustomerListOptions = {
 };
 
 export type CustomerSortParameter = {
+  availableLoyaltyPoints?: InputMaybe<SortOrder>;
   avatar?: InputMaybe<SortOrder>;
   avatarUrl?: InputMaybe<SortOrder>;
   businessName?: InputMaybe<SortOrder>;
@@ -1069,7 +1069,6 @@ export type CustomerSortParameter = {
   isBusiness?: InputMaybe<SortOrder>;
   isVerified?: InputMaybe<SortOrder>;
   lastName?: InputMaybe<SortOrder>;
-  loyaltyPoints?: InputMaybe<SortOrder>;
   phoneNumber?: InputMaybe<SortOrder>;
   scheduleDeleteAt?: InputMaybe<SortOrder>;
   title?: InputMaybe<SortOrder>;
@@ -1179,6 +1178,7 @@ export enum ErrorCode {
   IDENTIFIER_CHANGE_TOKEN_INVALID_ERROR = 'IDENTIFIER_CHANGE_TOKEN_INVALID_ERROR',
   INELIGIBLE_PAYMENT_METHOD_ERROR = 'INELIGIBLE_PAYMENT_METHOD_ERROR',
   INELIGIBLE_SHIPPING_METHOD_ERROR = 'INELIGIBLE_SHIPPING_METHOD_ERROR',
+  INSUFFICIENT_LOYALTY_POINTS_ERROR = 'INSUFFICIENT_LOYALTY_POINTS_ERROR',
   INSUFFICIENT_STOCK_ERROR = 'INSUFFICIENT_STOCK_ERROR',
   INVALID_CREDENTIALS_ERROR = 'INVALID_CREDENTIALS_ERROR',
   MISSING_PASSWORD_ERROR = 'MISSING_PASSWORD_ERROR',
@@ -1554,6 +1554,12 @@ export type IneligiblePaymentMethodError = ErrorResult & {
 /** Returned when attempting to set a ShippingMethod for which the Order is not eligible */
 export type IneligibleShippingMethodError = ErrorResult & {
   __typename?: 'IneligibleShippingMethodError';
+  errorCode: ErrorCode;
+  message: Scalars['String']['output'];
+};
+
+export type InsufficientLoyaltyPointsError = ErrorResult & {
+  __typename?: 'InsufficientLoyaltyPointsError';
   errorCode: ErrorCode;
   message: Scalars['String']['output'];
 };
@@ -2060,7 +2066,7 @@ export type Mutation = {
   login: NativeAuthenticationResult;
   /** End the current authenticated session */
   logout: Success;
-  reedemTechCoins: TechCoinsReedemResponse;
+  reedemTechCoins: RedeemTechCoinResult;
   /** Regenerate and send a verification token for a new Customer registration. Only applicable if `authOptions.requireVerification` is set to true. */
   refreshCustomerVerification: RefreshCustomerVerificationResult;
   /**
@@ -3893,6 +3899,7 @@ export type Query = {
   /** Search Products based on the criteria set by the `SearchInput` */
   search: SearchResponse;
   signupBonus: Scalars['Int']['output'];
+  techcoinTrasnsactions: Array<TechCoinTransaction>;
   trackOrder?: Maybe<Order>;
   wishlists: WishlistItemList;
 };
@@ -4033,6 +4040,11 @@ export type QuerySearchArgs = {
 };
 
 
+export type QueryTechcoinTrasnsactionsArgs = {
+  customerId: Scalars['ID']['input'];
+};
+
+
 export type QueryTrackOrderArgs = {
   email: Scalars['String']['input'];
   orderCode: Scalars['String']['input'];
@@ -4071,6 +4083,8 @@ export type QuestionResponse = {
   message: Scalars['String']['output'];
   success: Scalars['Boolean']['output'];
 };
+
+export type RedeemTechCoinResult = InsufficientLoyaltyPointsError | TechCoinsReedemResponse;
 
 export type RefreshCustomerVerificationResult = NativeAuthStrategyError | Success;
 
@@ -4133,7 +4147,6 @@ export type RegisterCustomerCustomFieldsInput = {
   businessName?: InputMaybe<Scalars['String']['input']>;
   isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   isVerified?: InputMaybe<Scalars['Boolean']['input']>;
-  loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
   scheduleDeleteAt?: InputMaybe<Scalars['DateTime']['input']>;
   vatPan?: InputMaybe<Scalars['String']['input']>;
 };
@@ -4525,6 +4538,30 @@ export type TaxRateList = PaginatedList & {
   totalItems: Scalars['Int']['output'];
 };
 
+export type TechCoinTransaction = Node & {
+  __typename?: 'TechCoinTransaction';
+  customer: Customer;
+  customerId: Scalars['ID']['output'];
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  loyaltyPointsType: TechCoinType;
+  order?: Maybe<Order>;
+  orderCode?: Maybe<Scalars['String']['output']>;
+  points: Scalars['Int']['output'];
+  type: TechCoinTransactionType;
+};
+
+export enum TechCoinTransactionType {
+  EARNED = 'EARNED',
+  REDEEMED = 'REDEEMED',
+  REVERTED = 'REVERTED'
+}
+
+export enum TechCoinType {
+  ORDER = 'ORDER',
+  REGISTER = 'REGISTER'
+}
+
 export type TechCoinsReedemResponse = {
   __typename?: 'TechCoinsReedemResponse';
   message: Scalars['String']['output'];
@@ -4600,7 +4637,6 @@ export type UpdateCustomerCustomFieldsInput = {
   businessName?: InputMaybe<Scalars['String']['input']>;
   isBusiness?: InputMaybe<Scalars['Boolean']['input']>;
   isVerified?: InputMaybe<Scalars['Boolean']['input']>;
-  loyaltyPoints?: InputMaybe<Scalars['Int']['input']>;
   scheduleDeleteAt?: InputMaybe<Scalars['DateTime']['input']>;
   vatPan?: InputMaybe<Scalars['String']['input']>;
 };
