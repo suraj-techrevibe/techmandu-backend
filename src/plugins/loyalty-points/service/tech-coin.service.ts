@@ -15,6 +15,8 @@ import {
 } from "@vendure/core";
 import { TechCoinTransaction, TechCoinTransactionType, TechCoinType } from "../entities/loyalty-point-transaction.entity";
 import { filter } from 'rxjs/operators';
+import { InsufficientLoyaltyPointsError } from "../errors/loyalty-points.errors";
+import { TechCoinsReedemResponse } from "src/plugins/codegen/generated-shop-types";
 
 @Injectable()
 export class TechCoinService {
@@ -44,12 +46,11 @@ export class TechCoinService {
     return channel.customFields.signupBonus;
   }
 
-  async reedemTechCoins(ctx: RequestContext, orderId: ID, coins: number) {
+  async reedemTechCoins(ctx: RequestContext, orderId: ID, coins: number): Promise<TechCoinsReedemResponse | InsufficientLoyaltyPointsError> {
     try {
 
-      if (coins < 0) return {
-        success: false,
-        message: "Coins cannot be redeemed in negative number"
+      if (coins < 100) {
+        return new InsufficientLoyaltyPointsError()
       }
 
       const order = await this.orderService.findOne(ctx, orderId)
@@ -99,7 +100,7 @@ export class TechCoinService {
         order,
         orderId: order.id,
         points: -coins,
-        type: TechCoinTransactionType.USED,
+        type: TechCoinTransactionType.REDEEMED,
         loyaltyPointsType: TechCoinType.ORDER,
         description: `${customer.firstName} ${customer.lastName} reedemed ${coins} coins.`,
         orderCode: order.code
@@ -158,8 +159,8 @@ export class TechCoinService {
         const discountToCoins = ((-(order.surcharges[0].listPrice) * 10) / 5) / 100
 
         await this.orderService.removeSurchargeFromOrder(ctx, orderId, order.surcharges[0].id)
+        const transac = new TechCoinTransaction({
 
-        const transaction = await this.connection.getRepository(ctx, TechCoinTransaction).create({
           customer,
           customerId: customer.id,
           order,
@@ -170,8 +171,19 @@ export class TechCoinService {
           description: `${customer.firstName} ${customer.lastName} reverted ${discountToCoins} coins.`,
           orderCode: order.code
         })
+        //  transac = await this.connection.getRepository(ctx, TechCoinTransaction).save({
+        //   customer,
+        //   customerId: customer.id,
+        //   order,
+        //   orderId: order.id,
+        //   points: discountToCoins,
+        //   type: TechCoinTransactionType.REVERTED,
+        //   loyaltyPointsType: TechCoinType.ORDER,
+        //   description: `${customer.firstName} ${customer.lastName} reverted ${discountToCoins} coins.`,
+        //   orderCode: order.code
+        // })
 
-        await this.connection.getRepository(ctx, TechCoinTransaction).save(transaction)
+        await this.connection.getRepository(ctx, TechCoinTransaction).save(transac)
 
         return {
           success: true,

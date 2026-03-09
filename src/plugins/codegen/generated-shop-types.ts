@@ -1178,6 +1178,7 @@ export enum ErrorCode {
   IDENTIFIER_CHANGE_TOKEN_INVALID_ERROR = 'IDENTIFIER_CHANGE_TOKEN_INVALID_ERROR',
   INELIGIBLE_PAYMENT_METHOD_ERROR = 'INELIGIBLE_PAYMENT_METHOD_ERROR',
   INELIGIBLE_SHIPPING_METHOD_ERROR = 'INELIGIBLE_SHIPPING_METHOD_ERROR',
+  INSUFFICIENT_LOYALTY_POINTS_ERROR = 'INSUFFICIENT_LOYALTY_POINTS_ERROR',
   INSUFFICIENT_STOCK_ERROR = 'INSUFFICIENT_STOCK_ERROR',
   INVALID_CREDENTIALS_ERROR = 'INVALID_CREDENTIALS_ERROR',
   MISSING_PASSWORD_ERROR = 'MISSING_PASSWORD_ERROR',
@@ -1553,6 +1554,12 @@ export type IneligiblePaymentMethodError = ErrorResult & {
 /** Returned when attempting to set a ShippingMethod for which the Order is not eligible */
 export type IneligibleShippingMethodError = ErrorResult & {
   __typename?: 'IneligibleShippingMethodError';
+  errorCode: ErrorCode;
+  message: Scalars['String']['output'];
+};
+
+export type InsufficientLoyaltyPointsError = ErrorResult & {
+  __typename?: 'InsufficientLoyaltyPointsError';
   errorCode: ErrorCode;
   message: Scalars['String']['output'];
 };
@@ -2059,7 +2066,7 @@ export type Mutation = {
   login: NativeAuthenticationResult;
   /** End the current authenticated session */
   logout: Success;
-  reedemTechCoins: TechCoinsReedemResponse;
+  reedemTechCoins: RedeemTechCoinResult;
   /** Regenerate and send a verification token for a new Customer registration. Only applicable if `authOptions.requireVerification` is set to true. */
   refreshCustomerVerification: RefreshCustomerVerificationResult;
   /**
@@ -4077,6 +4084,8 @@ export type QuestionResponse = {
   success: Scalars['Boolean']['output'];
 };
 
+export type RedeemTechCoinResult = InsufficientLoyaltyPointsError | TechCoinsReedemResponse;
+
 export type RefreshCustomerVerificationResult = NativeAuthStrategyError | Success;
 
 export type Refund = Node & {
@@ -4544,8 +4553,8 @@ export type TechCoinTransaction = Node & {
 
 export enum TechCoinTransactionType {
   EARNED = 'EARNED',
-  REVERTED = 'REVERTED',
-  USED = 'USED'
+  REDEEMED = 'REDEEMED',
+  REVERTED = 'REVERTED'
 }
 
 export enum TechCoinType {

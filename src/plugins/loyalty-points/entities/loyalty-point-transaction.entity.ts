@@ -3,7 +3,7 @@ import { Column, Entity, ManyToOne } from 'typeorm';
 
 export enum TechCoinTransactionType {
   EARNED = 'EARNED',
-  USED = 'USED',
+  REDEEMED = 'REDEEMED',
   REVERTED = 'REVERTED',
 }
 
@@ -35,14 +35,12 @@ export class TechCoinTransaction extends VendureEntity {
   points: number;
 
   @Column({
-    type: 'enum',
-    enum: TechCoinTransactionType,
+    type: 'varchar',
   })
   type: TechCoinTransactionType;
 
   @Column({
-    type: 'enum',
-    enum: TechCoinType,
+    type: 'varchar',
   })
   loyaltyPointsType: TechCoinType;
 

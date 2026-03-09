@@ -7,6 +7,7 @@ import {
   EventBus,
   ForbiddenError,
   GlobalSettingsService,
+  I18nService,
   ID,
   InternalServerError,
   LanguageCode,
@@ -34,6 +35,7 @@ import { TechCoinResolver } from "./api/tech-coin.resolver";
 import { TechCoinService } from "./service/tech-coin.service";
 import { TechCoinTransaction, TechCoinTransactionType, TechCoinType } from "./entities/loyalty-point-transaction.entity";
 import { CustomerEntityResolver } from "./api/customer-entity.resolver";
+import { ApplyTechCoinsResultResolver } from "./api/tech-coin-union.resolver";
 
 declare module "@vendure/core/dist/entity/custom-entity-fields" {
 
@@ -130,7 +132,7 @@ declare module "@vendure/core/dist/entity/custom-entity-fields" {
   },
   shopApiExtensions: {
     schema: shopApiExtension,
-    resolvers: [TechCoinResolver, CustomerEntityResolver],
+    resolvers: [TechCoinResolver, CustomerEntityResolver, ApplyTechCoinsResultResolver],
   },
   adminApiExtensions: {
     schema: adminApiExtension,
@@ -153,9 +155,18 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
     private orderService: OrderService,
     private promotionService: PromotionService,
     private connection: TransactionalConnection,
-    private techCoinsService: TechCoinService
+    private techCoinsService: TechCoinService,
+    private i18nService: I18nService,
   ) { }
   async onApplicationBootstrap() {
+
+    this.i18nService.addTranslation(LanguageCode.en, {
+      errorResult: {
+        INSUFFICIENT_LOYALTY_POINTS_ERROR: 'Insufficient tech coins.',
+      },
+    })
+
+
     // Add 25 tech coins to user on registration
     this.eventBus.ofType(AccountRegistrationEvent).subscribe(async (event) => {
       const signupBonusPoints = event.ctx.channel.customFields.signupBonus;

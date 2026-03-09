@@ -4,7 +4,7 @@ export const shopApiExtension = gql`
 
   enum TechCoinTransactionType {
     EARNED
-    USED
+    REDEEMED 
     REVERTED
   }
 
@@ -25,7 +25,7 @@ export const shopApiExtension = gql`
   }
 
 extend type Mutation{
-reedemTechCoins(orderId: ID!, coins: Int!): TechCoinsReedemResponse!
+reedemTechCoins(orderId: ID!, coins: Int!): RedeemTechCoinResult!
 revertTechCoinRedemption(orderId: ID!): TechCoinsReedemResponse!
 }
 
@@ -51,8 +51,15 @@ revertTechCoinRedemption(orderId: ID!): TechCoinsReedemResponse!
     orderCode: String
   }
 
+    type InsufficientLoyaltyPointsError implements ErrorResult {
+        message: String!
+        errorCode: ErrorCode!
+    }
+
   type TechCoinsReedemResponse {
   success: Boolean!
   message: String!
   }
+
+    union RedeemTechCoinResult = TechCoinsReedemResponse | InsufficientLoyaltyPointsError
 `;
