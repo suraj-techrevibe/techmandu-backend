@@ -53,6 +53,8 @@ export class TechCoinService {
         return new InsufficientLoyaltyPointsError()
       }
 
+      await this.coinsIntervalValidator(coins)
+
       const order = await this.orderService.findOne(ctx, orderId)
 
       if (!order) return {
@@ -233,5 +235,16 @@ export class TechCoinService {
       .getRawOne();
 
     return parseInt(result.totalPoints, 10);
+  }
+
+  async coinsIntervalValidator(coins: number) {
+    try {
+      if (coins % 50 !== 0) throw new BadRequestException('Coins can only be redeemed on interval of 50')
+      return
+    } catch (error) {
+      Logger.error(error as string)
+      throw new Error(error as string)
+    }
+
   }
 }
