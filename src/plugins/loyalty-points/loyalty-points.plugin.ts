@@ -169,7 +169,7 @@ export class LoyaltyPointsPlugin implements OnApplicationBootstrap {
 
     // Add 25 tech coins to user on registration
     this.eventBus.ofType(AccountRegistrationEvent).subscribe(async (event) => {
-      const signupBonusPoints = event.ctx.channel.customFields.signupBonus;
+      const signupBonusPoints = event.ctx.channel.customFields.signupBonus || 0;
 
       const customer = await this.getCustomerForUser(event.ctx, event.user.id);
 
